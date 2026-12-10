@@ -1,0 +1,17 @@
+/build/
+/build-*/
+/out/
+/cmake-build-*/
+/_deps/
+/CMakeFiles/
+/CMakeCache.txt
+/CMakeUserPresets.json
+/CTestTestfile.cmake
+/cmake_install.cmake
+/Testing/
+.vs/
+.DS_Store
+Thumbs.db
+
+/bike-rush-records.txt
+/bike-rush-records.txt.tmp
