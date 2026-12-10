@@ -61,10 +61,11 @@ ctest --preset simulation
 | Space | Emergency stop while held. Release to recover to cruising speed. |
 | 1 / 2 / 3 | Compare weak, default, and strong perspective in 3D |
 | R | Retry the current ride |
-| Esc / M | Pause or resume / return to the main menu |
-| Up / Down and Enter | Select a menu option |
+| Esc / M | Pause or resume / return to the main menu. Pause is also clickable. |
+| Up / Down and Enter | Select a menu option. Menus also support the mouse. |
+| Left / Right | Change cards in the optional How to Play guide. Esc returns to the title. |
 
-On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts in 3D at 75° elevation and 29.2° vertical FOV. The three lenses preserve target-plane scale while changing perspective. The 2.5D view shares the route and HUD.
+On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts in 3D at approximately 65° elevation and 29.2° vertical FOV. The three lenses preserve target-plane scale while changing perspective. The 2.5D view shares the route and HUD.
 
 ## Routes, traffic, and timing
 

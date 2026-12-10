@@ -52,3 +52,12 @@
 - C1 evidence is in `build/macos-v07-release/evidence/c1/`. The six architectural stills use inspection viewpoints. C2 awaits user review.
 - Intel macOS Debug and Release builds and CTest passed. The new checks cover unique landmark identities, adjacent sports compounds and entrance alignment with mission arrival. The unchanged simulation completed the final C1 seed-42 replay in 42.56 s with zero collisions.
 - The uncapped, screenshot-free density run at 1280×720 logical and 2560×1440 framebuffer measured 11.68/18.74 ms median/p95 in ordinary traffic and 11.91/19.71 ms in congestion. A separate final-build run taken while development processes were active measured 35.20 ms route p95 and 61.83 ms congestion p95. The results show machine-load sensitivity.
+
+## Final completion pass
+
+- Base commit `6825d66` was clean at handoff. The delta preserved the accepted mission, simulation, score calculations, landmark placements and record format.
+- Reconnected the Space key to the existing emergency-brake input. Added procedural planting strips, path breaks and infill on avenue frontages without placing vegetation on the riding corridor. Selected the 65° camera after a matched comparison, retaining the existing perspective lens and approximately 51 px projected rider width.
+- Repaired the short mission brief, removed the title illustration, and added five optional mouse- and keyboard-navigable tutorial cards, pixel hearts, a Pause button, bounded score feedback and clickable results controls.
+- Final evidence and test notes are in [ACADEMIC_STATUS.md](ACADEMIC_STATUS.md). The original course PDF, Windows verification and team-level review of contributions remain open.
+- Final Intel macOS Debug and Release builds and CTest passed. The seed-42 Release renderer replay reached the destination in 42.56 s with no hits. At 1280×720 logical resolution and a 2560×1440 framebuffer, ordinary traffic measured 11.85/37.67 ms median/p95 and congestion measured 10.75/18.06 ms. C1 measured 11.68/18.74 ms ordinary and 11.91/19.71 ms congested. Ordinary-frame tail latency remains above target in this run.
+- The final scripted keyboard/mouse run drove the actual game loop from title and tutorial through mission brief, a successful ride, results, clickable retry and pause. It saved 41.78 s with zero hits to an initially empty records location. The full recording is `build/macos-v07-release/evidence/final/software-demo.gif`. Physical keyboard and mouse input were not manually tested in this pass.

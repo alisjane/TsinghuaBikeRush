@@ -2,7 +2,7 @@
 
 ## Scope and collaboration
 
-- Continue the existing C++17 project in small, reviewable changes. Use DESIGN_LOCK.md, GAME_RULES.md, VISUAL_SPEC.md, ACCEPTANCE.md and PROGRESS.md as the current source of truth. Checkpoint A has user gameplay acceptance. Checkpoint B is authorized. C1 is authorized. Stop after C1 for user visual review before C2. Require approval at each later stage.
+- Continue the existing C++17 project in small, reviewable changes. Use DESIGN_LOCK.md, GAME_RULES.md, VISUAL_SPEC.md, ACCEPTANCE.md and PROGRESS.md as the current source of truth. Checkpoint A has user gameplay acceptance. Checkpoint B is authorized. C1 is authorized. The final completion brief authorizes targeted environment, camera, UI and submission work.
 - Preserve approved design specification M1.0 and class architecture T2.0. Ask before changing artistic direction, gameplay scope, or major architecture.
 - Inspect existing source, tests, build configuration, README, and available academic documents when taking over. Explain changes and verify actual outcomes. Deliver runnable software and report blockers or unverified platforms.
 - Keep code beginner-readable for three teammates who must understand and defend their contributions. Ask before system-level installs or destructive operations. Avoid Homebrew as a build dependency. Obtain approval before pushing or merging.
@@ -19,6 +19,6 @@
 
 ## Academic requirements
 
-- The final project uses C++ for core logic, 16 approved classes with corresponding headers and sources, File I/O, meaningful inheritance and polymorphism, clear encapsulation, and low coupling.
+- The final project requires a C++ core, meaningful classes, corresponding headers and sources, and working File I/O. Use clear encapsulation and low coupling. Inheritance, polymorphism, and templates are optional. The assignment does not prescribe a class count.
 - Document algorithms, tests, technical decisions, and AI assistance. Record team responsibilities and prepare each teammate for an individual demo and defense.
 - Keep final submission requirements in view, including the proposal and requirements analysis, design specification, user manual, commented source, test cases, demo recording, and summary report.

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <algorithm>
 #include <vector>
+#include <string_view>
 namespace {
 constexpr float tau = 6.2831853f;
 const Color road={151,163,181,255}, grass={183,209,128,255}, cream={246,233,215,255}, jade={75,154,140,255}, lime={179,209,107,255}, sun={240,239,160,255}, violet={166,161,216,255}, dark={72,88,109,255};
@@ -336,16 +337,17 @@ void mascot(const Rider& rider, Color color, float time, bool coarse = false) {
     }
 }
 
-void mochiPebble(const Rider& rider, bool walking) {
+void mochiPebble(const Rider& rider, bool walking, float impact = 0) {
     constexpr Color lavender{177, 157, 221, 255};
     constexpr Color eyes{19, 16, 25, 255};
     const float y = walking ? 0.53f : 1.19f + 0.013f * std::sin(rider.wheel * 2);
     const float z = walking ? 0.0f : -0.19f;
-    softShape<24, 40>({0, y, z}, {0.553f, 0.395f, 0.373f}, lavender, true);
+    const float squash = std::abs(impact);
+    softShape<24, 40>({0, y, z}, {0.553f * (1 + .18f * squash), 0.395f * (1 - .24f * squash), 0.373f}, lavender, true);
     for (int side : {-1, 1}) {
         // Both eyes have circular faces and sit flush with the curved front.
         rlPushMatrix();
-        rlTranslatef(side * 0.174f, y + 0.120f, z + 0.329f);
+        rlTranslatef(side * 0.174f, y + 0.120f * (1 - .24f * squash), z + 0.329f);
         rlRotatef(side * 13.0f, 0, 1, 0);
         rlRotatef(-15, 1, 0, 0);
         softShape<20, 24>({0, 0, 0}, {0.041f, 0.041f, 0.022f}, eyes);
@@ -398,7 +400,7 @@ void actor(const Rider& rider, float base, float time, bool player, float respon
                            rider.personality == Personality::Delivery,
                            player ? Personality::Leisure : rider.personality, player);
     if (walking) rlScalef(1 + 0.12f * std::abs(response), 1 - 0.16f * std::abs(response), 1);
-    if (player) mochiPebble(rider, walking);
+    if (player) mochiPebble(rider, walking, response);
     else mascot(rider, trafficColor(rider.personality), time, std::abs(z) > 7.0f);
     rlPopMatrix();
 }
@@ -643,7 +645,7 @@ void auditorium(float z) {
     DrawCube({x - 5.8f, 0, z}, 1.4f, 0.025f, 6.7f, paving);
 }
 
-void plantedTree(float x, float z, int seed, int family) {
+void plantedTree(float x, float z, int seed, int family, bool simple = false) {
     const float jitter = ((seed * 73) % 37 - 18) / 24.0f;
     const float h = family == 1 ? 2.85f : family == 3 ? 1.42f : 2.21f + 0.35f * jitter;
     const float w = family == 1 ? 0.55f : family == 3 ? 0.57f : 1.08f + 0.29f * jitter;
@@ -656,9 +658,9 @@ void plantedTree(float x, float z, int seed, int family) {
                          10, layer == 0 ? jade : tint(lime, 0.11f * layer));
         }
     } else {
-        softShape({x - w * 0.35f, h + 0.06f, z + 0.18f}, {w * 0.79f, w * 0.70f, w * 0.70f}, jade, true);
-        softShape({x + w * 0.29f, h + 0.28f, z - 0.16f}, {w * 0.82f, w * 0.78f, w * 0.79f}, lime, true);
-        softShape({x, h + w * 0.72f, z + 0.16f}, {w * 0.70f, w * 0.70f, w * 0.68f}, tint(lime, 0.22f), true);
+        softShape({x - w * 0.35f, h + 0.06f, z + 0.18f}, {w * 0.79f, w * 0.70f, w * 0.70f}, jade, true, simple);
+        softShape({x + w * 0.29f, h + 0.28f, z - 0.16f}, {w * 0.82f, w * 0.78f, w * 0.79f}, lime, true, simple);
+        softShape({x, h + w * 0.72f, z + 0.16f}, {w * 0.70f, w * 0.70f, w * 0.68f}, tint(lime, 0.22f), true, simple);
     }
 }
 
@@ -859,15 +861,15 @@ void groundName(float x, float height, float z, const char* label, float scale, 
     rlPopMatrix();
 }
 
-void academicWing(float x, float z, float width, float length, float height, Color wall) {
+void academicWing(float x, float z, float width, float length, float height, Color wall, float side = 1) {
     DrawCube({x, height / 2, z}, width, height, length, wall);
     DrawCube({x, height + .10f, z}, width + .16f, .20f, length + .16f, tint(wall, .31f));
     const int floors = static_cast<int>(height / .94f);
-    const float face = x - width / 2;
+    const float face = x - side * width / 2;
     for (int floor = 1; floor < floors; ++floor) {
         const float y = .38f + floor * .94f;
-        DrawCube({face - .025f, y, z}, .07f, .39f, length - .86f, tint(glass, -.22f));
-        DrawCube({face - .09f, y - .24f, z}, .21f, .095f, length - .67f, cream);
+        DrawCube({face - side * .025f, y, z}, .07f, .39f, length - .86f, tint(glass, -.22f));
+        DrawCube({face - side * .09f, y - .24f, z}, .21f, .095f, length - .67f, cream);
     }
 }
 
@@ -1031,6 +1033,32 @@ void basketballComplex(float z,float time) {
     }
 }
 
+void plantedFrontage(float side, float z, int block, bool residential) {
+    // Keep the continuous sidewalk outside the planted strip. Cross paths
+    // occupy the breaks at the building door and toward the next block.
+    for (float center : {4.9f, 17.8f}) {
+        DrawCube({side * 5.91f, .028f, z + center}, 1.41f, .06f, 8.0f, tint(grass,-.13f));
+        for (int i=0;i<2;++i) {
+            const int seed=block*127+i*37+int(center)*7+(side>0?31:0);
+            const float offset=(i==0?-1.93f:1.82f)+.05f*(seed%11);
+            plantedTree(side*(6.05f+.09f*(seed%4)),z+center+offset,seed,i==0?0:seed%3,true);
+        }
+        for (float edge : {-1.f,1.f}) {
+            softShape({side*5.62f,.21f,z+center+edge*3.23f},
+                      {.29f,.25f,.65f},edge>0?lime:jade,true,true);
+        }
+    }
+    DrawCube({side*5.93f,.038f,z+(side<0?9.0f:11.0f)},1.55f,.066f,1.56f,paving);
+    if (!residential) {
+        const bool tall=(block+int(side>0))%2==0;
+        const float x=side*(tall?10.05f:10.6f);
+        academicWing(x,z+11.5f,4.8f,tall?8.8f:11.4f,tall?4.1f:2.85f,
+                     tall?tint(brick,.32f):cream,side);
+        DrawCube({side*7.12f,.041f,z+11.5f},2.15f,.072f,3.0f,paving);
+        DrawCube({side*(std::abs(x)-2.43f),.77f,z+11.5f},.11f,1.48f,1.4f,dark);
+    }
+}
+
 void roadSection(float z, int block, Zone zone, float time, bool algebra = false) {
     const bool teaching = landmarkAt(LandmarkId::TeachingSix, block);
     const bool courts = landmarkAt(LandmarkId::Sports, block);
@@ -1062,7 +1090,7 @@ void roadSection(float z, int block, Zone zone, float time, bool algebra = false
         else if (zone == Zone::Teaching) {
             const bool studio = (block + (side > 0 ? 1 : 0)) % 2 == 0;
             academicWing(side * (studio ? 9.2f : 10.1f), buildingZ, studio ? 5.1f : 6.8f,
-                         studio ? 12.8f : 10.8f, studio ? 4.15f : 6.15f, studio ? cream : tint(brick,.24f));
+                         studio ? 12.8f : 10.8f, studio ? 4.15f : 6.15f, studio ? cream : tint(brick,.24f),side);
             DrawCube({side*5.95f,.033f,buildingZ},2.15f,.06f,2.6f,paving);
         } else if (side < 0 && (landmarkAt(LandmarkId::QingfenCanteen,block) ||
                                 landmarkAt(LandmarkId::ZijingCanteen,block))) {
@@ -1076,7 +1104,10 @@ void roadSection(float z, int block, Zone zone, float time, bool algebra = false
                 }
             }
         }
-        if (algebra && (zone == Zone::Sports || zone == Zone::Avenue) && (side >= 0) == (block % 2 == 0)) {
+        if (zone == Zone::Residence || zone == Zone::Avenue) {
+            plantedFrontage(side,z,block,zone == Zone::Residence);
+        }
+        if (algebra && zone == Zone::Sports && (side >= 0) == (block % 2 == 0)) {
             DrawCube({side * 6.6f, 0.017f, z + 9.4f}, 2.40f, 0.028f, 12.1f, paving);
             for (int i = 0; i < 3; ++i) {
                 const float dz = 4.4f + i * 4.2f;
@@ -1089,7 +1120,7 @@ void roadSection(float z, int block, Zone zone, float time, bool algebra = false
                 DrawCube({5.15f, 0.93f, z + 15}, 0.11f, 1.02f, 1.28f, jade);
                 DrawCube({5.06f, 1.03f, z + 15}, 0.08f, 0.40f, 0.82f, cream);
             }
-        } else if (zone != Zone::Intersection) {
+        } else if (zone != Zone::Intersection && zone != Zone::Avenue) {
             for (int tree = 0; tree < (zone == Zone::Avenue ? 3 : 2); ++tree) {
                 const int seed = block * 31 + tree * 71 + (side > 0 ? 15 : 2);
                 plantedTree(side * (5.45f + (seed % 5) * 0.31f),
@@ -1128,7 +1159,7 @@ void roadSection(float z, int block, Zone zone, float time, bool algebra = false
     }
 }
 
-Camera3D streetCamera(float cameraX, float strength) {
+Camera3D streetCamera(float cameraX, float strength, float viewElevation = 65.0f) {
     constexpr float radians = 0.01745329252f;
     constexpr float preferredFov = 29.2f;
     // Preserve the subject's target-plane size when comparing lens strengths.
@@ -1139,9 +1170,19 @@ Camera3D streetCamera(float cameraX, float strength) {
     constexpr float elevation = 75.0f * radians;
     constexpr float azimuth = 9.0f * radians;
     const float horizontal = distance * std::cos(elevation);
-    return {{target.x + horizontal * std::sin(azimuth), distance * std::sin(elevation),
-             target.z - horizontal * std::cos(azimuth)},
-            target, {0, 1, 0}, fov, CAMERA_PERSPECTIVE};
+    Camera3D camera{{target.x + horizontal * std::sin(azimuth), distance * std::sin(elevation),
+                     target.z - horizontal * std::cos(azimuth)},
+                    target, {0, 1, 0}, fov, CAMERA_PERSPECTIVE};
+    // Orbit around rider height to keep its screen scale stable.
+    const float angle = (viewElevation - 75.0f) * radians;
+    const auto orbit = [angle](Vector3 point) {
+        const float height = point.y - 1.04f;
+        return Vector3{point.x, 1.04f + height * std::cos(angle) - point.z * std::sin(angle),
+                       height * std::sin(angle) + point.z * std::cos(angle)};
+    };
+    camera.position = orbit(camera.position);
+    camera.target = orbit(camera.target);
+    return camera;
 }
 }
 
@@ -1163,17 +1204,7 @@ bool Renderer::trafficVisible(const Simulation& s, const Rider& rider, float per
 }
 
 Camera3D Renderer::comparisonCamera(float cameraX, float elevation, float perspective) const {
-    Camera3D camera = streetCamera(cameraX, perspective);
-    // Orbit the default composition around rider height to preserve projected scale.
-    const float angle = (elevation - 75.0f) * tau / 360.0f;
-    const auto orbit = [angle](Vector3 point) {
-        const float height = point.y - 1.04f;
-        return Vector3{point.x, 1.04f + height * std::cos(angle) - point.z * std::sin(angle),
-                       height * std::sin(angle) + point.z * std::cos(angle)};
-    };
-    camera.position = orbit(camera.position);
-    camera.target = orbit(camera.target);
-    return camera;
+    return streetCamera(cameraX, perspective, elevation);
 }
 
 void Renderer::drawPlayerPreview(const Rider& source, bool mounted) const {
@@ -1398,13 +1429,23 @@ void Renderer::drawHud(const Simulation& s, const CollisionAnimation& collision,
         ? s.player.speed * std::max(0.0f, 1 - arrival / 0.65f) : s.player.speed;
     DrawText(TextFormat("%02d km/h", static_cast<int>(std::round(speed * 3.6f))),
              width - 151, 40, 17, dark);
-    DrawText("HITS", width - 246, 82, 14, dark);
     for (int i = 0; i < 3; ++i)
-        DrawCircle(width - 190 + i * 21, 88, 6.0f, i < s.collisions() ? brick : grass);
+        pixelHeart(width - 246 + i * 27, 78, 3, i < 3 - s.collisions() ? Color{201,75,103,255} : tint(road,.29f));
     if (s.mode() == RideMode::Class) {
         arcadePanel({22, 133, 213, 63}, arcadeViolet);
         arcadeWord(TextFormat("%06d", s.score().points), 35, 144, 27, WHITE);
-        arcadeWord(TextFormat("x%d", std::clamp(s.score().combo, 1, 5)), 151, 149, 22, arcadeGold);
+        const int combo = std::clamp(s.score().combo, 1, 5);
+        const bool close = std::string_view(s.score().feedback) == "CLOSE CALL!";
+        const bool milestone = (s.score().combo == 3 || s.score().combo == 5) && std::string_view(s.score().feedback) == "NICE PASS!";
+        const bool shout = (close || milestone) && s.score().pulse > .93f &&
+                           collision.elapsed > .55f && s.result() == RouteResult::Riding;
+        arcadeWord(TextFormat("x%d", combo), 151, 149, shout ? 25 : 22, arcadeGold);
+        if (shout) {
+            const float x = width * .5f - 89;
+            arcadePanel({x, 123, 178, 42}, arcadeGold);
+            const char* label = close ? "CLOSE CALL!" : "NICE PASS!";
+            arcadeWord(label, int((width - MeasureText(label, 20)) * .5f), 133, 20);
+        }
 
     }
     if (s.protection() > 0 && s.collisions() < 3) {
@@ -1433,6 +1474,6 @@ void Renderer::drawHud(const Simulation& s, const CollisionAnimation& collision,
         arcadeWord(total, (width - MeasureText(total, 26)) / 2, centerY + 16, 26);
     }
     if (personalBest && s.mode() != RideMode::Class) DrawText(saveFailed ? "Record could not be saved" : "Personal best", width / 2 - 75, centerY + 17, 17, jade);
-    const char* controls = "R Retry   /   M Menu";
-    DrawText(controls, (width - MeasureText(controls, 18)) / 2, centerY + 52, 18, dark);
+    arcadeButton(resultButton(0), "Retry  [R]");
+    arcadeButton(resultButton(1), "Menu  [M]");
 }
