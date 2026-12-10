@@ -48,6 +48,8 @@ void Simulation::reset() {
     steeringHeld_ = 0;
     previousSteer_ = 0;
     cameraX_ = 0;
+    emergencyDeceleration_ = 0;
+    emergencyHeld_ = resumeCruise_ = false;
     player = Rider{0, 0, startingSpeed};
     traffic = {Rider{-2.2f, 12, 3.5f}, Rider{2.2f, 22, 4.2f}};
 }
@@ -97,18 +99,23 @@ void Simulation::step(float dt, Input input) {
     const int steer = std::clamp(input.steer, -1, 1);
     // Both renderers look along positive Z, with negative world X on screen-right.
     const int worldDirection = -steer;
-    if (steer != previousSteer_) {
-        steeringHeld_ = 0;
-        steeringTarget_ = nearestLane(steeringTarget_) + worldDirection * laneWidth;
-    }
-    if (steer != 0) {
-        const float previousHeld = steeringHeld_;
-        steeringHeld_ = std::min(holdDelay + dt, steeringHeld_ + dt);
-        const float heldTime = std::min(dt, std::max(0.0f, previousHeld + dt - holdDelay));
-        steeringTarget_ += worldDirection * heldSteeringSpeed * heldTime;
+    if (mode_ == RideMode::Class) {
+        steeringTarget_ += worldDirection * heldSteeringSpeed * dt;
+    } else {
+        if (steer != previousSteer_) {
+            steeringHeld_ = 0;
+            steeringTarget_ = nearestLane(steeringTarget_) + worldDirection * laneWidth;
+        }
+        if (steer != 0) {
+            const float previousHeld = steeringHeld_;
+            steeringHeld_ = std::min(holdDelay + dt, steeringHeld_ + dt);
+            const float heldTime = std::min(dt, std::max(0.0f, previousHeld + dt - holdDelay));
+            steeringTarget_ += worldDirection * heldSteeringSpeed * heldTime;
+        }
     }
     previousSteer_ = steer;
-    steeringTarget_ = std::clamp(steeringTarget_, -laneWidth, laneWidth);
+    const float steeringLimit = mode_ == RideMode::Class ? 2.73f : laneWidth;
+    steeringTarget_ = std::clamp(steeringTarget_, -steeringLimit, steeringLimit);
 
     const float dx = steeringTarget_ - player.x;
     player.x += dx * (1 - std::exp(-12 * dt));
@@ -119,8 +126,21 @@ void Simulation::step(float dt, Input input) {
     const float previousZ = player.z;
     const int previousHits = collisions_;
     const float previousSpeed = player.speed;
-    const float acceleration = input.brake ? -3.0f : input.accelerate ? 1.8f : 0.0f;
-    player.speed = std::clamp(previousSpeed + acceleration * dt, 0.0f, maxSpeed);
+    if (input.emergencyBrake) {
+        if (!emergencyHeld_) emergencyDeceleration_ = previousSpeed / 0.4f;
+        player.speed = std::max(0.0f, previousSpeed - emergencyDeceleration_ * dt);
+        if (player.speed < 0.001f) player.speed = 0;
+        resumeCruise_ = true;
+    } else if (input.brake) {
+        player.speed = std::max(0.0f, previousSpeed - 3.0f * dt);
+        resumeCruise_ = false;
+    } else if (input.accelerate) {
+        player.speed = std::min(maxSpeed, previousSpeed + 1.8f * dt);
+    } else if (resumeCruise_ || mode_ == RideMode::Class) {
+        player.speed = previousSpeed + std::clamp(startingSpeed - previousSpeed, -1.6f * dt, 3.0f * dt);
+    }
+    emergencyHeld_ = input.emergencyBrake;
+    if (!emergencyHeld_ && player.speed >= startingSpeed) resumeCruise_ = false;
     advance(player, (previousSpeed + player.speed) * 0.5f * dt);
 
     if (activeRoute_) {
@@ -229,7 +249,9 @@ void Simulation::startAlgebraTraffic() {
     for (const RouteRider& entry : script) {
         const float x = entry.lane * side * laneWidth;
         Rider& rider = traffic[slot++];
-        rider = Rider{x, entry.z, entry.pace};
+        const float routeZ = entry.z <= 156 ? entry.z : 156 + (entry.z - 156) * 0.71f;
+        const float spacing = slot == 1 ? 0.0f : (static_cast<int>(random() % 9) - 4) * 0.06f;
+        rider = Rider{x, routeZ + spacing, entry.pace};
         rider.personality = entry.type;
         rider.direction = entry.direction;
         rider.homeX = x;
@@ -506,12 +528,12 @@ void Simulation::updateTraffic(float dt) {
         Rider& rider = traffic[i];
         if (!rider.active) continue;
         if (mode_ == RideMode::Class && rider.junctionMotion == JunctionMotion::Road &&
-            rider.personality != Personality::Controller && rider.z < player.z - 24) {
+            rider.personality != Personality::Controller && rider.z < player.z - 32) {
             rider.active = false;
-            rider.removal = "24 m behind camera";
+            rider.removal = "32 m behind camera";
             continue;
         }
-        if (mode_ != RideMode::Preview && (rider.z - player.z > 52 || rider.z - player.z < -18)) continue;
+        if (mode_ != RideMode::Preview && (rider.z - player.z > 52 || (mode_ != RideMode::Class && rider.z - player.z < -18))) continue;
         if (rider.z < player.z - 14 && mode_ == RideMode::Preview) {
             const int group = i == 4 || i == 10 ? i - 1 : i;
             rider.z = player.z + 100 + (group * 17) % 55;
@@ -573,6 +595,14 @@ void Simulation::updateTraffic(float dt) {
                     closest = ahead;
                     leaderPace = onFoot(leader.personality) || leader.junctionMotion != JunctionMotion::Road ? 0 :
                                  leader.pace < 0 ? leader.speed : leader.pace;
+                }
+            }
+            if (mode_ == RideMode::Class && rider.direction > 0) {
+                const float playerAhead = player.z - rider.z;
+                if (playerAhead > 0 && playerAhead < closest &&
+                    std::abs(player.x - rider.x) < 0.88f) {
+                    closest = playerAhead;
+                    leaderPace = player.speed;
                 }
             }
             if (closest < 14) {

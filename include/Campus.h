@@ -36,8 +36,9 @@ inline constexpr int arrivalDistance(int start, int destination, int offset) {
     return campusIndex(destination - start) * campusBlockMetres + offset;
 }
 
-inline constexpr std::array<int, 14> algebraBlocks{{0, 1, 2, 4, 5, 6, 7, 8, 9, 17, 19, 20, 21, 22}};
-inline constexpr int algebraArrival = (algebraBlocks.size() - 1) * campusBlockMetres + 11;
+inline constexpr std::array<int, 12> algebraBlocks{{0, 1, 2, 4, 5, 6, 7, 17, 19, 20, 21, 22}};
+inline constexpr int teachingEntranceOffset = 11;
+inline constexpr int algebraArrival = (algebraBlocks.size() - 1) * campusBlockMetres + teachingEntranceOffset;
 
 inline constexpr std::array<Route, 6> campusRoutes{{
     {"Residence Ride", Zone::Residence, 540, 90, 0,
@@ -98,12 +99,12 @@ inline constexpr std::array<Junction, 3> campusJunctions{{
     {JunctionLayout::Dining, 26, 10.0f, "Canteen Junction"}
 }};
 
-enum class LandmarkId { Residence, Sports, Auditorium, ZijingCanteen, SecondGate, MainLibrary,
+enum class LandmarkId { Residence, Sports, ZijingField, Auditorium, ZijingCanteen, SecondGate, MainLibrary,
                         TeachingSix, AcademicPlaza, QingfenCanteen };
 struct Landmark { LandmarkId id; int block; };
 inline constexpr int mainLibraryBlock = 19;
-inline constexpr std::array<Landmark, 9> campusLandmarks{{
-    {LandmarkId::Residence, 0}, {LandmarkId::Sports, 4}, {LandmarkId::Auditorium, 10},
+inline constexpr std::array<Landmark, 10> campusLandmarks{{
+    {LandmarkId::Residence, 0}, {LandmarkId::Sports, 4}, {LandmarkId::ZijingField, 5}, {LandmarkId::Auditorium, 10},
     {LandmarkId::ZijingCanteen, 14}, {LandmarkId::SecondGate, 16}, {LandmarkId::MainLibrary, mainLibraryBlock},
     {LandmarkId::TeachingSix, 22}, {LandmarkId::AcademicPlaza, 24}, {LandmarkId::QingfenCanteen, 31}
 }};
@@ -117,8 +118,8 @@ inline constexpr float firstJunctionPosition(RideMode mode, const Junction& junc
     return campusIndex(junction.block - campusRoute(mode).startBlock) * campusBlockMetres + junction.centre;
 }
 
-inline constexpr const char* algebraDirection(int world) {
-    return world == 1 ? "SPORTS COURTS AHEAD" : world == 7 ? "TEACHING SIX STRAIGHT" :
-           world == 17 ? "MAIN LIBRARY AHEAD" : world == 19 ? "TEACHING SIX AHEAD" :
-           world == 22 ? "TEACHING SIX ENTRANCE" : "";
+inline constexpr bool landmarkAt(LandmarkId id, int block) {
+    for (const Landmark& landmark : campusLandmarks)
+        if (landmark.id == id && landmark.block == block) return true;
+    return false;
 }

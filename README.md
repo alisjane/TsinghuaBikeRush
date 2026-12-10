@@ -56,14 +56,15 @@ ctest --preset simulation
 | Key | Action |
 | --- | --- |
 | F1 / F2 | Switch to projected 2.5D / 3D |
-| A / D or Left / Right | Tap to change one lane. Hold to keep steering, then release to align to a lane. |
-| W / S or Up / Down | Accelerate / brake while held |
+| A / D or Left / Right | Hold to steer continuously. Release to settle at the current lateral position. |
+| W / S or Up / Down | Accelerate / slow while held |
+| Space | Emergency stop while held. Release to recover to cruising speed. |
 | 1 / 2 / 3 | Compare weak, default, and strong perspective in 3D |
 | R | Retry the current ride |
 | Esc / M | Pause or resume / return to the main menu |
 | Up / Down and Enter | Select a menu option |
 
-On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts in provisional 3D at 75° elevation and 29.2° vertical FOV. The three lenses preserve target-plane scale while changing perspective. The 2.5D view shares the route and HUD.
+On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts in 3D at 75° elevation and 29.2° vertical FOV. The three lenses preserve target-plane scale while changing perspective. The 2.5D view shares the route and HUD.
 
 ## Routes, traffic, and timing
 
@@ -71,7 +72,7 @@ V0.7 exposes only Late for Linear Algebra. Other route rows describe the preserv
 
 | Mission | Destination | Distance | Deadline |
 | --- | --- | ---: | ---: |
-| Late for Linear Algebra! | Sixth Teaching Building | 323 m | 55 s |
+| Late for Linear Algebra! | Sixth Teaching Building | 275 m | 55 s |
 | The Lunch Rush | Qingfen Canteen | 393 m | 60 s |
 | Don't Keep Them Waiting | Second Gate | 638 m | 90 s |
 | Dinner Emergency | Zijing Canteen | 537 m | 75 s |
@@ -81,7 +82,7 @@ V0.7 exposes only Late for Linear Algebra. Other route rows describe the preserv
 - Countdown and pause hold the simulation still. Once a ride is active, movement, traffic, countdown, and camera follow use the 120 Hz simulation. A long frame contributes at most 250 ms of gameplay. Arrival stops the timer before the dismount sequence.
 - Seeded packets mix all nine archetypes over calm stretches and congestion waves. Controllers signal a stop while groups cross and nearby cyclists queue. The player can ride through an opening. Only physical contact scores a collision.
 - A valid collision reduces speed by 32% and grants 1.1 seconds of protection. The separate presentation layers impact lettering, wobble, and the final bike tip on the collision event. Hold accelerate to recover speed.
-- Personal bests use `bike-rush-records.txt` in the launch directory. Version 1 begins with `BIKERUSH 1`, followed by four mission times, endless distance in metres, and endless survival in seconds. This retains V0.4 file compatibility, so records earned before the short V0.5 routes may still appear.
+- Personal bests use `bike-rush-algebra-v07.txt` in the launch directory. Version 1 begins with `BIKERUSH 1`, followed by four mission times in seconds, endless distance in metres, and endless survival in seconds. Missing, malformed or unsupported files start with empty records. A successful improvement writes a temporary file before replacing the previous record.
 - Geometry uses procedural shapes and cached dorm meshes. The gate retains stroke-built Chinese lettering. Other location captions use English or Romanized names. Reference photographs are research material. The game loads no external art.
 
 ## V0.6 campus connections

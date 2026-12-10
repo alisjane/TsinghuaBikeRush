@@ -1,0 +1,54 @@
+# V0.7 recovery status
+
+## Checkpoints
+
+- V0.6 reference is local commit `eedddb8`. The interrupted V0.7 state is saved in local commit `aa4ab1a`.
+- A has user gameplay acceptance. B covered the player model, bicycle animation, lighting and camera comparison. C1 is authorized for architecture and the sports compound. Later stages await separate approval.
+
+## Recovered
+
+- V0.7 built and had scripted arrival evidence. Its 323 m route, lane-snapping controls and absence of a true emergency brake conflicted with the current lock. Its archived run showed zero visible retirements on one replay. Human playability remained unverified.
+- The historical disappearing-traffic mechanisms in V0.6 were whole-packet recycling and longitudinal culling. V0.7 already replaced those on the primary route with stable IDs and projected bounds. Recovery discovered a remaining 18 m rear simulation freeze before the 24 m retirement. A keeps integrating past riders until retirement and moves that boundary to 32 m. Junction walkers reach the curb. Side-road cycles use individual trajectories.
+- Master visual direction is documented separately from the current implementation. The current mascot, camera, menu, HUD, scoring values and scenery still reflect the inherited slice.
+
+## Changes for A
+
+- Space brakes to zero in 0.4 simulated seconds from the current speed, takes priority over acceleration and holds zero. Release recovers toward 24 km/h with neither accelerator nor normal brake held. Steering is continuous across the current road.
+- The primary route is 275 m in 55 s. The shortened route retains its controlled crossing and Teaching Six arrival. Existing landmarks and other modes remain in the source.
+- Removed repeating rider tags, pulsing countdown punctuation and floating score popups. Kept physical traffic signal cues, collision and arrival feedback and the existing score counter.
+- Run `./build/macos-v07-release/TsinghuaBikeRush --traffic-log PATH` for 3D visibility events, archetype, velocity, placements and retirement reasons.
+
+## Verification and review
+
+- Raylib-free Debug and Intel macOS Release CTest runs passed. The standalone Intel Release executable initialized Raylib 5.5 and its gameplay framebuffer on the macOS desktop.
+- Six-seed replays completed 6/6 times with attentive riding and 6/6 with capable avoidance. Fixed cruise, fixed maximum speed and fixed conservative speed each completed 0/6. The recorded clean run took 42.56 s with 12.44 s left and zero collisions. Its 3D replay trace showed zero visible retirements.
+- The 1280×720 Intel macOS replay measured 9.50 ms median and 16.34 ms p95 across 2,493 frames. Congestion frames measured 9.74 ms median and 15.94 ms p95. Replay, capture, frame-time and traffic logs are in `build/macos-v07-release/evidence/checkpoint-a/`.
+- The user subsequently reported PASS on all ten A criteria after personal playtesting. Windows verification remains pending.
+
+
+## Checkpoint B
+
+- Preserved the accepted source tree and Intel executable in `build/checkpoint-a-accepted/` before editing. The sandbox denied writing to the Git index, so the recovery baseline is a source archive and executable.
+- B preserves the 275 m / 55 s mission, 24 km/h cruise, 36 km/h cap, 0.4 s Space stop, 120 Hz simulation, all traffic, three-collision failure and the Teaching Six arrival. Only presentation code changed.
+- Replaced the player with a continuous procedural lavender body, circular eyes, rounded limbs and travel-driven feet sharing pedal coordinates with the commuter bike. Reused the existing directional shading and added wheel contact shadows. The normal gameplay camera still uses the accepted 75° view pending user review.
+- The Raylib capture source, PNGs and measurement log are in `build/macos-v07-release/evidence/checkpoint-b/`. Camera captures use one deterministic simulation state and an extended scenery draw range for all three views. The three angles use the same lens and projected body width. Road measurements describe the projected centerline before geometry occlusion.
+- The comparison showed 13.2 m, 20.3 m and 34.0 m of projected forward road at about 75°, 50° and 35°. At the matched scale, all views show the lavender silhouette, while the lower two expose more of the bicycle and more traffic ahead. The eyes face forward and were hidden in the matched trailing views. The comparison missed the provisional p95 frame-time target. A full normal-camera performance run was not performed for B.
+
+## Checkpoint B revision
+
+- The accepted gameplay camera and controls were used for the revision. Mission selection now proceeds directly to the countdown. Start Game, How to Play and Exit remain in the title menu.
+- All six moving cyclist archetypes use the same crank coordinates for the pedals and shoes. Body widths sampled from the procedural surface are approximately 1.07–1.09 m at a common 0.79 m height. The player's body is approximately 1.13 × 0.79 m. Taper, posture and accessories distinguish the archetypes within that envelope.
+- The steering pose now leans farther in proportion to existing simulation lean. Regular cream dashes give a continuous road reference. Crosswalk paint stays below the ground-shadow plane. The court slab no longer shares a height with the approach paving, and the sports landscaping on the court footprint was removed.
+- Intel macOS Debug and Release CTest passed, including the plain-text records round trip. The before-and-after Raylib mission replay arrived in 42.56 s with zero collisions on seed 42. See `build/macos-v07-release/evidence/b-revision/` for timing logs and gameplay captures.
+- [Academic status](ACADEMIC_STATUS.md) describes the verified source structure, records, test coverage and current ownership model. The original assignment PDF and team-reviewed submission materials remain open.
+- In the screenshot-free timing comparison, the whole-route median/p95 went from 15.25/25.86 ms to 14.58/32.79 ms. Congestion went from 15.42/21.41 ms to 15.12/28.49 ms. Tail latency remains above the 20 ms target. The captures used the same Intel Release configuration, 1280×720 logical resolution, 2560×1440 framebuffer and route seed.
+
+## Checkpoint C1
+
+- Public GitHub `main` and local HEAD both resolve to `aa4ab1a`. The working tree already contained newer A and B changes. The pre-C1 tracked and untracked sources and Intel binary are archived in `build/checkpoint-b-c1-baseline/`.
+- Teaching Six is a single site tied to the mission entrance. It has two differently sized academic wings, a quarter-circle C wing, a central plaza, a gallery, five stylized pines, bicycle parking and pedestrians. Other academic blocks use smaller supporting buildings. The named canteens, library, auditorium and gate use fixed registry entries.
+- Zijing Field uses a rectangular red running circuit with rounded corners and a green marked field. Four complete courts represent the adjacent basketball complex. Sports users follow procedural decorative motion. Generic area badges and projected route labels were removed. Physical traffic lights and their STOP/WAIT cues remain.
+- Architectural references are [Tsinghua’s Sixth Teaching Building description](https://www.tsinghua.edu.cn/info/1360/1410.htm), [campus architectural photos](https://beijingcitylab.org/tsinghuafinder/place-sixth-teaching-court.html), [Qiuzhen College’s sports guide](https://qzc.tsinghua.edu.cn/info/1038/7533.htm) and [Tsinghua Sports Facilities](https://www.thsports.tsinghua.edu.cn/en/Facilities.htm). Dimensions, placements, program details and sports activity are compressed for play. The academic site does not reproduce the full sunken plaza, facades or every circulation level. The course assignment PDF remains unavailable in the local project materials.
+- C1 evidence is in `build/macos-v07-release/evidence/c1/`. The six architectural stills use inspection viewpoints. C2 awaits user review.
+- Intel macOS Debug and Release builds and CTest passed. The new checks cover unique landmark identities, adjacent sports compounds and entrance alignment with mission arrival. The unchanged simulation completed the final C1 seed-42 replay in 42.56 s with zero collisions.
+- The uncapped, screenshot-free density run at 1280×720 logical and 2560×1440 framebuffer measured 11.68/18.74 ms median/p95 in ordinary traffic and 11.91/19.71 ms in congestion. A separate final-build run taken while development processes were active measured 35.20 ms route p95 and 61.83 ms congestion p95. The results show machine-load sensitivity.

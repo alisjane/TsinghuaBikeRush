@@ -16,8 +16,11 @@ public:
     bool trafficVisible(const Simulation& s, const Rider& rider, float perspective = 0.4f) const;
     void prepareCampus() const;
     void releaseCampus() const;
+    Camera3D comparisonCamera(float cameraX, float elevation, float perspective = 0.4f) const;
+    void drawPlayerPreview(const Rider& rider, bool mounted) const;
     void draw3D(const Simulation& s, float cameraX, float time, float perspective = 0.4f,
-                const CollisionAnimation& collision = {}, float arrival = -1) const;
+                const CollisionAnimation& collision = {}, float arrival = -1,
+                const Camera3D* comparison = nullptr) const;
     void draw2D(const Simulation& s, float cameraX, float time) const;
     void drawHud(const Simulation& s, const CollisionAnimation& collision = {},
                  bool personalBest = false, bool saveFailed = false, float arrival = 3) const;

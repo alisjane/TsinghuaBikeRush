@@ -309,10 +309,7 @@ void algebraSliceChecks() {
         check(!visited[block], "The selected route should not repeat a campus block");
         visited[block] = true;
     }
-    check(visited[4] && visited[7] && visited[19] && visited[22], "Directional signs must refer to locations on the route");
-    check(std::string(algebraDirection(7)) == "TEACHING SIX STRAIGHT" &&
-          std::string(algebraDirection(22)) == "TEACHING SIX ENTRANCE",
-          "Wayfinding should identify the Teaching Six destination");
+    check(visited[4] && visited[7] && visited[19] && visited[22], "The route must pass its sports, crossroads, library and teaching sites");
 
     Simulation ride;
     ride.startRide(RideMode::Class);
@@ -322,7 +319,7 @@ void algebraSliceChecks() {
     ride.update(0.025f, {});
     check(ride.traffic[0].id == first && !ride.traffic[0].active,
           "An actor clears the route without replacing its identity");
-    check(std::string(ride.traffic[0].removal) == "24 m behind camera", "Traffic retirement should be traceable");
+    check(std::string(ride.traffic[0].removal) == "32 m behind camera", "Traffic retirement should be traceable");
 
     ride.startRide(RideMode::Class);
     for (Rider& rider : ride.traffic) rider.active = false;
@@ -344,6 +341,37 @@ void algebraSliceChecks() {
     ride.startRide(RideMode::Class);
     check(ride.player.z == 0 && ride.score().points == 0 && ride.collisions() == 0 &&
           ride.traffic[0].id == first, "Retry should reset the complete authored ride");
+}
+
+void emergencyBrakeChecks() {
+    for (float starting : {24.0f / 3.6f, 10.0f}) {
+        Simulation ride;
+        ride.startRide(RideMode::Class);
+        for (auto& rider : ride.traffic) rider.active = false;
+        ride.player.speed = starting;
+        run(ride, 60, 23, {0, true, false, true});
+        check(ride.player.speed > 0, "Emergency braking should decelerate rather than snap");
+        run(ride, 60, 1, {0, true, false, true});
+        check(ride.player.speed == 0, "Space should stop either starting speed in 0.4 seconds");
+        const float stopped = ride.player.z;
+        const float wheel = ride.player.wheel;
+        run(ride, 60, 60, {0, true, false, true});
+        check(ride.player.z == stopped && ride.player.wheel == wheel &&
+              near(ride.elapsed(), 1.4f), "Space holds position and wheel while time advances");
+        run(ride, 60, 30);
+        check(ride.player.speed > 1.4f && ride.player.speed < 1.6f, "Release should resume cruising smoothly");
+        run(ride, 60, 120);
+        check(near(ride.player.speed, 24.0f / 3.6f), "Recovery should settle at cruising speed");
+    }
+    Simulation ride;
+    ride.startRide(RideMode::Class);
+    for (auto& rider : ride.traffic) rider.active = false;
+    ride.traffic[0] = Rider{0, 0, 0};
+    run(ride, 60, 1, {0, false, false, true});
+    check(ride.collisions() == 1 && ride.protection() > 0, "Collision recovery should coexist with Space");
+    run(ride, 60, 28, {1, true, false, true});
+    check(ride.player.speed == 0 && ride.player.x < -0.5f, "A braking rider can steer out of the encounter");
+    check(ride.collisions() == 1, "Emergency braking must preserve collision protection");
 }
 
 void recordsChecks() {
@@ -369,6 +397,16 @@ void recordsChecks() {
 }
 
 int main() {
+    for (const Landmark& location : campusLandmarks) {
+        int identities = 0;
+        for (const Landmark& candidate : campusLandmarks)
+            if (candidate.id == location.id) ++identities;
+        check(identities == 1, "Each campus landmark needs one registry entry");
+    }
+    check(landmarkAt(LandmarkId::TeachingSix, worldBlock(RideMode::Class, algebraArrival / campusBlockMetres)) &&
+          algebraArrival % campusBlockMetres == teachingEntranceOffset, "Teaching Six entrance must match mission arrival");
+    check(landmarkAt(LandmarkId::Sports, worldBlock(RideMode::Class, 3)) &&
+          landmarkAt(LandmarkId::ZijingField, worldBlock(RideMode::Class, 4)), "Sports sites must be adjacent on the Algebra route");
     Simulation simulation;
     check(near(simulation.player.speed, 24.0f / 3.6f), "Initial cruising speed should be 24 km/h");
     run(simulation, 60, 60);
@@ -415,6 +453,7 @@ int main() {
     crossingAndClockChecks();
     junctionLayoutChecks();
     algebraSliceChecks();
+    emergencyBrakeChecks();
     recordsChecks();
     std::cout << "Controls, speed, replay, hitch, traffic, collision and route checks passed.\n";
 }

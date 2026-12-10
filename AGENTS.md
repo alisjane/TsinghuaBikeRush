@@ -2,7 +2,7 @@
 
 ## Scope and collaboration
 
-- Continue the existing C++17 project in small, reviewable changes. Checkpoint 1 is authorized for basic interactive cycling and visual experiments. Checkpoint 2 requires explicit authorization.
+- Continue the existing C++17 project in small, reviewable changes. Use DESIGN_LOCK.md, GAME_RULES.md, VISUAL_SPEC.md, ACCEPTANCE.md and PROGRESS.md as the current source of truth. Checkpoint A has user gameplay acceptance. Checkpoint B is authorized. C1 is authorized. Stop after C1 for user visual review before C2. Require approval at each later stage.
 - Preserve approved design specification M1.0 and class architecture T2.0. Ask before changing artistic direction, gameplay scope, or major architecture.
 - Inspect existing source, tests, build configuration, README, and available academic documents when taking over. Explain changes and verify actual outcomes. Deliver runnable software and report blockers or unverified platforms.
 - Keep code beginner-readable for three teammates who must understand and defend their contributions. Ask before system-level installs or destructive operations. Avoid Homebrew as a build dependency. Obtain approval before pushing or merging.
@@ -15,7 +15,7 @@
 - Use spring daylight, analogous pastel-bright colors, lime vegetation, colorful shadows, and soft lighting. Aim for recognizable five-floor Tsinghua Zijing dormitories with detailed facades and balconies.
 - Construct shapes and lettering procedurally in code. Use no imported images, models, fonts, or audio. Keep the game silent. Compare the 2.5D and 3D renderers before selecting one.
 - Preserve automatic forward cycling, acceleration, braking, smooth lane movement, speed management, and traffic anticipation in a cozy campus with chaotic traffic.
-- The approved eventual design includes 90–120 second time-based destination missions, endless mode, and failure after three collisions. Rewards, currency, and customization are outside scope.
+- Prioritize one 45–60 second Algebra mission and failure after three distinct collisions. Preserve other modes and landmarks. Arcade score is secondary. Currency and customization are outside scope.
 
 ## Academic requirements
 

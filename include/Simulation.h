@@ -69,6 +69,7 @@ struct Input {
     int steer = 0; // Negative for screen-left, positive for screen-right.
     bool accelerate = false;
     bool brake = false;
+    bool emergencyBrake = false;
 };
 
 class Simulation {
@@ -77,6 +78,9 @@ class Simulation {
     float steeringHeld_ = 0;
     int previousSteer_ = 0;
     float cameraX_ = 0;
+    float emergencyDeceleration_ = 0;
+    bool emergencyHeld_ = false;
+    bool resumeCruise_ = false;
 
     bool activeRoute_ = false;
     RideMode mode_ = RideMode::Preview;

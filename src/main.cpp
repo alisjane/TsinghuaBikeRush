@@ -75,7 +75,7 @@ void drawBrief(RideMode mode, int selected, float time = 0) {
     const float center = GetScreenWidth() * 0.5f;
     arcadePanel({center - 385, 82, 770, 514}, paper);
     arcadePanel({center - 351, 99, 702, 76}, arcadeViolet);
-    centered("LATE FOR LINEAR ALGEBRA!", 118, 39, WHITE);
+    centered("LATE FOR 早八!", 118, 39, WHITE);
     const char* items[]{"Start ride", "Back"};
     for (int i = 0; i < 2; ++i) {
         if (i == selected || CheckCollisionPointRec(GetMousePosition(), row(i)))
@@ -85,7 +85,7 @@ void drawBrief(RideMode mode, int selected, float time = 0) {
     miniMochi(center - 246, 427, 1.28f, time);
     arcadePanel({center - 122, 338, 448, 82}, arcadeGold);
     arcadeWord("ATTENDANCE HAS STARTED!", static_cast<int>(center - 105), 356, 23);
-    DrawText("You're still at Zijing. Saddle up!", static_cast<int>(center - 104), 386, 19, ink);
+    DrawText("You're still at your dorm. You're going to miss the QR Code!", static_cast<int>(center - 104), 386, 19, ink);
     arcadeWord("REACH TEACHING BUILDING SIX", static_cast<int>(center - 113), 453, 24);
     DrawText(TextFormat("%d seconds     3 hits ends the ride", route.seconds),
              static_cast<int>(center - 112), 493, 20, ink);
@@ -244,11 +244,11 @@ int main(int argc, char** argv) {
             } else renderer.draw3D(background, 0, backdrop, perspective);
             if (screen == Screen::Title) {
                 const char* items[]{"Start Game", "How to Play", "Exit"};
-                menu("TSINGHUA BIKE RUSH", items, 3, selected, "You're probably late.");
+                menu("TSINGHUA BIKE RUSH", items, 3, selected, "Don't be late to your 早八");
                 miniMochi(GetScreenWidth() * 0.5f, 472, 1.11f, backdrop);
             } else if (screen == Screen::Missions) {
                 const char* items[]{"Late for Linear Algebra!", "Back"};
-                menu("MISSION SELECT", items, 2, selected, "Zijing Residence  /  55 seconds");
+                menu("MISSION SELECT", items, 2, selected, "Zijing Student Dormitory  /  55 seconds");
                 miniMochi(GetScreenWidth() * 0.5f, 440, 1.11f, backdrop);
             } else if (screen == Screen::Brief) drawBrief(mode, selected, backdrop);
             else if (screen == Screen::Controls) {
