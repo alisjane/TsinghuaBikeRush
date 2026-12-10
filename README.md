@@ -1,6 +1,6 @@
-# Tsinghua Bike Rush · V0.6
+# Tsinghua Bike Rush · V0.7
 
-A silent C++17 cycling game with four timed missions and an endless ride on a shared, compressed Tsinghua campus circuit. Three distinct collisions end a ride.
+A silent C++17 arcade cycling slice. Ride from Zijing Residence to Teaching Building Six in 55 seconds. Three distinct collisions end the ride. Other modes remain in the V0.6 checkpoint and underlying source.
 
 ## Before you build
 
@@ -19,13 +19,13 @@ ctest --preset macos
 ./build/macos/TsinghuaBikeRush
 ```
 
-For the V0.6 Intel Release build, run these commands from the project root.
+For the V0.7 Intel Release build, run these commands from the project root.
 
 ```sh
-cmake -S . -B build/macos-v06-release -DCMAKE_BUILD_TYPE=Release
-cmake --build build/macos-v06-release --parallel 4
-ctest --test-dir build/macos-v06-release --output-on-failure
-./build/macos-v06-release/TsinghuaBikeRush
+cmake -S . -B build/macos-v07-release -DCMAKE_BUILD_TYPE=Release
+cmake --build build/macos-v07-release --parallel 4
+ctest --test-dir build/macos-v07-release --output-on-failure
+./build/macos-v07-release/TsinghuaBikeRush
 ```
 
 The macOS presets use Apple Clang with Unix Makefiles. Raylib may print warnings about its CMake policy version and Apple's OpenGL deprecation.
@@ -61,16 +61,17 @@ ctest --preset simulation
 | 1 / 2 / 3 | Compare weak, default, and strong perspective in 3D |
 | R | Retry the current ride |
 | Esc / M | Pause or resume / return to the main menu |
-| F4 from the title | Open the residence practice route |
 | Up / Down and Enter | Select a menu option |
 
 On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts in provisional 3D at 75° elevation and 29.2° vertical FOV. The three lenses preserve target-plane scale while changing perspective. The 2.5D view shares the route and HUD.
 
 ## Routes, traffic, and timing
 
+V0.7 exposes only Late for Linear Algebra. Other route rows describe the preserved V0.6 modes. See [the vertical slice audit](V07_AUDIT.md) and pass `--traffic-log PATH` when launching to record traffic events.
+
 | Mission | Destination | Distance | Deadline |
 | --- | --- | ---: | ---: |
-| Late for Linear Algebra! | Sixth Teaching Building | 537 m | 75 s |
+| Late for Linear Algebra! | Sixth Teaching Building | 323 m | 55 s |
 | The Lunch Rush | Qingfen Canteen | 393 m | 60 s |
 | Don't Keep Them Waiting | Second Gate | 638 m | 90 s |
 | Dinner Emergency | Zijing Canteen | 537 m | 75 s |

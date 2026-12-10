@@ -13,6 +13,7 @@ struct CollisionAnimation {
 
 class Renderer {
 public:
+    bool trafficVisible(const Simulation& s, const Rider& rider, float perspective = 0.4f) const;
     void prepareCampus() const;
     void releaseCampus() const;
     void draw3D(const Simulation& s, float cameraX, float time, float perspective = 0.4f,

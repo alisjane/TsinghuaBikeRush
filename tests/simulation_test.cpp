@@ -133,9 +133,11 @@ void campusChecks() {
     for (bool seen : patterns) check(seen, "Each encounter type should occur in the sequence");
     for (RideMode mode : {RideMode::Class, RideMode::Lunch, RideMode::Crossing, RideMode::Dinner}) {
         const Route& route = campusRoute(mode);
-        check(route.seconds >= 60 && route.seconds <= 90, "Missions should use short deadlines");
+        check(route.seconds >= (mode == RideMode::Class ? 45 : 60) && route.seconds <= 90, "Missions should use short deadlines");
         for (int local = 0; local < 32; ++local) {
-            check(zoneAt(mode, local) == zoneAt(RideMode::Endless, local + route.startBlock),
+            if (mode == RideMode::Class && local >= static_cast<int>(algebraBlocks.size())) continue;
+            const int block = mode == RideMode::Class ? algebraBlocks[local] : local + route.startBlock;
+            check(zoneAt(mode, local) == zoneAt(RideMode::Endless, block),
                   "Mission paths should address the same persistent campus blocks");
         }
         check(zoneAt(mode, route.metres / campusBlockMetres) == route.destination,
@@ -245,6 +247,7 @@ void junctionLayoutChecks() {
         int junctionsOnRoute = 0;
         for (const Junction& junction : campusJunctions) {
             const float z = firstJunctionPosition(mode, junction);
+            if (mode == RideMode::Class && z >= campusRoute(mode).metres) continue;
             check(worldBlock(mode, static_cast<int>(z / campusBlockMetres)) == junction.block,
                   "Missions and endless must reuse physical junction locations");
             junctionsOnRoute += z < campusRoute(mode).metres;
@@ -294,6 +297,53 @@ void junctionLayoutChecks() {
     run(ride, 60, 1);
     check(ride.collisions() == 1 && ride.impact().kind == ImpactKind::Side,
           "A physically overlapping side-road bicycle must register lateral contact");
+}
+
+void algebraSliceChecks() {
+    const Route& route = campusRoute(RideMode::Class);
+    check(route.seconds >= 45 && route.seconds <= 60, "Algebra slice deadline should be short");
+    check(worldBlock(RideMode::Class, route.metres / campusBlockMetres) == 22,
+          "The finish should remain at the actual Teaching Six landmark");
+    bool visited[campusBlocks.size()]{};
+    for (int block : algebraBlocks) {
+        check(!visited[block], "The selected route should not repeat a campus block");
+        visited[block] = true;
+    }
+    check(visited[4] && visited[7] && visited[19] && visited[22], "Directional signs must refer to locations on the route");
+    check(std::string(algebraDirection(7)) == "TEACHING SIX STRAIGHT" &&
+          std::string(algebraDirection(22)) == "TEACHING SIX ENTRANCE",
+          "Wayfinding should identify the Teaching Six destination");
+
+    Simulation ride;
+    ride.startRide(RideMode::Class);
+    const unsigned first = ride.traffic[0].id;
+    check(first != 0 && ride.traffic[0].spawnZ == 13, "Route actors need traceable placements");
+    ride.player.z = 59;
+    ride.update(0.025f, {});
+    check(ride.traffic[0].id == first && !ride.traffic[0].active,
+          "An actor clears the route without replacing its identity");
+    check(std::string(ride.traffic[0].removal) == "24 m behind camera", "Traffic retirement should be traceable");
+
+    ride.startRide(RideMode::Class);
+    for (Rider& rider : ride.traffic) rider.active = false;
+    ride.traffic[0] = Rider{1.1f, 4, 0};
+    ride.traffic[0].id = 101;
+    run(ride, 60, 65);
+    check(ride.score().points == 160 && ride.score().combo == 1, "A close clean pass should award once");
+    run(ride, 60, 15);
+    check(ride.score().points == 160, "The same rider should never award twice");
+    ride.traffic[1] = Rider{0, ride.player.z, 0};
+    ride.traffic[1].id = 102;
+    run(ride, 60, 1);
+    check(ride.collisions() == 1 && ride.score().combo == 0 && ride.score().points == 160,
+          "Contact should break the combo without awarding points");
+    ride.player.z = route.metres - 0.015f;
+    run(ride, 60, 2);
+    check(ride.result() == RouteResult::Arrived && ride.score().points > 660,
+          "Arrival should add completion and remaining-time bonuses");
+    ride.startRide(RideMode::Class);
+    check(ride.player.z == 0 && ride.score().points == 0 && ride.collisions() == 0 &&
+          ride.traffic[0].id == first, "Retry should reset the complete authored ride");
 }
 
 void recordsChecks() {
@@ -364,6 +414,7 @@ int main() {
     campusChecks();
     crossingAndClockChecks();
     junctionLayoutChecks();
+    algebraSliceChecks();
     recordsChecks();
     std::cout << "Controls, speed, replay, hitch, traffic, collision and route checks passed.\n";
 }

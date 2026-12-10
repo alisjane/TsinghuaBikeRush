@@ -49,6 +49,20 @@ struct Rider {
     JunctionMotion junctionMotion = JunctionMotion::Road;
     // Heading in degrees for movements that are not parallel to the main road.
     float heading = 0;
+    unsigned id = 0;
+    float spawnZ = 0;
+    bool scored = false;
+    bool touched = false;
+    float nearDistance = 100;
+    const char* removal = "";
+};
+
+struct ArcadeScore {
+    int points = 0;
+    int combo = 0;
+    int lastAward = 0;
+    const char* feedback = "";
+    float pulse = 0;
 };
 
 struct Input {
@@ -78,6 +92,14 @@ class Simulation {
     float signalPhase(float position) const;
     CollisionEvent impact_;
     void placeGroup(int slot, int section);
+    ArcadeScore score_;
+    unsigned nextRiderId_ = 1;
+    int cleanCrossings_ = 0;
+    int crossingHits_ = 0;
+    float fastTime_ = 0;
+    void startAlgebraTraffic();
+    void updateScore(float previousZ, int previousHits, float dt);
+    void award(int points, const char* feedback, bool combo);
     int routeTicks_ = 0;
     float protection_ = 0;
     int collisions_ = 0;
@@ -97,6 +119,7 @@ public:
     float remaining() const { return definition().seconds - elapsed(); }
     RideMode mode() const { return mode_; }
     const Route& definition() const { return campusRoute(mode_); }
+    const ArcadeScore& score() const { return score_; }
     const CollisionEvent& impact() const { return impact_; }
     bool crossingStop(float localZ) const;
     Signal junctionSignal(float position) const;

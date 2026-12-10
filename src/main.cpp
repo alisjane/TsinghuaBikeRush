@@ -1,17 +1,19 @@
 #include "Renderer.h"
 #include "Records.h"
 #include "RideClock.h"
+#include "ArcadeUi.h"
 
 #include <array>
+#include <fstream>
 #include <cmath>
 #include <string>
 
 namespace {
-enum class Screen { Title, Missions, Brief, Ride, Controls, Records };
-constexpr Color ink{72, 88, 109, 255};
-constexpr Color paper{250, 239, 216, 250};
-constexpr Color accent{75, 154, 140, 255};
-constexpr char recordPath[] = "bike-rush-records.txt";
+enum class Screen { Title, Missions, Brief, Ride, Controls };
+constexpr Color ink = arcadeInk;
+constexpr Color paper = arcadePaper;
+constexpr Color accent = arcadeViolet;
+constexpr char recordPath[] = "bike-rush-algebra-v07.txt";
 
 void centered(const char* text, int y, int size, Color color = ink) {
     DrawText(text, (GetScreenWidth() - MeasureText(text, size)) / 2, y, size, color);
@@ -35,53 +37,73 @@ bool choose(int count, int& selected) {
     return IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE);
 }
 
+void miniMochi(float x, float y, float scale, float time) {
+    const float bounce = std::sin(time * 3.9f) * 7 * scale;
+    DrawEllipse(static_cast<int>(x), static_cast<int>(y + 48 * scale), 61 * scale, 11 * scale,
+                Fade(ink, 0.19f));
+    y += bounce;
+    DrawEllipse(static_cast<int>(x), static_cast<int>(y + 5 * scale), 68 * scale, 52 * scale,
+                {225, 205, 202, 255});
+    DrawEllipse(static_cast<int>(x - 2 * scale), static_cast<int>(y - 2 * scale), 66 * scale,
+                47 * scale, paper);
+    DrawEllipse(static_cast<int>(x + 16 * scale), static_cast<int>(y - 39 * scale), 47 * scale,
+                16 * scale, arcadeViolet);
+    for (float sign : {-1.0f, 1.0f}) {
+        DrawEllipse(static_cast<int>(x + sign * 21 * scale), static_cast<int>(y + 2 * scale), 4.2f * scale,
+                    (std::fmod(time, 3) > 2.8f ? 1.2f : 6.3f) * scale, ink);
+        DrawEllipse(static_cast<int>(x + sign * 38 * scale), static_cast<int>(y + 17 * scale), 9 * scale,
+                    4 * scale, {239, 168, 173, 255});
+    }
+}
+
 void menu(const char* title, const char* const items[], int count, int selected, const char* note) {
     const float center = GetScreenWidth() * 0.5f;
-    DrawRectangleRounded({center - 272, 86, 544, 524}, 0.10f, 12, paper);
-    DrawRectangleRounded({center - 43, 110, 86, 6}, 0.6f, 6, accent);
-    centered(title, 132, 35);
+    arcadePanel({center - 278, 77, 556, 530}, paper);
+    DrawRectangleRounded({center - 198, 108, 396, 55}, 0.55f, 10, arcadeMint);
+    centered(title, 119, 31);
     for (int i = 0; i < count; ++i) {
-        const bool highlighted = i == selected;
-        if (highlighted) DrawRectangleRounded(row(i), 0.45f, 8, accent);
-        centered(items[i], 235 + i * 48, 21, highlighted ? WHITE : ink);
+        const bool highlighted = i == selected ||
+            (selected >= 0 && CheckCollisionPointRec(GetMousePosition(), row(i)));
+        if (highlighted) arcadePanel(row(i), accent);
+        centered(items[i], 235 + i * 48, 22, highlighted ? WHITE : ink);
     }
-    centered(note, 555, 17);
+    centered(note, 552, 17);
 }
 
-void drawBrief(RideMode mode, int selected) {
+void drawBrief(RideMode mode, int selected, float time = 0) {
     const Route& route = campusRoute(mode);
     const float center = GetScreenWidth() * 0.5f;
-    DrawRectangleRounded({center - 340, 85, 680, 485}, 0.10f, 12, paper);
-    centered(route.title, 111, 35);
-    centered(zoneName(route.destination), 157, 21, accent);
+    arcadePanel({center - 385, 82, 770, 514}, paper);
+    arcadePanel({center - 351, 99, 702, 76}, arcadeViolet);
+    centered("LATE FOR LINEAR ALGEBRA!", 118, 39, WHITE);
     const char* items[]{"Start ride", "Back"};
     for (int i = 0; i < 2; ++i) {
-        if (i == selected) DrawRectangleRounded(row(i), 0.45f, 8, accent);
-        centered(items[i], 235 + i * 48, 21, i == selected ? WHITE : ink);
+        if (i == selected || CheckCollisionPointRec(GetMousePosition(), row(i)))
+            arcadePanel(row(i), i == 0 ? arcadeMint : arcadeGold);
+        centered(items[i], 235 + i * 48, 23);
     }
-    centered(route.story, 353, 17);
-    centered(TextFormat("Reach the entrance  /  %d seconds  /  fewer than 3 hits", route.seconds), 386, 19);
-    constexpr float segment = 600.0f / campusBlocks.size();
-    const float start = center - 300;
-    for (int block = 0; block < static_cast<int>(campusBlocks.size()); ++block) {
-        const bool ridesHere = campusIndex(block - route.startBlock) <= route.metres / campusBlockMetres;
-        const Color tone = ridesHere ? accent : Color{194, 194, 174, 255};
-        DrawRectangle(static_cast<int>(start + block * segment), 453, static_cast<int>(segment) - 1, 12, tone);
-    }
-    const float end = start + worldBlock(mode, route.metres / campusBlockMetres) * segment + segment / 2;
-    DrawCircle(static_cast<int>(end), 459, 8.2f, Color{192, 131, 118, 255});
-    centered("SHARED CAMPUS CIRCUIT", 492, 15);
+    miniMochi(center - 246, 427, 1.28f, time);
+    arcadePanel({center - 122, 338, 448, 82}, arcadeGold);
+    arcadeWord("ATTENDANCE HAS STARTED!", static_cast<int>(center - 105), 356, 23);
+    DrawText("You're still at Zijing. Saddle up!", static_cast<int>(center - 104), 386, 19, ink);
+    arcadeWord("REACH TEACHING BUILDING SIX", static_cast<int>(center - 113), 453, 24);
+    DrawText(TextFormat("%d seconds     3 hits ends the ride", route.seconds),
+             static_cast<int>(center - 112), 493, 20, ink);
 }
 
-std::string bestLabel(const Records& records, int mission) {
-    const float best = records.missionSeconds[mission];
-    return std::string(campusRoutes[mission + 1].title) +
-           (best == 0 ? "  --" : TextFormat("  %.2f s", best));
-}
+
 }
 
-int main() {
-    InitWindow(1280, 720, "Tsinghua Bike Rush | V0.6");
+int main(int argc, char** argv) {
+    std::ofstream trafficLog;
+    if (argc == 3 && std::string(argv[1]) == "--traffic-log") {
+        trafficLog.open(argv[2]);
+        trafficLog << "elapsed,event,id,x,z,spawn_z,visible,reason\n";
+    }
+    std::array<Rider, 128> observed{};
+    std::array<bool, 128> wasVisible{};
+    float nextTrace = 0;
+    InitWindow(1280, 720, "Tsinghua Bike Rush | V0.7");
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);
     Simulation simulation;
@@ -111,6 +133,9 @@ int main() {
         recorded = personalBest = saveFailed = false;
         collision = {};
         clock = {};
+        observed = {};
+        wasVisible = {};
+        nextTrace = 0;
     };
 
     while (!exit && !WindowShouldClose()) {
@@ -125,12 +150,7 @@ int main() {
             if (back) { clock.paused = !clock.paused; selected = 0; }
             else if (IsKeyPressed(KEY_M)) navigate(Screen::Title);
             else if (!clock.paused && IsKeyPressed(KEY_R)) start(mode);
-            else if (!clock.paused && simulation.result() == RouteResult::Arrived &&
-                     arrival >= 2.9f && mode >= RideMode::Class && mode < RideMode::Dinner &&
-                     IsKeyPressed(KEY_ENTER)) {
-                mode = static_cast<RideMode>(static_cast<int>(mode) + 1);
-                navigate(Screen::Brief);
-            } else if (clock.paused && choose(3, selected)) {
+            else if (clock.paused && choose(3, selected)) {
                 if (selected == 0) clock.paused = false;
                 else if (selected == 1) start(mode);
                 else navigate(Screen::Title);
@@ -144,6 +164,26 @@ int main() {
                 const bool left = IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT);
                 time += simulation.update(activeTime, {right - left, IsKeyDown(KEY_W) || IsKeyDown(KEY_UP),
                                                        IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)});
+                if (trafficLog && simulation.elapsed() >= nextTrace) {
+                    nextTrace = simulation.elapsed() + 0.05f;
+                    for (int i = 0; i < simulation.trafficCount(); ++i) {
+                        const Rider& rider = simulation.traffic[i];
+                        const Rider& before = observed[i];
+                        const bool visible = renderer.trafficVisible(simulation, rider, perspective);
+                        const auto log = [&](const char* event, const Rider& current, bool onScreen, const char* reason) {
+                            trafficLog << simulation.elapsed() << ',' << event << ',' << current.id << ','
+                                       << current.x << ',' << current.z << ',' << current.spawnZ << ','
+                                       << onScreen << ',' << reason << '\n';
+                        };
+                        if (before.id && before.active && (rider.id != before.id || !rider.active))
+                            log("removed", before, wasVisible[i], rider.id != before.id ? "slot replaced" : rider.removal);
+                        if (rider.id && rider.active && rider.id != before.id) log("spawn", rider, visible, "route placement");
+                        if (rider.id && rider.active && visible != wasVisible[i])
+                            log(visible ? "entered_view" : "left_view", rider, visible, "screen bounds");
+                        observed[i] = rider;
+                        wasVisible[i] = visible;
+                    }
+                }
                 collision.update(simulation.impact(), dt);
                 if (simulation.result() == RouteResult::Arrived) {
                     arrival = std::min(3.0f, std::max(0.0f, arrival) + dt);
@@ -157,22 +197,17 @@ int main() {
                 }
             }
         } else if (screen == Screen::Title) {
-            if (IsKeyPressed(KEY_F4)) start(RideMode::Preview);
-            else if (back) exit = true;
-            else if (choose(5, selected)) {
-                switch (selected) {
-                case 0: navigate(Screen::Missions); break;
-                case 1: start(RideMode::Endless); break;
-                case 2: navigate(Screen::Controls); break;
-                case 3: navigate(Screen::Records); break;
-                case 4: exit = true; break;
-                }
+            if (back) exit = true;
+            else if (choose(3, selected)) {
+                if (selected == 0) navigate(Screen::Missions);
+                else if (selected == 1) navigate(Screen::Controls);
+                else exit = true;
             }
         } else if (screen == Screen::Missions) {
             if (back) navigate(Screen::Title);
-            else if (choose(5, selected)) {
-                if (selected == 4) navigate(Screen::Title);
-                else { mode = static_cast<RideMode>(selected + 1); navigate(Screen::Brief); }
+            else if (choose(2, selected)) {
+                if (selected == 1) navigate(Screen::Title);
+                else navigate(Screen::Brief);
             }
         } else if (screen == Screen::Brief) {
             if (back) navigate(Screen::Missions);
@@ -182,9 +217,11 @@ int main() {
             }
         } else if (back || IsKeyPressed(KEY_ENTER)) navigate(Screen::Title);
 
-        backdrop += dt;
-        background.update(dt, {0, false, false});
-        if (background.result() != RouteResult::Riding || background.player.z > 29) background.startRoute();
+        if (screen != Screen::Ride) {
+            backdrop += dt;
+            background.update(dt, {0, false, false});
+            if (background.result() != RouteResult::Riding || background.player.z > 29) background.startRoute();
+        }
         BeginDrawing();
         if (screen == Screen::Ride) {
             if (drawIn3D) renderer.draw3D(simulation, simulation.cameraX(), time, perspective, collision, arrival);
@@ -194,7 +231,7 @@ int main() {
                 const char* items[]{"Resume", "Restart", "Main Menu"};
                 menu("Paused", items, 3, selected, "Ride timer paused");
             } else if (clock.countdown > 0 || goBanner > 0) {
-                DrawRectangleRounded({GetScreenWidth() / 2.0f - 60, 276, 120, 96}, 0.25f, 8, paper);
+                arcadePanel({GetScreenWidth() / 2.0f - 80, 267, 160, 112}, arcadeGold);
                 centered(clock.countdown > 0 ? TextFormat("%d", static_cast<int>(std::ceil(clock.countdown))) : "GO",
                          288, 60, accent);
             }
@@ -206,24 +243,19 @@ int main() {
                 renderer.draw3D(preview, 0, backdrop, perspective);
             } else renderer.draw3D(background, 0, backdrop, perspective);
             if (screen == Screen::Title) {
-                const char* items[]{"Start Game", "Endless Mode", "How to Play", "Records", "Exit"};
-                menu("TSINGHUA BIKE RUSH", items, 5, selected, "You're probably late.");
+                const char* items[]{"Start Game", "How to Play", "Exit"};
+                menu("TSINGHUA BIKE RUSH", items, 3, selected, "You're probably late.");
+                miniMochi(GetScreenWidth() * 0.5f, 472, 1.11f, backdrop);
             } else if (screen == Screen::Missions) {
-                const char* items[]{campusRoutes[1].title, campusRoutes[2].title,
-                                    campusRoutes[3].title, campusRoutes[4].title, "Back"};
-                menu("Destination Missions", items, 5, selected, "Choose a ride");
-            } else if (screen == Screen::Brief) drawBrief(mode, selected);
+                const char* items[]{"Late for Linear Algebra!", "Back"};
+                menu("MISSION SELECT", items, 2, selected, "Zijing Residence  /  55 seconds");
+                miniMochi(GetScreenWidth() * 0.5f, 440, 1.11f, backdrop);
+            } else if (screen == Screen::Brief) drawBrief(mode, selected, backdrop);
             else if (screen == Screen::Controls) {
                 const char* items[]{"Arrow keys or WASD", "Tap or hold to steer", "Up accelerates / Down brakes",
-                                    "Esc pauses / R retries", "F1/F2 change view / F4 practice from title"};
+                                    "Esc pauses / R retries", "Clean passes build your combo"};
                 menu("How to Play", items, 5, -1, "ESC to return");
-            } else if (screen == Screen::Records) {
-                std::array<std::string, 5> labels{};
-                for (int i = 0; i < 4; ++i) labels[i] = bestLabel(records, i);
-                labels[4] = TextFormat("Endless  %.0f m / %.1f s", records.endlessMetres, records.endlessSeconds);
-                const char* items[]{labels[0].c_str(), labels[1].c_str(), labels[2].c_str(),
-                                    labels[3].c_str(), labels[4].c_str()};
-                menu("Records", items, 5, -1, "ESC to return");
+
             }
         }
         EndDrawing();

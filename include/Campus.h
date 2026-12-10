@@ -36,10 +36,13 @@ inline constexpr int arrivalDistance(int start, int destination, int offset) {
     return campusIndex(destination - start) * campusBlockMetres + offset;
 }
 
+inline constexpr std::array<int, 14> algebraBlocks{{0, 1, 2, 4, 5, 6, 7, 8, 9, 17, 19, 20, 21, 22}};
+inline constexpr int algebraArrival = (algebraBlocks.size() - 1) * campusBlockMetres + 11;
+
 inline constexpr std::array<Route, 6> campusRoutes{{
     {"Residence Ride", Zone::Residence, 540, 90, 0,
      "Warm up on a practice ride.", "Practice complete!"},
-    {"Late for Linear Algebra!", Zone::Teaching, arrivalDistance(0, 22, 9), 75, 0,
+    {"Late for Linear Algebra!", Zone::Teaching, algebraArrival, 55, 0,
      "You overslept. Your professor is already taking attendance.",
      "Just in time! Now explain eigenvalues."},
     {"The Lunch Rush", Zone::Qingfen, arrivalDistance(15, 31, 9), 60, 15,
@@ -68,6 +71,10 @@ inline constexpr const char* zoneName(Zone zone) {
 }
 
 inline constexpr int worldBlock(RideMode mode, int localBlock) {
+    if (mode == RideMode::Class && localBlock >= 0 && localBlock < static_cast<int>(algebraBlocks.size()))
+        return algebraBlocks[localBlock];
+    if (mode == RideMode::Class && localBlock >= static_cast<int>(algebraBlocks.size()))
+        return campusIndex(23 + localBlock - static_cast<int>(algebraBlocks.size()));
     return campusIndex(campusRoute(mode).startBlock + localBlock);
 }
 
@@ -102,5 +109,16 @@ inline constexpr std::array<Landmark, 9> campusLandmarks{{
 }};
 
 inline constexpr float firstJunctionPosition(RideMode mode, const Junction& junction) {
+    if (mode == RideMode::Class) {
+        for (int i = 0; i < static_cast<int>(algebraBlocks.size()); ++i)
+            if (algebraBlocks[i] == junction.block) return i * campusBlockMetres + junction.centre;
+        return 10000;
+    }
     return campusIndex(junction.block - campusRoute(mode).startBlock) * campusBlockMetres + junction.centre;
+}
+
+inline constexpr const char* algebraDirection(int world) {
+    return world == 1 ? "SPORTS COURTS AHEAD" : world == 7 ? "TEACHING SIX STRAIGHT" :
+           world == 17 ? "MAIN LIBRARY AHEAD" : world == 19 ? "TEACHING SIX AHEAD" :
+           world == 22 ? "TEACHING SIX ENTRANCE" : "";
 }
