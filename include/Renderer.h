@@ -16,8 +16,8 @@ public:
     void prepareCampus() const;
     void releaseCampus() const;
     void draw3D(const Simulation& s, float cameraX, float time, float perspective = 0.4f,
-                const CollisionAnimation& collision = {}) const;
+                const CollisionAnimation& collision = {}, float arrival = -1) const;
     void draw2D(const Simulation& s, float cameraX, float time) const;
     void drawHud(const Simulation& s, const CollisionAnimation& collision = {},
-                 bool personalBest = false, bool saveFailed = false) const;
+                 bool personalBest = false, bool saveFailed = false, float arrival = 3) const;
 };

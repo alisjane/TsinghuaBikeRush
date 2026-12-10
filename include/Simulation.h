@@ -5,15 +5,24 @@
 #include <array>
 #include <cstdint>
 
-enum class Personality { Leisure, Late, Distracted, Social, Pedestrian, Delivery };
+enum class Personality { Leisure, Late, Distracted, Social, Pedestrian, Delivery, Racer, Controller, WalkGroup };
 enum class TrafficState { Cruise, Following, Passing, Drifting, Waiting, Crossing, Braking, Recovering };
-enum class Encounter { Blocked, Distracted, Social, Crossing, Delivery, Mixed, Chain };
+enum class Encounter { Blocked, Distracted, Social, Crossing, Delivery, Mixed, Chain,
+                       Race, CrossingControl, Parked, Narrow, Dining, Academic, Destination };
+enum class JunctionMotion { Road, Crossing, Turning };
+enum class ImpactKind { Rear, Side, Oncoming, Walker, Delivery, Static };
+
+inline bool onFoot(Personality type) {
+    return type == Personality::Pedestrian || type == Personality::WalkGroup ||
+           type == Personality::Controller;
+}
 
 struct CollisionEvent {
     int serial = 0;
     int rider = -1;
     float direction = 1;
     bool final = false;
+    ImpactKind kind = ImpactKind::Rear;
 };
 
 enum class RouteResult { Riding, Arrived, Timeout, Collision };
@@ -33,6 +42,13 @@ struct Rider {
     float reaction = 0;
     int variant = 0;
     TrafficState state = TrafficState::Cruise;
+    bool active = true;
+    bool controlled = false;
+    bool obstacle = false;
+    bool protesting = false;
+    JunctionMotion junctionMotion = JunctionMotion::Road;
+    // Heading in degrees for movements that are not parallel to the main road.
+    float heading = 0;
 };
 
 struct Input {
@@ -51,7 +67,15 @@ class Simulation {
     bool activeRoute_ = false;
     RideMode mode_ = RideMode::Preview;
     std::uint32_t seed_ = 2026;
-    std::array<int, 4> groups_{};
+    static constexpr int groupCount = 7;
+    static constexpr int groupSize = 9;
+    std::array<int, groupCount> groups_{};
+    static constexpr int junctionSlots = 8;
+    std::array<float, campusJunctions.size()> junctionPositions_{};
+    std::array<int, campusJunctions.size()> junctionCycles_{};
+    void placeJunction(int index, int cycle);
+    void updateJunctions(float dt);
+    float signalPhase(float position) const;
     CollisionEvent impact_;
     void placeGroup(int slot, int section);
     int routeTicks_ = 0;
@@ -65,15 +89,17 @@ class Simulation {
 public:
     Rider player;
     // Fixed slots keep the representative route deterministic and inexpensive.
-    std::array<Rider, 12> traffic;
+    std::array<Rider, groupCount * groupSize + campusJunctions.size() * junctionSlots> traffic;
     static constexpr float routeDistance = 540;
     static constexpr float routeSeconds = 90;
-    int trafficCount() const { return activeRoute_ ? 12 : 2; }
+    int trafficCount() const { return !activeRoute_ ? 2 : mode_ == RideMode::Preview ? 12 : static_cast<int>(traffic.size()); }
     float elapsed() const { return routeTicks_ / 120.0f; }
     float remaining() const { return definition().seconds - elapsed(); }
     RideMode mode() const { return mode_; }
     const Route& definition() const { return campusRoute(mode_); }
     const CollisionEvent& impact() const { return impact_; }
+    bool crossingStop(float localZ) const;
+    Signal junctionSignal(float position) const;
     Encounter encounterAt(int section) const;
     void startRide(RideMode mode, std::uint32_t seed = 2026);
     float protection() const { return protection_; }

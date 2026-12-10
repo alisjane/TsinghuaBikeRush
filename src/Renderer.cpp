@@ -26,8 +26,8 @@ void Renderer::draw2D(const Simulation&s,float cx,float time)const{ClearBackgrou
            [](const Rider& a, const Rider& b) { return a.z > b.z; });
  for (int i = 0; i < s.trafficCount(); ++i) {
      const auto& rider = riders[i];
-     if (rider.z < near) continue;
-     if (rider.personality == Personality::Pedestrian) {
+     if (!rider.active || rider.z < near || rider.z > far) continue;
+     if (onFoot(rider.personality)) {
          const Vector2 pos = p.p(rider.x, rider.z, 0.47f);
          const float scale = p.scale(rider.z);
          DrawEllipse(pos.x, pos.y, scale * 0.28f, scale * 0.38f, trafficColor(rider.personality));
@@ -69,8 +69,9 @@ void softShape(Vector3 center, Vector3 size, Color color, bool pebble = false) {
     }();
     Vector3 points[rings + 1][sides];
     Color colors[rings + 1][sides];
-    for (int ring = 0; ring <= rings; ++ring) {
-        for (int side = 0; side < sides; ++side) {
+    const int stride = size.x < 0.31f && size.y < 0.3f ? 2 : 1;
+    for (int ring = 0; ring <= rings; ring += stride) {
+        for (int side = 0; side < sides; side += stride) {
             const Vector3 normal = normals[ring][side];
             const float x = normal.x, y = normal.y, z = normal.z;
             const float profile = pebble ? 1 - 0.19f * y + 0.07f * z - 0.06f * x : 1;
@@ -86,11 +87,11 @@ void softShape(Vector3 center, Vector3 size, Color color, bool pebble = false) {
         rlColor4ub(c.r, c.g, c.b, c.a);
         rlVertex3f(p.x, p.y, p.z);
     };
-    for (int ring = 0; ring < rings; ++ring) {
-        for (int side = 0; side < sides; ++side) {
-            const int next = (side + 1) % sides;
-            vertex(ring, side); vertex(ring, next); vertex(ring + 1, side);
-            vertex(ring, next); vertex(ring + 1, next); vertex(ring + 1, side);
+    for (int ring = 0; ring < rings; ring += stride) {
+        for (int side = 0; side < sides; side += stride) {
+            const int next = (side + stride) % sides;
+            vertex(ring, side); vertex(ring, next); vertex(ring + stride, side);
+            vertex(ring, next); vertex(ring + stride, next); vertex(ring + stride, side);
         }
     }
     rlEnd();
@@ -168,8 +169,11 @@ void commuter(float wheel, Color frame, bool cargo, Personality style = Personal
         DrawCube({0, 0.90f, -0.56f}, 0.48f, 0.04f, 0.45f, cream);
         return;
     }
-    if (style == Personality::Late || style == Personality::Distracted) {
-        DrawCube({0, 0.64f, -0.56f}, 0.30f, 0.055f, 0.47f, frame);
+    if (style == Personality::Late || style == Personality::Distracted || style == Personality::Racer) {
+        if (style == Personality::Racer) {
+            for (float side : {-1.0f, 1.0f})
+                tube({side * 0.27f, 0.95f, 0.29f}, {side * 0.29f, 0.78f, 0.43f}, 0.024f, dark);
+        } else DrawCube({0, 0.64f, -0.56f}, 0.30f, 0.055f, 0.47f, frame);
         return;
     }
     const Color wicker{201, 164, 111, 255};
@@ -187,13 +191,16 @@ Color trafficColor(Personality type) {
     case Personality::Distracted: return {177, 191, 229, 255};
     case Personality::Social: return {247, 221, 152, 255};
     case Personality::Pedestrian: return {232, 178, 194, 255};
-    case Personality::Delivery: return {232, 192, 110, 255};
+    case Personality::Delivery: return {245, 205, 79, 255};
+    case Personality::Racer: return {133, 183, 201, 255};
+    case Personality::Controller: return {200, 221, 135, 255};
+    case Personality::WalkGroup: return {209, 180, 221, 255};
     default: return {186, 213, 130, 255};
     }
 }
 
 void mascot(const Rider& rider, Color color, float time, bool player) {
-    const bool walking = rider.personality == Personality::Pedestrian && !player;
+    const bool walking = onFoot(rider.personality);
     const bool hurried = rider.personality == Personality::Late && !player;
     Vector3 body{0.36f, 0.37f, 0.32f};
     switch (rider.personality) {
@@ -202,13 +209,17 @@ void mascot(const Rider& rider, Color color, float time, bool player) {
     case Personality::Social: body = rider.variant % 2 == 0 ? Vector3{0.38f, 0.33f, 0.35f}
                                                          : Vector3{0.27f, 0.43f, 0.31f}; break;
     case Personality::Pedestrian: body = {0.25f, 0.43f, 0.24f}; break;
-    case Personality::Delivery: body = {0.41f, 0.34f, 0.38f}; break;
+    case Personality::Delivery: body = {0.39f, 0.32f, 0.43f}; break;
+    case Personality::Racer: body = {0.30f, 0.28f, 0.46f}; break;
+    case Personality::Controller: body = {0.36f, 0.49f, 0.28f}; break;
+    case Personality::WalkGroup: body = rider.variant % 2 ? Vector3{0.28f, 0.36f, 0.30f}
+                                                         : Vector3{0.25f, 0.46f, 0.24f}; break;
     default: body = {0.43f, 0.29f, 0.37f}; break;
     }
-    if (player) body = {0.53f, 0.46f, 0.49f};
+    if (player) body = walking ? Vector3{0.36f, 0.46f, 0.33f} : Vector3{0.53f, 0.46f, 0.49f};
     const float y = walking ? 0.62f : player ? 1.29f : 1.12f;
     const float z = hurried ? 0.06f : -0.17f;
-    const float bob = 0.022f * std::sin(rider.wheel * (hurried ? 2.7f : 2.0f));
+    const float bob = 0.022f * std::sin(rider.wheel * (hurried ? 2.7f : 2.0f)) + 0.012f * std::sin(time * 3 + rider.variant);
     const float turn = player ? 0 : rider.personality == Personality::Distracted
         ? 19 * std::sin(time * 2.2f) : rider.personality == Personality::Social
         ? (rider.variant % 2 == 0 ? -21 : 21) * std::max(0.0f, std::sin(time * 1.8f)) : 0;
@@ -245,7 +256,18 @@ void mascot(const Rider& rider, Color color, float time, bool player) {
         if (player) softShape({0.08f, y + 0.41f, z - 0.10f}, {0.34f, 0.085f, 0.23f}, violet, true);
         DrawCube({0, y - 0.09f, z - 0.357f}, 0.12f, 0.028f, 0.015f, cream);
     }
-    if (walking) {
+    if (rider.personality == Personality::Racer) {
+        softShape({0, y + 0.27f, z + 0.13f}, {0.29f, 0.11f, 0.36f}, cream);
+        DrawCube({0, y + 0.37f, z + 0.13f}, 0.087f, 0.028f, 0.37f, violet);
+    }
+    if (rider.personality == Personality::Controller) {
+        const bool stop = rider.state == TrafficState::Waiting;
+        const float paddle = stop ? 1.32f + (rider.protesting ? 0.16f * std::sin(time * 18) : 0) : 0.80f;
+        DrawCube({0, y, -0.05f}, 0.59f, 0.25f, 0.51f, sun);
+        DrawCube({0, y + 0.10f, 0.21f}, 0.55f, 0.049f, 0.035f, cream);
+        tube({0.31f, 0.59f, 0.12f}, {0.45f, paddle, 0.12f}, 0.035f, dark);
+        softShape({0.45f, paddle, 0.12f}, {0.19f, 0.19f, 0.10f}, stop ? brick : jade);
+    } else if (walking && rider.personality != Personality::WalkGroup) {
         const float swing = 0.08f * std::sin(rider.wheel);
         DrawCube({0.28f, y + 0.09f + swing, 0.18f}, 0.22f, 0.095f, 0.27f, violet);
         DrawCube({0.28f, y + 0.113f + swing, 0.20f}, 0.19f, 0.06f, 0.22f, cream);
@@ -257,12 +279,13 @@ void mascot(const Rider& rider, Color color, float time, bool player) {
 
 void actor(const Rider& rider, float base, float time, bool player, float response = 0,
            float impactDirection = 1, bool final = false) {
-    const bool walking = !player && rider.personality == Personality::Pedestrian;
+    const bool walking = onFoot(rider.personality);
     const float z = rider.z - base;
     contactShadow(rider.x + 0.12f, z + 0.10f, 0.57f, walking ? 0.42f : 0.91f);
     rlPushMatrix();
     rlTranslatef(rider.x, 0, z);
-    const float heading = walking ? rider.direction * 90.0f :
+    const float heading = rider.junctionMotion != JunctionMotion::Road ? rider.heading :
+                          walking ? rider.direction * 90.0f :
                           rider.direction < 0 ? 180.0f : 0.0f;
     rlRotatef(heading, 0, 1, 0);
     const float tip = final ? 70.0f * response : 24.0f * response;
@@ -406,7 +429,8 @@ void streetFurniture(float side, float z, int block) {
     softShape({x - side * 0.44f, 2.31f, z + 5.8f}, {0.19f, 0.09f, 0.13f}, sun);
 
     DrawCube({side * 5.22f, 0.04f, z - 0.5f}, 1.20f, 0.08f, 3.3f, tint(paving, -0.18f));
-    for (int i = 0; i < 2; ++i) {
+    const int parked = std::abs(block) % 3 == 1 ? 1 : 2;
+    for (int i = 0; i < parked; ++i) {
         rlPushMatrix();
         rlTranslatef(side * 5.21f, 0.08f, z - 1.18f + i * 1.24f);
         rlRotatef(side * 54.0f, 0, 1, 0);
@@ -503,7 +527,224 @@ void secondGate(float z) {
     stroke(yuan,0.62f,0.25f,0.80f,0.25f); stroke(yuan,0.80f,0.25f,0.84f,0.36f);
 }
 
-void roadSection(float z, int block, Zone zone) {
+void auditorium(float z) {
+    const float x = 10.4f;
+    DrawCube({x, 2.2f, z}, 6.0f, 4.4f, 8.3f, brick);
+    DrawCube({x + 1.5f, 2.35f, z}, 5.2f, 4.7f, 9.6f, tint(brick, -0.10f));
+    DrawCylinder({x, 4.14f, z}, 2.72f, 2.72f, 0.72f, 20, cream);
+    softShape({x, 4.78f, z}, {2.62f, 1.37f, 2.62f}, {124, 167, 154, 255});
+    DrawCube({x - 3.13f, 2.0f, z}, 0.16f, 3.24f, 5.8f, tint(brick, -0.28f));
+    for (int door = -1; door <= 1; ++door) {
+        const float dz = z + door * 1.49f;
+        DrawCube({x - 3.24f, 1.12f, dz}, 0.07f, 2.06f, 0.91f, dark);
+        softShape({x - 3.24f, 2.06f, dz}, {0.06f, 0.49f, 0.47f}, dark);
+    }
+    for (float dz : {-2.60f, -0.87f, 0.87f, 2.60f}) {
+        DrawCylinder({x - 4.32f, 0.41f, z + dz}, 0.17f, 0.22f, 2.94f, 9, cream);
+        DrawCube({x - 4.32f, 3.38f, z + dz}, 0.48f, 0.20f, 0.43f, cream);
+    }
+    DrawCube({x - 3.75f, 3.59f, z}, 1.70f, 0.30f, 6.55f, cream);
+    DrawTriangle3D({x - 4.62f, 3.71f, z + 3.28f}, {x - 4.62f, 3.71f, z - 3.28f},
+                   {x - 4.62f, 4.55f, z}, cream);
+    for (int step = 0; step < 4; ++step)
+        DrawCube({x - 4.2f - step * 0.16f, 0.22f - step * 0.048f, z},
+                 1.4f + step * 0.52f, 0.43f - step * 0.08f, 6.8f, paving);
+    DrawCube({x - 5.8f, 0, z}, 1.4f, 0.025f, 6.7f, paving);
+}
+
+void plantedTree(float x, float z, int seed, int family) {
+    const float jitter = ((seed * 73) % 37 - 18) / 24.0f;
+    const float h = family == 1 ? 2.85f : family == 3 ? 1.42f : 2.21f + 0.35f * jitter;
+    const float w = family == 1 ? 0.55f : family == 3 ? 0.57f : 1.08f + 0.29f * jitter;
+    contactShadow(x + 0.32f, z + 0.38f, w * 1.6f, w * 1.45f);
+    tube({x, 0, z}, {x + jitter * 0.29f, h, z + 0.09f}, 0.09f + w * 0.03f, {161,129,105,255});
+    if (family == 2) {
+        for (int layer = 0; layer < 3; ++layer) {
+            const float radius = w * (0.91f - layer * 0.23f);
+            DrawCylinder({x, h * 0.48f + layer * 0.46f, z}, 0.10f, radius, h * 0.74f,
+                         10, layer == 0 ? jade : tint(lime, 0.11f * layer));
+        }
+    } else {
+        softShape({x - w * 0.35f, h + 0.06f, z + 0.18f}, {w * 0.79f, w * 0.70f, w * 0.70f}, jade, true);
+        softShape({x + w * 0.29f, h + 0.28f, z - 0.16f}, {w * 0.82f, w * 0.78f, w * 0.79f}, lime, true);
+        softShape({x, h + w * 0.72f, z + 0.16f}, {w * 0.70f, w * 0.70f, w * 0.68f}, tint(lime, 0.22f), true);
+    }
+}
+
+void basketballCourt(float x, float z, float time) {
+    constexpr Color court{110, 166, 150, 255};
+    DrawCube({x, 0.014f, z}, 8, 0.034f, 12, court);
+    for (float edge : {-1.0f, 1.0f}) {
+        DrawCube({x + edge * 3.82f, 0.033f, z}, 0.065f, 0.011f, 11.6f, cream);
+        DrawCube({x, 0.033f, z + edge * 5.80f}, 7.7f, 0.011f, 0.065f, cream);
+        tube({x, 0, z + edge * 5.82f}, {x, 2.6f, z + edge * 5.82f}, 0.075f, dark);
+        DrawCube({x, 2.50f, z + edge * 5.68f}, 1.3f, 0.77f, 0.08f, cream);
+        DrawCircle3D({x, 2.18f, z + edge * 5.25f}, 0.28f, {1, 0, 0}, 90, brick);
+    }
+    DrawCube({x, 0.04f, z}, 7.7f, 0.012f, 0.061f, cream);
+    DrawCircle3D({x, 0.047f, z}, 1.18f, {1, 0, 0}, 90, cream);
+    for (int i = 0; i < 2; ++i) {
+        Rider student{x + (i == 0 ? -1.45f : 1.2f), z - 0.7f + 1.6f * i};
+        student.personality = Personality::WalkGroup;
+        student.variant = i;
+        student.wheel = time * 2.4f;
+        actor(student, 0, time, false);
+    }
+    DrawSphere({x - 0.94f, 0.18f + std::abs(std::sin(time * 5)) * 0.75f, z - 0.44f}, 0.18f,
+               {218, 149, 96, 255});
+}
+
+void roofHip(float x, float y, float z, float width, float length, float rise) {
+    const float a = width / 2, b = length / 2;
+    const Vector3 leftNear{x - a, y, z - b}, rightNear{x + a, y, z - b};
+    const Vector3 leftFar{x - a, y, z + b}, rightFar{x + a, y, z + b};
+    const Vector3 ridgeNear{x, y + rise, z - b * 0.62f}, ridgeFar{x, y + rise, z + b * 0.62f};
+    DrawTriangle3D(leftNear, ridgeNear, rightNear, tint(roof, -0.11f));
+    DrawTriangle3D(rightFar, ridgeFar, leftFar, roof);
+    DrawTriangle3D(leftNear, leftFar, ridgeFar, roof);
+    DrawTriangle3D(leftNear, ridgeFar, ridgeNear, roof);
+    DrawTriangle3D(rightNear, ridgeNear, ridgeFar, tint(roof, -0.14f));
+    DrawTriangle3D(rightNear, ridgeFar, rightFar, tint(roof, -0.14f));
+}
+
+void libraryWindows(float x, float z, int bays, int levels, bool arched) {
+    for (int floor = 0; floor < levels; ++floor) {
+        const float y = 1.22f + floor * 1.22f;
+        for (int bay = 0; bay < bays; ++bay) {
+            const float zz = z + (bay - (bays - 1) * 0.5f) * 1.13f;
+            if (arched && floor == 0 && bay == bays / 2) continue;
+            DrawCube({x, y, zz}, 0.095f, 0.76f, 0.76f, tint(paving, 0.12f));
+            DrawCube({x - 0.07f, y, zz}, 0.050f, 0.65f, 0.62f, glass);
+            if (arched && floor == 1) {
+                softShape({x - 0.085f, y + 0.30f, zz}, {0.047f, 0.32f, 0.31f}, glass);
+            }
+            DrawCube({x - 0.11f, y, zz}, 0.041f, 0.71f, 0.048f, cream);
+        }
+    }
+}
+
+void mainLibrary(float z, float time) {
+    // One compressed compound. The West wing is behind the Old Library from
+    // the riding corridor; the North wing is across the connected court.
+    constexpr Color masonry{180, 118, 100, 255};
+    constexpr Color stone{219, 214, 197, 255};
+    DrawCube({12.0f, 0.003f, z + 12}, 13.6f, 0.04f, 21.7f, stone);
+    DrawCube({9.30f, 2.02f, z + 6.7f}, 4.8f, 4.04f, 11.0f, masonry);
+    DrawCube({9.30f, 4.03f, z + 6.7f}, 5.04f, 0.15f, 11.26f, stone);
+    roofHip(9.30f, 4.09f, z + 6.7f, 5.12f, 11.35f, 1.09f);
+    libraryWindows(6.88f, z + 6.7f, 9, 3, true);
+    DrawCube({6.65f, 0.82f, z + 6.7f}, 0.18f, 1.64f, 1.89f, dark);
+    softShape({6.57f, 1.48f, z + 6.7f}, {0.09f, 0.66f, 0.95f}, dark);
+    DrawCube({6.48f, 2.37f, z + 6.7f}, 0.16f, 0.55f, 3.45f, stone);
+    for (int i = 0; i < 3; ++i)
+        DrawCube({6.31f - i * 0.24f, 0.22f - i * 0.056f, z + 6.7f},
+                 0.75f + i * 0.38f, 0.42f - i * 0.11f, 3.96f, stone);
+
+    DrawCube({13.5f, 1.61f, z + 6.6f}, 4.0f, 3.22f, 10.6f, masonry);
+    roofHip(13.5f, 3.25f, z + 6.6f, 4.17f, 10.77f, 0.83f);
+    DrawCube({16.15f, 3.07f, z + 7.2f}, 4.35f, 6.14f, 10.8f, masonry);
+    roofHip(16.15f, 6.17f, z + 7.2f, 4.55f, 11.1f, 1.06f);
+    libraryWindows(13.95f, z + 7.2f, 9, 5, false);
+    DrawCube({13.1f, 1.03f, z + 13.6f}, 2.3f, 2.06f, 3.6f, masonry);
+    DrawCube({12.0f, 1.0f, z + 13.75f}, 0.17f, 1.78f, 1.7f, glass);
+
+    DrawCube({12.0f, 2.38f, z + 18.9f}, 7.5f, 4.76f, 7.15f, stone);
+    DrawCube({12.54f, 5.02f, z + 20.0f}, 6.25f, 0.53f, 4.63f, tint(roof, 0.18f));
+    DrawCube({8.19f, 2.36f, z + 18.9f}, 0.16f, 4.10f, 6.37f, glass);
+    for (int bay = -3; bay <= 3; ++bay)
+        DrawCube({8.04f, 2.4f, z + 18.9f + bay * 1.03f}, 0.27f, 4.61f, 0.13f, stone);
+    for (int floor = 1; floor <= 3; ++floor)
+        DrawCube({8.10f, floor * 1.13f, z + 18.9f}, 0.26f, 0.14f, 6.46f, stone);
+    DrawCube({7.69f, 2.17f, z + 18.9f}, 1.21f, 0.17f, 3.69f, tint(roof, -0.13f));
+    DrawCube({9.8f, 1.77f, z + 13.2f}, 3.9f, 1.93f, 2.0f, stone);
+    DrawCube({9.8f, 1.77f, z + 12.19f}, 3.8f, 1.39f, 0.075f, glass);
+
+    constexpr float treeOffsets[]{1.14f, 11.75f, 22.3f};
+    for (int i = 0; i < 3; ++i) plantedTree(5.9f, z + treeOffsets[i], 39 + i * 11, 1);
+    for (int i = 0; i < 3; ++i) {
+        const float rackZ = z + 14.43f + i * 0.72f;
+        tube({5.43f, 0, rackZ}, {5.43f, 0.56f, rackZ}, 0.041f, roof);
+        tube({5.43f, 0.56f, rackZ}, {5.83f, 0.56f, rackZ}, 0.041f, roof);
+        if (i == 1) continue;
+        rlPushMatrix();
+        rlTranslatef(5.72f, 0.04f, rackZ);
+        rlRotatef(71, 0, 1, 0);
+        commuter(0, i == 0 ? violet : jade, false);
+        rlPopMatrix();
+    }
+    DrawCube({5.7f, 0.48f, z + 10.0f}, 0.49f, 0.13f, 2.17f, tint(brick, 0.1f));
+    for (int i = 0; i < 3; ++i) {
+        const float movement = i == 1 ? 0.0f : 0.45f * std::sin(time * 1.8f + i);
+        Rider reader{5.53f + movement, z + 8.5f + i * 1.18f};
+        reader.personality = Personality::Pedestrian;
+        reader.direction = i % 2 ? 1 : -1;
+        reader.wheel = i == 1 ? 0 : time * 2.6f;
+        actor(reader, 0, time, false);
+    }
+}
+
+void drawJunction(const Junction& junction, float centre, Signal signal) {
+    const bool residential = junction.layout == JunctionLayout::Residential;
+    const bool library = junction.layout == JunctionLayout::Library;
+    const float width = residential ? 5.10f : library ? 3.45f : 4.20f;
+    for (float side : {-1.0f, 1.0f}) {
+        if (library && side < 0) continue;
+        const float offset = !residential && !library && side < 0 ? 1.85f : 0;
+        const float arm = centre + offset;
+        const float reach = residential ? 17.0f : library ? 12.4f : 14.0f;
+        DrawCube({side * (3.3f + reach / 2), 0.119f, arm}, reach, 0.045f, width, road);
+        for (float edge : {-1.0f, 1.0f}) {
+            DrawCube({side * (4.08f + reach / 2), 0.148f, arm + edge * (width * 0.5f + 0.65f)},
+                     reach - 1.55f, 0.07f, 1.30f, paving);
+            DrawCube({side * (4.08f + reach / 2), 0.16f, arm + edge * (width * 0.5f + 0.07f)},
+                     reach - 1.55f, 0.08f, 0.14f, cream);
+        }
+        DrawCube({side * 6.24f, 0.144f, arm}, 0.11f, 0.016f, width - 0.45f, cream);
+        for (int i = 0; i < 3; ++i) {
+            const float x = side * (7.1f + i * 1.25f);
+            DrawCube({x, 0.145f, arm}, 0.70f, 0.014f, 0.075f, cream);
+        }
+        plantedTree(side * (residential ? 9.5f : 10.2f), arm + width / 2 + 2.05f,
+                    junction.block * 9 + (side > 0 ? 7 : 2), residential ? 0 : 1);
+        DrawCube({side * 7.13f, 0.11f, centre - 4.02f}, 3.46f, 0.024f, 1.82f, tint(grass, -0.13f));
+        for (int i = 0; i < 3; ++i) {
+            const float x = side * (6.1f + i * 0.8f);
+            DrawCylinder({x, 0, centre - 4.02f}, 0.042f, 0.047f, 0.52f, 6, roof);
+        }
+        rlPushMatrix();
+        rlTranslatef(side * 7.18f, 0.06f, centre - 4.13f);
+        rlRotatef(side * 42, 0, 1, 0);
+        commuter(0, residential ? violet : jade, false);
+        rlPopMatrix();
+    }
+    const float crossing = centre + 3.65f;
+    for (int i = -4; i <= 4; ++i)
+        DrawCube({0.67f * i, 0.035f, crossing}, 0.34f, 0.013f, 1.89f, cream);
+    DrawCube({0, 0.026f, centre - 3.0f}, 6.16f, 0.013f, 0.23f, cream);
+    DrawCube({0, 0.026f, centre + 5.15f}, 6.16f, 0.013f, 0.20f, cream);
+    const Color lamp = signal == Signal::Stop ? Color{234, 112, 105, 255} :
+                       signal == Signal::Prepare ? sun : jade;
+    for (float side : {-1.0f, 1.0f}) {
+        tube({side * 3.63f, 0, centre - side * 3.22f},
+             {side * 3.63f, 1.95f, centre - side * 3.22f}, 0.053f, dark);
+        DrawCube({side * 3.63f, 1.95f, centre - side * 3.22f}, 0.31f, 0.51f, 0.31f, dark);
+        DrawSphereEx({side * 3.63f, 2.23f, centre - side * 3.22f}, 0.145f, 5, 10, lamp);
+        DrawCube({side * 5.77f, 0.72f, centre + 4.88f}, 0.14f, 1.45f, 0.15f, dark);
+        DrawCube({side * 5.77f, 1.54f, centre + 4.88f}, 0.19f, 0.43f, 1.22f, jade);
+    }
+    if (library) {
+        DrawCube({6.15f, 0.044f, centre + 7.5f}, 2.6f, 0.051f, 4.77f, paving);
+        plantedTree(-6.5f, centre + 0.8f, 61, 2);
+        DrawCube({-6.9f, 0.24f, centre + 2.62f}, 1.21f, 0.49f, 2.31f, paving);
+    } else if (!residential) {
+        DrawCube({8.9f, 0.032f, centre + 5.33f}, 4.45f, 0.053f, 3.80f, paving);
+        DrawCube({8.20f, 1.98f, centre + 5.24f}, 2.65f, 0.21f, 2.63f, violet);
+        for (float edge : {-1.0f, 1.0f})
+            tube({8.2f + edge, 0, centre + 4.63f}, {8.2f + edge, 1.98f, centre + 4.63f}, 0.077f, dark);
+    }
+}
+
+void roadSection(float z, int block, Zone zone, float time) {
     DrawCube({0, -0.10f, z + 12}, 6.6f, 0.20f, 24, road);
     for (float side : {-1.0f, 1.0f}) {
         DrawCube({side * 4.25f, 0.001f, z + 12}, 1.9f, 0.09f, 24, paving);
@@ -518,18 +759,65 @@ void roadSection(float z, int block, Zone zone) {
             if (dormsPrepared) DrawModel(dormModels[side > 0 ? 1 : 0][variant], {0, 0, buildingZ}, 1, WHITE);
             else dorm(side, buildingZ, variant, DrawCube);
         }
-        else if (zone != Zone::Gate) campusBuilding(zone, side, buildingZ);
-        streetFurniture(side, buildingZ, block + (side > 0 ? 1 : 0));
-        if (zone == Zone::Gate) {
-            DrawCube({side * 7.3f, -0.025f, z + 12}, 3.8f, 0.07f, 22, paving);
-            foliage(side * 7.3f, z + 13, 1);
+        else if (zone == Zone::Teaching || zone == Zone::Qingfen || zone == Zone::Zijing) {
+            campusBuilding(zone, side, buildingZ);
+            if (side < 0 && zone != Zone::Teaching) {
+                for (int i = 0; i < 3; ++i) {
+                    Rider student{side * (5.62f + i * 0.24f), buildingZ + 0.62f * i};
+                    student.personality = Personality::WalkGroup;
+                    student.variant = i;
+                    actor(student, 0, time, false);
+                }
+            }
+        }
+        if (zone == Zone::Residence || zone == Zone::Teaching || zone == Zone::Qingfen || zone == Zone::Zijing) {
+            streetFurniture(side, buildingZ, block + (side > 0 ? 1 : 0));
+            if (zone == Zone::Residence && side > 0) {
+                DrawCube({5.15f, 0.93f, z + 15}, 0.11f, 1.02f, 1.28f, jade);
+                DrawCube({5.06f, 1.03f, z + 15}, 0.08f, 0.40f, 0.82f, cream);
+            }
+        } else if (zone != Zone::Intersection) {
+            for (int tree = 0; tree < (zone == Zone::Avenue ? 3 : 2); ++tree) {
+                const int seed = block * 31 + tree * 71 + (side > 0 ? 15 : 2);
+                plantedTree(side * (5.45f + (seed % 5) * 0.31f),
+                            z + 3 + tree * 8 + (seed % 7) * 0.39f, seed, seed % 4);
+            }
+            DrawCube({side * 5.5f, 0.31f, z + 20}, 0.42f, 0.63f, 0.46f, jade);
         }
     }
-    if (zone == Zone::Gate && block % 2 == 0) secondGate(z + 14);
+    if (zone == Zone::Library) {
+        mainLibrary(z, time);
+        // The opposite side is a low academic service pavilion and forecourt.
+        DrawCube({-8.6f, 1.33f, z + 11}, 4.4f, 2.66f, 8.12f, cream);
+        DrawCube({-8.4f, 2.75f, z + 11}, 4.8f, 0.2f, 8.58f, roof);
+        DrawCube({-6.33f, 1.23f, z + 11}, 0.14f, 1.72f, 5.2f, glass);
+        DrawCube({-5.9f, 0.024f, z + 11}, 1.68f, 0.04f, 6.18f, paving);
+    }
+    if (zone == Zone::AcademicPlaza) {
+        DrawCube({7.79f, 0.02f, z + 11.8f}, 5.35f, 0.055f, 12.6f, paving);
+        DrawCube({8.65f, 0.22f, z + 11.8f}, 1.65f, 0.42f, 6.6f, cream);
+        plantedTree(8.70f, z + 10, 57, 0);
+        plantedTree(8.68f, z + 13.2f, 21, 1);
+    }
+    if (zone == Zone::Sports && block % 2 == 0) {
+        basketballCourt(9.6f, z + 12, time);
+    } else if (zone == Zone::Sports) {
+        // A short running lane beside the court district shares the pavement approach.
+        DrawCube({-8.8f, 0.012f, z + 11}, 4.0f, 0.040f, 15.6f, tint(brick, 0.15f));
+        for (int lane = 0; lane <= 4; ++lane) {
+            DrawCube({-10.67f + lane * 0.93f, 0.037f, z + 11}, 0.045f, 0.010f, 15.1f, cream);
+        }
+        for (float end : {z + 4.25f, z + 17.65f}) {
+            DrawCube({-8.8f, 0.037f, end}, 3.76f, 0.010f, 0.14f, cream);
+        }
+        DrawCube({-5.83f, 0.024f, z + 5.25f}, 2.05f, 0.043f, 1.65f, paving);
+    }
+    if (zone == Zone::Auditorium) auditorium(z + 12);
+    if (zone == Zone::Gate) secondGate(z + 14);
     for (int dash = 0; dash < 5; ++dash) {
         DrawCube({0, 0.004f, z + 2 + dash * 3.0f}, 0.081f, 0.009f, 1.24f, tint(cream, -0.10f));
     }
-    for (int stripe = -4; stripe <= 4; ++stripe) {
+    for (int stripe = -4; stripe <= 4 && zone != Zone::Intersection; ++stripe) {
         DrawCube({stripe * 0.68f, 0.006f, z + 18}, 0.33f, 0.013f, 1.63f, cream);
     }
 }
@@ -568,7 +856,7 @@ void Renderer::releaseCampus() const {
 }
 
 void Renderer::draw3D(const Simulation& s, float cameraX, float time, float perspective,
-                      const CollisionAnimation& collision) const {
+                      const CollisionAnimation& collision, float arrival) const {
     ClearBackground({183, 220, 231, 255});
     const Camera3D camera = streetCamera(cameraX, perspective);
     // The elevated camera never needs a near plane at ground-detail scale.
@@ -579,24 +867,34 @@ void Renderer::draw3D(const Simulation& s, float cameraX, float time, float pers
     for (int block = current - 1; block <= current + 1; ++block) {
         const float start = block * 24.0f - s.player.z;
         if (start > 21 || start + 24 < -11) continue;
-        roadSection(start, block, zoneAt(s.mode(), block));
+        const int id = worldBlock(s.mode(), block);
+        roadSection(start, id, zoneAt(s.mode(), block), time);
+        for (const Junction& junction : campusJunctions) {
+            if (junction.block != id) continue;
+            const float location = block * campusBlockMetres + junction.centre;
+            drawJunction(junction, location - s.player.z, s.junctionSignal(location));
+        }
     }
     const float finish = s.definition().metres - s.player.z;
-    if (s.mode() != RideMode::Endless && finish >= -2 && finish < 19) {
-        for (float side : {-1.0f, 1.0f}) {
-            DrawCube({side * 3.7f, 0.9f, finish}, 0.18f, 1.8f, 0.18f, jade);
-            DrawCube({side * 3.7f, 1.87f, finish}, 0.35f, 0.18f, 0.35f, sun);
-        }
-        for (int tile = -6; tile <= 6; ++tile) {
-            DrawCube({tile * 0.48f, 0.018f, finish}, 0.45f, 0.013f, 0.30f,
-                     tile % 2 == 0 ? cream : jade);
-        }
+    if (s.mode() != RideMode::Endless && finish >= -2 && finish < 19 &&
+        s.definition().destination != Zone::Gate) {
+        DrawCube({4.45f, 0.07f, finish}, 2.18f, 0.043f, 4.25f, tint(paving, 0.36f));
+        DrawCube({5.35f, 0.91f, finish - 1.2f}, 0.29f, 1.8f, 0.28f, jade);
+        DrawCube({5.35f, 1.74f, finish - 1.2f}, 0.34f, 0.43f, 1.10f, jade);
     }
     for (int i = 0; i < s.trafficCount(); ++i) {
         const Rider& rider = s.traffic[i];
         const float gap = rider.z - s.player.z;
-        if (gap < -11 || gap > 23) continue;
+        if (!rider.active || gap < -7 || gap > 17) continue;
         const bool involved = collision.event.rider == i && rider.reaction > 0 && !collision.finished();
+        if (rider.obstacle) {
+            rlPushMatrix();
+            rlTranslatef(rider.x, 0.13f, gap);
+            rlRotatef(57, 0, 0, 1);
+            commuter(0, violet, false);
+            rlPopMatrix();
+            continue;
+        }
         actor(rider, s.player.z, time, false, involved ? collision.reaction() * 0.76f : 0,
               -collision.event.direction);
         if (rider.state == TrafficState::Braking || rider.state == TrafficState::Following)
@@ -607,12 +905,52 @@ void Renderer::draw3D(const Simulation& s, float cameraX, float time, float pers
             DrawCube({rider.x, 1.07f + 0.045f * std::sin(time * 6), gap}, 0.14f, 0.21f, 0.14f, sun);
         }
     }
-    actor(s.player, s.player.z, time, true, collision.reaction(), collision.event.direction,
-          collision.event.final);
-    if (collision.elapsed < 0.25f) {
-        const float radius = 0.47f + collision.elapsed * 2.8f;
-        DrawCircle3D({s.player.x, 0.09f, 0}, radius, {1, 0, 0}, 90,
-                     Fade(sun, 1 - collision.elapsed * 4));
+    if (arrival >= 0.0f) {
+        const float roll = std::min(1.0f, arrival / 0.65f);
+        const float walk = std::clamp((arrival - 0.65f) / 1.95f, 0.0f, 1.0f);
+        const bool photo = s.mode() == RideMode::Crossing;
+        const float parkX = s.player.x + (photo ? 0.25f : 1.38f) * roll;
+        const float parkZ = (1 - (1 - roll) * (1 - roll)) * 0.9f;
+        if (arrival < 0.65f) {
+            Rider rider = s.player;
+            rider.x = parkX;
+            rider.z += parkZ;
+            rider.wheel += parkZ / 0.32f;
+            actor(rider, s.player.z, time, true);
+        } else {
+            rlPushMatrix();
+            rlTranslatef(parkX, 0, parkZ);
+            rlRotatef(13, 0, 0, 1);
+            commuter(0, violet, false);
+            rlPopMatrix();
+            Rider student{parkX + walk * (photo ? 0.8f : 3.15f), s.player.z + parkZ + walk * 0.5f};
+            student.personality = Personality::WalkGroup;
+            student.wheel = walk * (s.mode() == RideMode::Class ? 27 : 18);
+            actor(student, s.player.z, time, true, s.mode() == RideMode::Dinner ? std::sin(walk * 3.14159f) * 0.30f : 0);
+            if (photo) {
+                for (int i : {-1, 1}) {
+                    Rider friendRider{student.x + 0.77f * i, student.z + 0.52f};
+                    friendRider.variant = i;
+                    friendRider.personality = Personality::WalkGroup;
+                    actor(friendRider, s.player.z, time, false);
+                }
+            }
+        }
+    } else {
+        const float wobble = collision.event.kind == ImpactKind::Oncoming ? 1.32f :
+                             collision.event.kind == ImpactKind::Walker ? 0.69f : 1.0f;
+        actor(s.player, s.player.z, time, true, collision.reaction() * wobble, collision.event.direction,
+              collision.event.final);
+    }
+    if (collision.event.serial && collision.elapsed < (collision.event.final ? 2.0f : 0.55f)) {
+        for (int i = 0; i < 5; ++i) {
+            const float phase = i * tau / 5 + collision.elapsed * 5;
+            const float r = 0.38f + std::min(0.5f, collision.elapsed);
+            const Vector3 at{s.player.x + std::cos(phase) * r, 1.17f + std::sin(phase * 2) * 0.17f,
+                             std::sin(phase) * r};
+            DrawLine3D({at.x - 0.12f, at.y, at.z}, {at.x + 0.12f, at.y, at.z}, sun);
+            DrawLine3D({at.x, at.y, at.z - 0.12f}, {at.x, at.y, at.z + 0.12f}, sun);
+        }
     }
     EndMode3D();
 
@@ -620,9 +958,76 @@ void Renderer::draw3D(const Simulation& s, float cameraX, float time, float pers
     const Vector2 sign = GetWorldToScreen({6.26f, 2.09f, blockStart + 9}, camera);
     DrawRectangle(static_cast<int>(sign.x) - 18, static_cast<int>(sign.y) - 8, 36, 16, jade);
     const Zone zone = zoneAt(s.mode(), current);
-    constexpr const char* signs[]{"ZJ", "A2", "GATE", "QF", "ZY"};
+    constexpr const char* signs[]{"ZJ", "A2", "GATE", "QF", "ZY", "HALL", "COURT", "AVE", "XING", "LIB", "PLAZA"};
     DrawText(signs[static_cast<int>(zone)], static_cast<int>(sign.x) - 12,
              static_cast<int>(sign.y) - 6, 13, cream);
+    const auto cue = [&](Vector3 at, const char* label, Color tone, int size) {
+        const Vector2 screen = GetWorldToScreen(at, camera);
+        const int wide = MeasureText(label, size);
+        DrawRectangleRounded({screen.x - wide / 2.0f - 5, screen.y - 3, static_cast<float>(wide + 10),
+                              static_cast<float>(size + 6)}, 0.55f, 6, Fade(cream, 0.88f));
+        DrawText(label, static_cast<int>(screen.x) - wide / 2, static_cast<int>(screen.y), size, tone);
+    };
+    for (int block = current - 1; block <= current + 1; ++block) {
+        const int id = worldBlock(s.mode(), block);
+        const float start = block * campusBlockMetres - s.player.z;
+        if (id == mainLibraryBlock && start + 7 > -7 && start + 7 < 16) {
+            cue({6.45f, 2.45f, start + 6.7f}, "MAIN LIBRARY", jade, 16);
+            cue({5.65f, 1.20f, start + 11.9f}, "QUIET ZONE", dark, 12);
+            cue({11.83f, 2.25f, start + 13.6f}, "YIFU WEST", jade, 12);
+            if (start + 18.9f < 16) cue({7.4f, 2.24f, start + 18.9f}, "LEE WENZHENG", jade, 13);
+        }
+        for (const Junction& junction : campusJunctions) {
+            if (id != junction.block) continue;
+            const float gap = start + junction.centre;
+            if (gap < -5 || gap > 15) continue;
+            const Signal signal = s.junctionSignal(block * campusBlockMetres + junction.centre);
+            cue({-5.77f, 1.45f, gap + 4.88f}, junction.name, jade, 14);
+            const char* direction = junction.layout == JunctionLayout::Library ? "< LIBRARY" :
+                                    junction.layout == JunctionLayout::Dining ? "QINGFEN >" : "< SPORTS";
+            cue({5.77f, 1.45f, gap + 4.88f}, direction, jade, 12);
+            if (signal != Signal::Go)
+                cue({3.6f, 2.15f, gap - 3.25f}, signal == Signal::Stop ? "STOP" : "WAIT",
+                    signal == Signal::Stop ? brick : dark, 18);
+        }
+    }
+    int cues = 0;
+    for (int i = 0; i < s.trafficCount() && cues < 6; ++i) {
+        const Rider& rider = s.traffic[i];
+        const float gap = rider.z - s.player.z;
+        if (!rider.active || gap < -2 || gap > 13) continue;
+        const char* label = nullptr;
+        Color tone = dark;
+        if (rider.personality == Personality::Controller) {
+            const bool stop = s.crossingStop(rider.z);
+            label = rider.protesting ? "HEY!" : stop ? "STOP" : "GO";
+            tone = stop ? brick : jade;
+        } else if (rider.personality == Personality::Delivery && rider.state == TrafficState::Braking) {
+            label = "!!"; tone = brick;
+        } else if (rider.personality == Personality::Racer && rider.pace > 8.7f) label = ">>";
+        else if (rider.personality == Personality::Pedestrian && rider.state == TrafficState::Waiting &&
+                 std::abs(rider.x - rider.homeX) < 0.2f) label = "?";
+        else if (rider.personality == Personality::Distracted && rider.state == TrafficState::Drifting &&
+                 std::abs(rider.x - rider.homeX) > 1.2f) label = "!";
+        else if (rider.personality == Personality::Social && std::fmod(time + rider.variant, 5) < 0.65f) label = "...";
+        else if (rider.personality == Personality::Late && rider.state == TrafficState::Passing) label = "!";
+        if (label != nullptr) {
+            cue({rider.x, 1.87f, gap + 0.33f}, label, tone, 15);
+            ++cues;
+        }
+    }
+    if (collision.event.serial && collision.elapsed < 0.49f)
+        cue({s.player.x, 2.05f + collision.elapsed, -0.46f},
+            collision.event.kind == ImpactKind::Walker ? "OUCH!" : "BONK!", brick, 28);
+    if (arrival > 1.14f)
+        cue({s.player.x + (s.mode() == RideMode::Crossing ? 1.12f : 3.75f), 1.80f, 1.35f},
+            s.mode() == RideMode::Crossing ? "CLICK!" :
+            s.mode() == RideMode::Lunch ? "LUNCH!" :
+            s.mode() == RideMode::Dinner ? "PHEW!" : "MADE IT!", jade, 23);
+    else if (s.mode() != RideMode::Endless && s.result() == RouteResult::Riding &&
+             s.remaining() <= 10.0f && std::fmod(time, 0.9f) < 0.53f)
+        cue({s.player.x, 1.89f, -0.52f}, "!", brick, 19);
+
 }
 
 void CollisionAnimation::update(const CollisionEvent& next, float dt) {
@@ -642,7 +1047,7 @@ float CollisionAnimation::reaction() const {
 }
 
 void Renderer::drawHud(const Simulation& s, const CollisionAnimation& collision, bool personalBest,
-                       bool saveFailed) const {
+                       bool saveFailed, float arrival) const {
     constexpr Color paper{252, 240, 218, 246};
     const int width = GetScreenWidth();
     const bool endless = s.mode() == RideMode::Endless;
@@ -664,8 +1069,10 @@ void Renderer::drawHud(const Simulation& s, const CollisionAnimation& collision,
     DrawRectangleRounded({static_cast<float>(width - 263), 21, 241, 95}, 0.22f, 8, paper);
     const int seconds = static_cast<int>(endless ? s.elapsed() : std::ceil(s.remaining()));
     DrawText(TextFormat("%d:%02d", seconds / 60, seconds % 60), width - 247, 33, 26,
-             !endless && seconds < 15 ? brick : dark);
-    DrawText(TextFormat("%02d km/h", static_cast<int>(std::round(s.player.speed * 3.6f))),
+             !endless && seconds <= 10 ? brick : !endless && seconds <= 30 ? Color{170, 116, 54, 255} : dark);
+    const float speed = arrival >= 0 && s.result() == RouteResult::Arrived
+        ? s.player.speed * std::max(0.0f, 1 - arrival / 0.65f) : s.player.speed;
+    DrawText(TextFormat("%02d km/h", static_cast<int>(std::round(speed * 3.6f))),
              width - 151, 40, 17, dark);
     DrawText("HITS", width - 246, 82, 14, dark);
     for (int i = 0; i < 3; ++i)
@@ -675,16 +1082,24 @@ void Renderer::drawHud(const Simulation& s, const CollisionAnimation& collision,
         DrawRectangleRounded({static_cast<float>(width / 2 - 69), 24, 138, 32}, 0.5f, 8, paper);
         DrawText(warning, (width - MeasureText(warning, 18)) / 2, 31, 18, brick);
     }
-    if (s.result() == RouteResult::Riding || (collision.event.final && !collision.finished())) return;
+    if (!endless && s.result() == RouteResult::Riding && s.definition().metres - s.player.z <= 25) {
+        const char* notice = "DESTINATION AHEAD";
+        DrawText(notice, (width - MeasureText(notice, 18)) / 2, GetScreenHeight() - 52, 18, jade);
+    }
+    if (s.result() == RouteResult::Riding || (collision.event.final && !collision.finished()) ||
+        (s.result() == RouteResult::Arrived && arrival < 2.9f)) return;
 
     const int centerY = GetScreenHeight() / 2;
     DrawRectangleRounded({static_cast<float>(width / 2 - 220), static_cast<float>(centerY - 92),
                           440, 184}, 0.21f, 8, paper);
-    const char* title = s.result() == RouteResult::Arrived ? "Destination reached" :
+    const char* title = s.result() == RouteResult::Arrived ? s.definition().success :
                         s.result() == RouteResult::Timeout ? "Time is up" : "Three collisions";
     DrawText(title, (width - MeasureText(title, 29)) / 2, centerY - 62, 29, dark);
-    const char* summary = TextFormat("%.1f s   /   %.0f m   /   %d hits", s.elapsed(), s.player.z, s.collisions());
+    const char* summary = endless ? TextFormat("%.1f s   /   %.0f m   /   %d hits", s.elapsed(), s.player.z, s.collisions()) :
+        TextFormat("%.1f s   /   %.1f s left   /   %d hits", s.elapsed(), std::max(0.0f, s.remaining()), s.collisions());
     DrawText(summary, (width - MeasureText(summary, 19)) / 2, centerY - 15, 19, dark);
     if (personalBest) DrawText(saveFailed ? "Record could not be saved" : "Personal best", width / 2 - 75, centerY + 17, 17, jade);
-    DrawText("R Retry   /   M Menu", width / 2 - 91, centerY + 52, 18, dark);
+    const char* controls = s.result() == RouteResult::Arrived && s.mode() >= RideMode::Class &&
+        s.mode() < RideMode::Dinner ? "R Retry   /   Enter Continue   /   M Menu" : "R Retry   /   M Menu";
+    DrawText(controls, (width - MeasureText(controls, 18)) / 2, centerY + 52, 18, dark);
 }

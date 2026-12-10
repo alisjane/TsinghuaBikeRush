@@ -1,6 +1,6 @@
-# Tsinghua Bike Rush · V0.4
+# Tsinghua Bike Rush · V0.6
 
-A silent C++17 cycling game with four timed missions and an endless mode across five procedural Tsinghua campus zones. Three distinct collisions end a ride.
+A silent C++17 cycling game with four timed missions and an endless ride on a shared, compressed Tsinghua campus circuit. Three distinct collisions end a ride.
 
 ## Before you build
 
@@ -19,13 +19,13 @@ ctest --preset macos
 ./build/macos/TsinghuaBikeRush
 ```
 
-For the V0.4 Intel Release build, run these commands from the project root.
+For the V0.6 Intel Release build, run these commands from the project root.
 
 ```sh
-cmake -S . -B build/macos-v04-release -DCMAKE_BUILD_TYPE=Release
-cmake --build build/macos-v04-release --parallel 4
-ctest --test-dir build/macos-v04-release --output-on-failure
-./build/macos-v04-release/TsinghuaBikeRush
+cmake -S . -B build/macos-v06-release -DCMAKE_BUILD_TYPE=Release
+cmake --build build/macos-v06-release --parallel 4
+ctest --test-dir build/macos-v06-release --output-on-failure
+./build/macos-v06-release/TsinghuaBikeRush
 ```
 
 The macOS presets use Apple Clang with Unix Makefiles. Raylib may print warnings about its CMake policy version and Apple's OpenGL deprecation.
@@ -60,7 +60,8 @@ ctest --preset simulation
 | W / S or Up / Down | Accelerate / brake while held |
 | 1 / 2 / 3 | Compare weak, default, and strong perspective in 3D |
 | R | Retry the current ride |
-| M / Esc | Return to the main menu while riding |
+| Esc / M | Pause or resume / return to the main menu |
+| F4 from the title | Open the residence practice route |
 | Up / Down and Enter | Select a menu option |
 
 On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts in provisional 3D at 75° elevation and 29.2° vertical FOV. The three lenses preserve target-plane scale while changing perspective. The 2.5D view shares the route and HUD.
@@ -69,17 +70,32 @@ On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts i
 
 | Mission | Destination | Distance | Deadline |
 | --- | --- | ---: | ---: |
-| Late for Class | Sixth Teaching Building | 566 m | 90 s |
-| Lunch Rush | Qingfen Canteen | 636 m | 100 s |
-| Campus Crossing | Second Gate | 782 m | 120 s |
-| Dinner Rush | Zijing Canteen | 640 m | 100 s |
-| Endless Ride | Continuous campus loop | Unlimited | None |
+| Late for Linear Algebra! | Sixth Teaching Building | 537 m | 75 s |
+| The Lunch Rush | Qingfen Canteen | 393 m | 60 s |
+| Don't Keep Them Waiting | Second Gate | 638 m | 90 s |
+| Dinner Emergency | Zijing Canteen | 537 m | 75 s |
+| Endless Ride | Continuous campus circuit | Unlimited | None |
 
-- Steering, speed, camera follow, countdown and traffic advance on the same 120 Hz clock. Frames above 250 ms contribute 250 ms of simulation time. The rider starts at 24 km/h and tops out at 36 km/h. Hold accelerate to regain speed after braking or a collision.
-- Encounter groups are seeded and placed ahead in 72 m sections. Traffic follows local riders, reacts to braking or pedestrians, and uses gaps to pass. The collision event identifies the involved character. The presentation runs the wobble or final tip independently of the gameplay clock.
-- Each valid collision reduces player speed by 32% and grants 1.1 s of protection. Continuous contact remains one hit. The third hit ends simulation movement, then the final tip plays before the result overlay.
-- Personal bests are stored as versioned plain text in `bike-rush-records.txt` in the launch directory. Version 1 begins with `BIKERUSH 1`, followed by four mission best times, endless distance in metres, and endless survival time in seconds. Zero represents an unset best.
-- The five-floor Zijing dorms are stylized from [residential facade photography](https://www.sohu.com/a/205749690_100029023). For the new zones, architectural studies used the [Sixth Teaching Building](https://slide.edu.sina.com.cn/image_11_264_32.html), [Second Gate](https://www.xinhuanet.com/2021-04/26/c_1127374874.htm), [Qingfen Canteen](https://news.sina.com.cn/c/2020-08-30/doc-iivhvpwy3850836.shtml), and [Zijing Canteen](https://www.amap.com/place/B0FFF4NS7W). Geometry and gate lettering are generated in code.
+- Mission and endless rides read a shared 32-block campus definition. A mission selects a start block and arrival position. The main riding corridor is a compressed circuit. Side roads carry simulated cyclists at three junctions, and the player rides along the main corridor. See the [Tsinghua campus map](https://www.tuiir.tsinghua.edu.cn/lxwm.htm) and [Great Auditorium reference](https://www.arts.tsinghua.edu.cn/en/info/1124/1623.htm).
+- Countdown and pause hold the simulation still. Once a ride is active, movement, traffic, countdown, and camera follow use the 120 Hz simulation. A long frame contributes at most 250 ms of gameplay. Arrival stops the timer before the dismount sequence.
+- Seeded packets mix all nine archetypes over calm stretches and congestion waves. Controllers signal a stop while groups cross and nearby cyclists queue. The player can ride through an opening. Only physical contact scores a collision.
+- A valid collision reduces speed by 32% and grants 1.1 seconds of protection. The separate presentation layers impact lettering, wobble, and the final bike tip on the collision event. Hold accelerate to recover speed.
+- Personal bests use `bike-rush-records.txt` in the launch directory. Version 1 begins with `BIKERUSH 1`, followed by four mission times, endless distance in metres, and endless survival in seconds. This retains V0.4 file compatibility, so records earned before the short V0.5 routes may still appear.
+- Geometry uses procedural shapes and cached dorm meshes. The gate retains stroke-built Chinese lettering. Other location captions use English or Romanized names. Reference photographs are research material. The game loads no external art.
+
+## V0.6 campus connections
+
+| Junction | Campus block | Layout and traffic |
+| --- | ---: | --- |
+| Residence Crossroads | 7 | Four arms. Opposing side-road bikes cross on offset paths. |
+| Library T-Junction | 18 | One side road connects to the library forecourt. Two cyclists turn into the main road. |
+| Canteen Junction | 26 | Staggered side arms with a sheltered canteen forecourt. A cyclist crosses and a delivery rider merges. |
+
+Signals cycle through go, prepare, and stop on the fixed-step clock. Red holds approaching cyclists while side-road bikes and pedestrian groups use the opening. The player can wait or ride through an available gap. Only physical contact registers a collision.
+
+The Main Library has one world location at block 19, beside the library junction and along the academic corridor. The 1991 **New Library** is the West/Yifu wing, represented with low red-brick masses in front of a taller rear stack. The historic Old Library has a tiled roof, stepped entrance, and arched windows. The 2016 North/Lee Wenzheng wing uses a pale stone frame, glazed frontage, and recessed entrance. The model compresses the connected compound and courtyard into the shared circuit. Signs use English and Romanized names.
+
+References for the modeled wings and placement are the university’s [Main Library guide](https://lib.tsinghua.edu.cn/newstudentsen/Gtktl/Main_Library.htm), [New Library architecture notes](https://www.tsinghua.edu.cn/en/info/1569/13208.htm), [historic exterior photograph](https://www.tsinghua.edu.cn/sjmt/wx/60.htm), [North Library entrance photograph](https://lib.tsinghua.edu.cn/service/libmonth2016/subpagexxx.html), and [library campus map](https://lib.tsinghua.edu.cn/newstudentsen/PDF/TsinghualibraryGuide2023-dinggao.pdf#page=12).
 
 ## Checkpoint 1 notes
 

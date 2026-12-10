@@ -1,5 +1,6 @@
 #include "Simulation.h"
 #include "Records.h"
+#include "RideClock.h"
 
 #include <cmath>
 #include <chrono>
@@ -121,17 +122,30 @@ void campusChecks() {
     Simulation s, repeat;
     s.startRide(RideMode::Dinner, 42);
     repeat.startRide(RideMode::Dinner, 42);
-    check(s.definition().seconds == 100 && s.definition().destination == Zone::Zijing,
+    check(s.definition().seconds == 75 && s.definition().destination == Zone::Zijing,
           "Dinner mission should use its own countdown and destination");
-    bool patterns[7]{};
+    bool patterns[14]{};
     for (int section = 0; section < 100; ++section) {
         const Encounter generated = s.encounterAt(section);
         patterns[static_cast<int>(generated)] = true;
         check(generated == repeat.encounterAt(section), "Encounter generation must repeat by seed");
     }
     for (bool seen : patterns) check(seen, "Each encounter type should occur in the sequence");
+    for (RideMode mode : {RideMode::Class, RideMode::Lunch, RideMode::Crossing, RideMode::Dinner}) {
+        const Route& route = campusRoute(mode);
+        check(route.seconds >= 60 && route.seconds <= 90, "Missions should use short deadlines");
+        for (int local = 0; local < 32; ++local) {
+            check(zoneAt(mode, local) == zoneAt(RideMode::Endless, local + route.startBlock),
+                  "Mission paths should address the same persistent campus blocks");
+        }
+        check(zoneAt(mode, route.metres / campusBlockMetres) == route.destination,
+              "The arrival location should contain its destination");
+    }
+    check(zoneAt(RideMode::Endless, 10) == Zone::Auditorium, "Auditorium position should persist");
 
     s.player.speed = 0;
+    for (Rider& rider : s.traffic) rider.active = false;
+    s.traffic[3] = Rider{2.2f, 30, 0};
     s.traffic[0] = Rider{0, 30, 2.0f};
     s.traffic[1] = Rider{0, 25, 8.0f};
     s.traffic[1].personality = Personality::Delivery;
@@ -167,10 +181,119 @@ void campusChecks() {
     s.player.speed = 0;
     for (int i = 0; i < 240; ++i) run(s, 60, 1);
     check(s.result() == RouteResult::Riding && s.elapsed() > 3.9f, "Endless should keep tracking survival");
-    check(s.traffic[0].z > s.player.z + 20, "Endless should generate new traffic beyond old sections");
+    bool futureTraffic = false;
+    for (const Rider& rider : s.traffic) futureTraffic |= rider.active && rider.z > s.player.z + 20;
+    check(futureTraffic, "Endless should generate new traffic beyond old sections");
     check(zoneAt(RideMode::Endless, 0) != zoneAt(RideMode::Endless, 4) &&
-          zoneAt(RideMode::Endless, 0) == zoneAt(RideMode::Endless, 20),
+          zoneAt(RideMode::Endless, 0) == zoneAt(RideMode::Endless, 32),
           "Endless should continue through multiple recurring campus zones");
+}
+
+void crossingAndClockChecks() {
+    RideClock clock;
+    Simulation ride;
+    ride.startRide(RideMode::Class);
+    for (int i = 0; i < 11; ++i) ride.update(clock.advance(0.25f), {0, true, false});
+    check(ride.elapsed() == 0 && ride.player.z == 0, "The countdown must freeze the world");
+    clock.paused = true;
+    check(clock.advance(0.25f) == 0 && near(clock.countdown, 0.25f), "Pause must freeze countdown");
+    clock.paused = false;
+    ride.update(clock.advance(0.25f), {});
+    ride.update(clock.advance(0.125f), {});
+    check(ride.elapsed() > 0.1f && ride.player.z > 0.5f, "Riding starts after GO");
+    clock.paused = true;
+    const float elapsed = ride.elapsed();
+    ride.update(clock.advance(2), {});
+    check(ride.elapsed() == elapsed, "Pause must freeze an active ride");
+
+    ride.startRide(RideMode::Class);
+    for (Rider& rider : ride.traffic) rider.active = false;
+    ride.traffic[0] = Rider{4.0f, 3.0f, 0};
+    ride.traffic[0].personality = Personality::Controller;
+    ride.traffic[1] = Rider{-2.2f, 0, 5.0f};
+    ride.traffic[1].homeX = -2.2f;
+    check(ride.crossingStop(3), "Fixture should start on a stop phase");
+    run(ride, 60, 35);
+    check(ride.traffic[1].state == TrafficState::Following && ride.traffic[1].pace < 4.0f,
+          "Cyclists should queue at the stop paddle");
+    check(ride.player.z > 3.1f && ride.collisions() == 0 && ride.traffic[0].protesting,
+          "Ignoring STOP should anger the controller while empty road remains passable");
+    run(ride, 60, 180, {0, false, true});
+    check(!ride.crossingStop(3), "Crossing should advance to a go phase");
+
+    ride.startRide(RideMode::Class);
+    for (Rider& rider : ride.traffic) rider.active = false;
+    ride.player.speed = 0;
+    ride.traffic[0] = Rider{0, 0, 0};
+    ride.traffic[0].obstacle = true;
+    run(ride, 60, 1);
+    check(ride.impact().kind == ImpactKind::Static, "A parked bicycle should register a static impact");
+}
+
+void junctionLayoutChecks() {
+    bool ids[campusLandmarks.size()]{};
+    for (const Landmark& landmark : campusLandmarks) {
+        const int id = static_cast<int>(landmark.id);
+        check(!ids[id], "Campus landmark identifiers should be unique");
+        ids[id] = true;
+    }
+    int libraries = 0;
+    for (Zone zone : campusBlocks) libraries += zone == Zone::Library;
+    check(libraries == 1 && campusBlocks[mainLibraryBlock] == Zone::Library,
+          "The Main Library must occupy a single persistent academic block");
+    for (RideMode mode : {RideMode::Class, RideMode::Lunch, RideMode::Crossing, RideMode::Dinner}) {
+        int junctionsOnRoute = 0;
+        for (const Junction& junction : campusJunctions) {
+            const float z = firstJunctionPosition(mode, junction);
+            check(worldBlock(mode, static_cast<int>(z / campusBlockMetres)) == junction.block,
+                  "Missions and endless must reuse physical junction locations");
+            junctionsOnRoute += z < campusRoute(mode).metres;
+        }
+        check(junctionsOnRoute >= 1, "Each destination should have an intersection approach");
+    }
+
+    for (const Junction& junction : campusJunctions) {
+        Simulation ride;
+        ride.startRide(RideMode::Endless);
+        const float centre = firstJunctionPosition(ride.mode(), junction);
+        ride.player.z = centre - 22;
+        ride.player.speed = 0;
+        for (Rider& rider : ride.traffic) rider.active = false;
+        bool phases[3]{};
+        bool bikeCrossed = false, groupCrossed = false, turned = false;
+        for (int tick = 0; tick < 60 * 19; ++tick) {
+            run(ride, 60, 1);
+            const Signal signal = ride.junctionSignal(centre);
+            phases[static_cast<int>(signal)] = true;
+            for (const Rider& rider : ride.traffic) {
+                if (!rider.active || std::abs(rider.z - centre) > 6) continue;
+                if (rider.junctionMotion == JunctionMotion::Crossing && std::abs(rider.x) < 1) {
+                    bikeCrossed |= !onFoot(rider.personality);
+                    groupCrossed |= onFoot(rider.personality);
+                }
+                turned |= rider.junctionMotion == JunctionMotion::Road && rider.homeX == 2.2f &&
+                          (rider.personality == Personality::Delivery || rider.personality == Personality::Leisure) &&
+                          rider.z > centre + 2 && rider.z < centre + 6;
+            }
+        }
+        for (bool seen : phases) check(seen, "A junction should cycle through go, prepare and stop");
+        if (junction.layout != JunctionLayout::Library)
+            check(bikeCrossed, "Side-road bicycles should physically cross the corridor");
+        check(groupCrossed, "A walking group should physically enter the crossing");
+        if (junction.layout != JunctionLayout::Residential)
+            check(turned, "A turning cyclist should merge onto the longitudinal road");
+        check(ride.collisions() == 0, "Waiting at a safe distance should remain possible");
+    }
+
+    Simulation ride;
+    ride.startRide(RideMode::Class);
+    ride.player.speed = 0;
+    for (Rider& rider : ride.traffic) rider.active = false;
+    ride.traffic[0] = Rider{0, 0, 4};
+    ride.traffic[0].junctionMotion = JunctionMotion::Crossing;
+    run(ride, 60, 1);
+    check(ride.collisions() == 1 && ride.impact().kind == ImpactKind::Side,
+          "A physically overlapping side-road bicycle must register lateral contact");
 }
 
 void recordsChecks() {
@@ -239,6 +362,8 @@ int main() {
     compare(replay(30, true), at60);
     routeChecks();
     campusChecks();
+    crossingAndClockChecks();
+    junctionLayoutChecks();
     recordsChecks();
     std::cout << "Controls, speed, replay, hitch, traffic, collision and route checks passed.\n";
 }
