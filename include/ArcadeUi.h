@@ -32,14 +32,16 @@ inline bool arcadeClicked(Rectangle bounds) {
     return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(), bounds);
 }
 
-inline void arcadeButton(Rectangle bounds, const char* label, bool selected = false) {
+inline void arcadeButton(Rectangle bounds, const char* label, bool selected = false, bool enhanced = true) {
     const bool hover = CheckCollisionPointRec(GetMousePosition(), bounds);
-    const bool active = selected || hover;
+    const bool pressed = hover && IsMouseButtonDown(MOUSE_BUTTON_LEFT);
     DrawRectangleRounded({bounds.x,bounds.y+3,bounds.width,bounds.height},.36f,8,Fade(arcadeInk,.22f));
-    DrawRectangleRounded(bounds, .36f, 8, active ? arcadeViolet : arcadePaper);
+    const Color fill = enhanced ? (pressed ? arcadeInk : selected ? arcadeViolet : hover ? arcadeMint : arcadePaper)
+                                : (selected || hover ? arcadeViolet : arcadePaper);
+    DrawRectangleRounded(bounds, .36f, 8, fill);
     DrawRectangleRoundedLinesEx(bounds, .36f, 8, 1.5f, arcadeViolet);
     DrawText(label, int(bounds.x + (bounds.width - MeasureText(label, 20)) * .5f),
-             int(bounds.y + (bounds.height - 20) * .5f), 20, active ? WHITE : arcadeInk);
+             int(bounds.y + (bounds.height - 20) * .5f), 20, (selected || (enhanced ? pressed : hover)) ? WHITE : arcadeInk);
 }
 
 inline void keycap(Rectangle box, const char* text, int size = 17) {

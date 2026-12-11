@@ -45,17 +45,20 @@ void menu(const char* title, const char* const items[], int count, int selected,
     while (MeasureText(title, titleSize) > 375 && titleSize > 18) --titleSize;
     centered(title, 135 - titleSize / 2, titleSize);
     for (int i = 0; i < count; ++i) {
-        arcadeButton(row(i), items[i], i == selected);
+        if (*items[i]) arcadeButton(row(i), items[i], i == selected);
     }
     centered(note, 552, 17);
 }
 
 void drawBrief(RideMode mode, int selected) {
     const char* items[]{"Start ride","Back"};
-    menu("LATE FOR LINEAR ALGEBRA!",items,2,selected,"");
-    centered("Your professor is going to start teaching soon!",371,19,accent);
-    centered("Destination: Sixth Teaching Building",415,20);
-    centered(TextFormat("%d-second deadline  /  Three-hit limit",campusRoute(mode).seconds),462,20);
+    const Route& route = campusRoute(mode);
+    menu(route.title,items,2,selected,"");
+    centered(route.story,371,17,accent);
+    centered(TextFormat("Destination  %s",zoneName(route.destination)),415,20);
+    centered(TextFormat("%d seconds  /  Three hearts",route.seconds),462,20);
+    centered(mode == RideMode::Class ? "Zijing Residence to the academic district"
+                                   : "Academic district to Zijing via the sports field",507,16);
 }
 
 constexpr int tutorialCount = 5;
@@ -165,6 +168,9 @@ int main(int argc, char** argv) {
     bool recorded = false, personalBest = false, saveFailed = false;
     int selected = 0;
     int tutorialPage = 0;
+    bool pendingUnlock = false;
+    float unlockTime = 0;
+    float failureTime = 0;
     float time = 0, backdrop = 0, goBanner = 0, arrival = -1;
     float perspective = 0.4f;
 
@@ -178,6 +184,8 @@ int main(int argc, char** argv) {
         recorded = personalBest = saveFailed = false;
         collision = {};
         clock = {};
+        pendingUnlock = false;
+        unlockTime = failureTime = 0;
         observed = {};
         wasVisible = {};
         nextTrace = 0;
@@ -193,10 +201,18 @@ int main(int argc, char** argv) {
             if (IsKeyPressed(KEY_TWO)) perspective = 0.4f;
             if (IsKeyPressed(KEY_THREE)) perspective = 1;
             const bool riding = simulation.result() == RouteResult::Riding;
-            const bool results = !riding && !clock.paused &&
+            const bool unlocking = pendingUnlock && arrival >= 2.9f;
+            const bool results = !riding && !unlocking && !clock.paused &&
+                (simulation.result() == RouteResult::Arrived || failureTime >= .75f) &&
                 !(collision.event.final && !collision.finished()) &&
                 (simulation.result() != RouteResult::Arrived || arrival >= 2.9f);
-            if (riding && (back || (!clock.paused && arcadeClicked(pauseButton())))) { clock.paused = !clock.paused; selected = 0; }
+            if (unlocking) {
+                unlockTime += dt;
+                if (unlockTime >= 4 || back || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
+                    arcadeClicked(arrivalSkip())) pendingUnlock = false;
+            } else if (!riding && simulation.result() != RouteResult::Arrived && failureTime < .75f &&
+                       (back || IsKeyPressed(KEY_ENTER))) failureTime = .75f;
+            else if (riding && (back || (!clock.paused && arcadeClicked(pauseButton())))) { clock.paused = !clock.paused; selected = 0; }
             else if (IsKeyPressed(KEY_M) || (!riding && back) || (results && arcadeClicked(resultButton(1)))) navigate(Screen::Title);
             else if (!clock.paused && (IsKeyPressed(KEY_R) || (results && arcadeClicked(resultButton(0))))) start(mode);
             else if (clock.paused && choose(3, selected)) {
@@ -239,10 +255,13 @@ int main(int argc, char** argv) {
                     if (arrival < 2.9f && (IsKeyPressed(KEY_ENTER) || arcadeClicked(arrivalSkip()))) arrival = 3;
                     time += dt;
                 }
+                if (!riding && simulation.result() != RouteResult::Arrived) failureTime += dt;
                 if (!recorded && simulation.result() != RouteResult::Riding) {
+                    const bool wasUnlocked = records.lunchUnlocked();
                     personalBest = records.update(mode, simulation.result() == RouteResult::Arrived,
                                                    simulation.elapsed(), simulation.player.z);
                     saveFailed = personalBest && !records.save(recordPath);
+                    pendingUnlock = !wasUnlocked && records.lunchUnlocked();
                     recorded = true;
                 }
             }
@@ -256,9 +275,12 @@ int main(int argc, char** argv) {
             }
         } else if (screen == Screen::Missions) {
             if (back) navigate(Screen::Title);
-            else if (choose(2, selected)) {
-                if (selected == 1) navigate(Screen::Title);
-                else navigate(Screen::Brief);
+            else if (choose(3, selected)) {
+                if (selected == 2) navigate(Screen::Title);
+                else if (selected == 0 || records.lunchUnlocked()) {
+                    mode = selected == 0 ? RideMode::Class : RideMode::Lunch;
+                    navigate(Screen::Brief);
+                }
             }
         } else if (screen == Screen::Brief) {
             if (back) navigate(Screen::Missions);
@@ -284,8 +306,22 @@ int main(int argc, char** argv) {
         if (screen == Screen::Ride) {
             if (drawIn3D || arrival >= 0) renderer.draw3D(simulation, simulation.cameraX(), time, perspective, collision, arrival);
             else renderer.draw2D(simulation, simulation.cameraX(), time);
-            renderer.drawHud(simulation,collision,personalBest,saveFailed,arrival,records.missionSeconds[0]);
-            if (!clock.paused && simulation.result() == RouteResult::Riding) arcadeButton(pauseButton(),"II");
+            const bool unlocking = pendingUnlock && arrival >= 2.9f;
+            const bool reacting = simulation.result() != RouteResult::Riding &&
+                                  simulation.result() != RouteResult::Arrived && failureTime < .75f;
+            renderer.drawHud(simulation,collision,personalBest,saveFailed,arrival,
+                             records.missionSeconds[static_cast<int>(mode)-1], !unlocking && !reacting);
+            if (unlocking || reacting) {
+                const float x=GetScreenWidth()*.5f;
+                arcadePanel({x-280,246,560,153},unlocking ? arcadeMint : paper);
+                centered(unlocking ? "LUNCH FRENZY UNLOCKED!" : "Mochi needs a moment.",269,27);
+                centered(unlocking ? "Friends: We saved you a seat at Zijing Canteen." : "Even the bicycle looks disappointed.",315,18);
+                if (unlocking) {
+                    centered("Mochi: I just parked!",352,19);
+                    arcadeButton(arrivalSkip(),"Skip  [Enter]");
+                }
+            }
+            if (!clock.paused && simulation.result() == RouteResult::Riding) arcadeButton(pauseButton(),"II",false,false);
             if (arrival >= 0 && arrival < 2.9f) arcadeButton(arrivalSkip(),"Skip  [Enter]");
             if (clock.paused) {
                 const char* items[]{"Resume", "Retry", "Main Menu"};
@@ -311,8 +347,20 @@ int main(int argc, char** argv) {
                 const char* items[]{"Start Game", "How to Play", "Records", "Exit"};
                 menu("TSINGHUA BIKE RUSH", items, 4, selected, "You're probably late.");
             } else if (screen == Screen::Missions) {
-                const char* items[]{"Late for Linear Algebra!", "Back"};
-                menu("MISSION SELECT", items, 2, selected, "Zijing Student Dormitory  /  55 seconds");
+                const char* items[]{"Late for Linear Algebra!", "", "Back"};
+                menu("MISSION SELECT", items, 3, selected, "");
+                if (records.lunchUnlocked()) arcadeButton(row(1),"Lunch Frenzy  [HARD]",selected==1);
+                else {
+                    const Rectangle locked=row(1);
+                    arcadePanel(locked,{219,215,230,255});
+                    DrawRectangleRounded({locked.x+22,locked.y+10,14,12},.45f,6,accent);
+                    DrawRectangle(int(locked.x+20),int(locked.y+17),18,13,accent);
+                    centered("Lunch Frenzy  [LOCKED]",int(locked.y+8),19);
+                }
+                centered("9:50 AM Race  /  NORMAL  /  Sixth Teaching Building",410,18);
+                centered("Your friends left you for Zijing Canteen!",446,18);
+                centered(records.lunchUnlocked() ? "HARD  /  Zijing Canteen" :
+                         "Complete Late for Linear Algebra to unlock",479,18);
             } else if (screen == Screen::Brief) drawBrief(mode, selected);
             else if (screen == Screen::Controls) drawTutorial(tutorialPage,renderer,backdrop);
             else if (screen == Screen::Records) {
@@ -321,6 +369,9 @@ int main(int argc, char** argv) {
                 centered("Late for Linear Algebra!",361,23);
                 centered(records.missionSeconds[0]>0 ? TextFormat("Best time  %.2f s",records.missionSeconds[0])
                                                      : "Finish a ride to set your best time.",410,20);
+                centered("Lunch Frenzy",463,23);
+                centered(records.missionSeconds[1]>0 ? TextFormat("Best time  %.2f s",records.missionSeconds[1])
+                                                     : "No successful Lunch ride yet.",505,20);
             }
         }
         EndDrawing();

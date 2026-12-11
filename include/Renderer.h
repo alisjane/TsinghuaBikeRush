@@ -25,5 +25,5 @@ public:
     void draw2D(const Simulation& s, float cameraX, float time) const;
     void drawHud(const Simulation& s, const CollisionAnimation& collision = {},
                  bool personalBest = false, bool saveFailed = false, float arrival = 3,
-                 float bestSeconds = 0) const;
+                 float bestSeconds = 0, bool showResults = true) const;
 };

@@ -33,6 +33,7 @@ void Simulation::reset() {
     mode_ = RideMode::Preview;
     impact_ = {};
     score_ = {};
+    bumpTime_ = bumpHeight_ = 0;
     nextRiderId_ = 1;
     cleanCrossings_ = crossingHits_ = 0;
     fastTime_ = 0;
@@ -96,10 +97,12 @@ float Simulation::update(float frameTime, Input input) {
 }
 
 void Simulation::step(float dt, Input input) {
+    const bool continuous = mode_ == RideMode::Class || mode_ == RideMode::Lunch;
+    bumpTime_ = std::max(0.f,bumpTime_-dt);
     const int steer = std::clamp(input.steer, -1, 1);
     // Both renderers look along positive Z, with negative world X on screen-right.
     const int worldDirection = -steer;
-    if (mode_ == RideMode::Class) {
+    if (continuous) {
         steeringTarget_ += worldDirection * heldSteeringSpeed * dt;
     } else {
         if (steer != previousSteer_) {
@@ -114,10 +117,11 @@ void Simulation::step(float dt, Input input) {
         }
     }
     previousSteer_ = steer;
-    const float steeringLimit = mode_ == RideMode::Class ? 2.73f : laneWidth;
+    const float steeringLimit = continuous ? 2.73f : laneWidth;
     steeringTarget_ = std::clamp(steeringTarget_, -steeringLimit, steeringLimit);
 
-    const float dx = steeringTarget_ - player.x;
+    const float bumpOffset = mode_ == RideMode::Lunch ? bumpLean() * .28f : 0;
+    const float dx = std::clamp(steeringTarget_ + bumpOffset,-steeringLimit,steeringLimit) - player.x;
     player.x += dx * (1 - std::exp(-12 * dt));
     const float leanTarget = std::clamp(dx * 0.22f, -0.35f, 0.35f);
     player.lean += (leanTarget - player.lean) * (1 - std::exp(-10 * dt));
@@ -136,12 +140,22 @@ void Simulation::step(float dt, Input input) {
         resumeCruise_ = false;
     } else if (input.accelerate) {
         player.speed = std::min(maxSpeed, previousSpeed + 1.8f * dt);
-    } else if (resumeCruise_ || mode_ == RideMode::Class) {
+    } else if (resumeCruise_ || continuous) {
         player.speed = previousSpeed + std::clamp(startingSpeed - previousSpeed, -1.6f * dt, 3.0f * dt);
     }
     emergencyHeld_ = input.emergencyBrake;
     if (!emergencyHeld_ && player.speed >= startingSpeed) resumeCruise_ = false;
     advance(player, (previousSpeed + player.speed) * 0.5f * dt);
+    if (mode_ == RideMode::Lunch) {
+        for (float bump : lunchBumps) {
+            if (previousZ < bump && player.z >= bump) {
+                const float excess = std::clamp((player.speed - 5.f) / 5.f,0.f,1.f);
+                bumpTime_ = .48f;
+                bumpHeight_ = .055f + .185f * excess;
+                player.speed *= 1 - .28f * excess;
+            }
+        }
+    }
 
     if (activeRoute_) {
         updateTraffic(dt);
@@ -149,7 +163,7 @@ void Simulation::step(float dt, Input input) {
         if (collisions_ >= 3) result_ = RouteResult::Collision;
         else if (mode_ != RideMode::Endless && remaining() <= 0) result_ = RouteResult::Timeout;
         else if (mode_ != RideMode::Endless && player.z >= definition().metres) result_ = RouteResult::Arrived;
-        if (mode_ == RideMode::Class) updateScore(previousZ, previousHits, dt);
+        if (continuous) updateScore(previousZ, previousHits, dt);
         return;
     }
 
@@ -170,6 +184,10 @@ float Simulation::signalPhase(float position) const {
 }
 
 Signal Simulation::junctionSignal(float position) const {
+    if (mode_ == RideMode::Lunch && std::abs(position-lunchJunction)<.025f) {
+        const float phase=std::fmod(elapsed(),12.f);
+        return phase < 8.f ? Signal::Stop : phase < 11.f ? Signal::Go : Signal::Prepare;
+    }
     const float phase = signalPhase(position);
     if (phase < 5.8f) return Signal::Go;
     if (phase < 7.0f) return Signal::Prepare;
@@ -305,8 +323,12 @@ void Simulation::updateScore(float previousZ, int previousHits, float dt) {
             fastTime_ = 0;
         }
     } else fastTime_ = 0;
-    if (result_ == RouteResult::Arrived)
-        award(500 + static_cast<int>(std::max(0.0f, remaining()) * 25), "JUST IN TIME!", false);
+}
+
+MissionResult Simulation::missionResult() const {
+    if (result_ != RouteResult::Arrived) return {0,0,0,score_.points};
+    return {1000,static_cast<int>(std::max(0.f,remaining()) * 20),
+            std::max(0,2-collisions_) * 300,score_.points};
 }
 
 void Simulation::placeGroup(int group, int section) {
@@ -517,7 +539,8 @@ void Simulation::updateJunctions(float dt) {
 
 void Simulation::updateTraffic(float dt) {
     protection_ = std::max(0.0f, protection_ - dt);
-    if (mode_ != RideMode::Preview) updateJunctions(dt);
+    if (mode_ == RideMode::Lunch) updateLunchCrossing();
+    else if (mode_ != RideMode::Preview) updateJunctions(dt);
     const auto previous = traffic;
     std::array<int, groupCount * groupSize + campusJunctions.size() * junctionSlots> nearby{};
     int nearCount = 0;
@@ -639,8 +662,11 @@ void Simulation::updateTraffic(float dt) {
             advance(rider, rider.direction * rider.pace * dt);
         }
 
-        const bool overlap = std::abs(rider.x - player.x) < (pedestrian ? 0.62f : 0.63f)
-                          && std::abs(rider.z - player.z) < (pedestrian ? 0.67f : 0.99f);
+        const float vehicleHalfLength = rider.vehicle == Vehicle::Shuttle ? 2.55f : 1.62f;
+        const bool overlap = rider.vehicle != Vehicle::None
+            ? std::abs(rider.x-player.x) < vehicleHalfLength+.29f && std::abs(rider.z-player.z) < 1.08f
+            : std::abs(rider.x - player.x) < (pedestrian ? 0.62f : 0.63f)
+              && std::abs(rider.z - player.z) < (pedestrian ? 0.67f : 0.99f);
         if (overlap && !rider.overlapping && protection_ == 0) {
             rider.touched = true;
             ++collisions_;
@@ -665,5 +691,63 @@ void Simulation::updateTraffic(float dt) {
                 placeGroup(group, next);
             }
         }
+    }
+}
+
+float Simulation::bumpLift() const {
+    return bumpHeight_ * std::sin((.48f - bumpTime_) * 3.14159265f / .48f) *
+           (bumpTime_ > 0 ? 1.f : 0.f);
+}
+
+float Simulation::bumpLean() const {
+    return bumpHeight_ * (bumpTime_ / .48f) * std::sin(bumpTime_ * 35.f);
+}
+
+void Simulation::updateLunchCrossing() {
+    if (std::abs(player.z-lunchEarlyCrossing)<48.f) {
+        Rider& early=traffic[groupCount*groupSize+junctionSlots];
+        const int cycle=static_cast<int>(elapsed()/19.f);
+        const unsigned id=20000u+cycle;
+        if (early.id!=id) { early={}; early.id=id; early.spawnZ=lunchEarlyCrossing; }
+        const float t=std::fmod(elapsed(),19.f)-2.f;
+        early.active=t>=0 && t<4.8f;
+        early.x=-21.f+42.f*std::clamp(t/4.8f,0.f,1.f);
+        early.z=lunchEarlyCrossing;
+        early.heading=90;
+        early.junctionMotion=JunctionMotion::Crossing;
+        early.vehicle=cycle%2 ? Vehicle::Shuttle : Vehicle::Car;
+    }
+    if (player.z < lunchJunction - 46 || player.z > lunchJunction + 25) return;
+    // Start off-screen. Each twelve-second wave reserves the whole crossing
+    // for the vehicle, then the following riders, then an unobstructed gap.
+    const int base = groupCount * groupSize;
+    const float elapsedSeconds = elapsed();
+    const int sequence = static_cast<int>(elapsedSeconds / 12.f);
+    const int wave = sequence % 3;
+    const float phase = elapsedSeconds - sequence * 12.f;
+    const float direction = wave == 1 ? -1.f : 1.f;
+    for (int slot=0;slot<4;++slot) {
+        Rider& rider=traffic[base+slot];
+        const unsigned id=10000u+sequence*4u+slot;
+        if (rider.id != id) {
+            rider = {};
+            rider.id = id;
+            rider.spawnZ = lunchJunction;
+        }
+        const float t = phase - (slot == 0 ? 0.f : 3.4f + .72f * (slot-1));
+        const float duration = slot == 0 ? 4.8f : 3.55f;
+        rider.active = t >= 0 && t < duration;
+        rider.junctionMotion = JunctionMotion::Crossing;
+        const float fraction = std::clamp(t/duration,0.f,1.f);
+        rider.x = direction * (-21.f + 42.f * fraction);
+        rider.z = lunchJunction + (slot == 0 ? 0 : 1.5f + slot * .77f);
+        if (wave >= 1 && slot == 1) rider.z += 3.f*fraction*fraction;
+        if (wave == 1 && slot == 2) rider.z += 3.f*fraction*fraction;
+        rider.heading = direction * 90.f;
+        if (wave >= 1 && slot == 1) rider.heading -= direction * 11.f * fraction;
+        rider.vehicle = slot == 0 ? (wave == 1 ? Vehicle::Car : Vehicle::Shuttle) : Vehicle::None;
+        rider.personality = slot == 1 || (wave == 1 && slot == 2) ? Personality::Delivery
+                          : wave == 2 && slot == 3 ? Personality::WalkGroup : Personality::Social;
+        rider.wheel = t*22.f;
     }
 }

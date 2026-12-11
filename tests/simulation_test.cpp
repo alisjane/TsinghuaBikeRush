@@ -139,7 +139,7 @@ void campusChecks() {
         check(route.seconds >= (mode == RideMode::Class ? 45 : 60) && route.seconds <= 90, "Missions should use short deadlines");
         for (int local = 0; local < 32; ++local) {
             if (mode == RideMode::Class && local >= static_cast<int>(algebraBlocks.size())) continue;
-            const int block = mode == RideMode::Class ? algebraBlocks[local] : local + route.startBlock;
+            const int block = worldBlock(mode,local);
             check(zoneAt(mode, local) == zoneAt(RideMode::Endless, block),
                   "Mission paths should address the same persistent campus blocks");
         }
@@ -250,8 +250,8 @@ void junctionLayoutChecks() {
         int junctionsOnRoute = 0;
         for (const Junction& junction : campusJunctions) {
             const float z = firstJunctionPosition(mode, junction);
-            if (mode == RideMode::Class && z >= campusRoute(mode).metres) continue;
-            check(worldBlock(mode, static_cast<int>(z / campusBlockMetres)) == junction.block,
+            if ((mode == RideMode::Class || mode == RideMode::Lunch) && z >= campusRoute(mode).metres) continue;
+            check(worldBlock(mode, static_cast<int>(z / campusBlockMetres)) == (mode == RideMode::Lunch ? 1 : junction.block),
                   "Missions and endless must reuse physical junction locations");
             junctionsOnRoute += z < campusRoute(mode).metres;
         }
@@ -339,7 +339,7 @@ void algebraSliceChecks() {
           "Contact should break the combo without awarding points");
     ride.player.z = route.metres - 0.015f;
     run(ride, 60, 2);
-    check(ride.result() == RouteResult::Arrived && ride.score().points > 660,
+    check(ride.result() == RouteResult::Arrived && ride.score().points == 160 && ride.missionResult().total() > 1900,
           "Arrival should add completion and remaining-time bonuses");
     ride.startRide(RideMode::Class);
     check(ride.player.z == 0 && ride.score().points == 0 && ride.collisions() == 0 &&
@@ -377,6 +377,51 @@ void emergencyBrakeChecks() {
     check(ride.collisions() == 1, "Emergency braking must preserve collision protection");
 }
 
+void lunchDeltaChecks() {
+    check(campusRoute(RideMode::Lunch).destination == Zone::Zijing &&
+          worldBlock(RideMode::Lunch, 4) == 5 && worldBlock(RideMode::Lunch, 9) == 14,
+          "Lunch should go back through the sports district to Zijing");
+    check(!Records{}.lunchUnlocked(), "A new record should leave Lunch locked");
+    check(MissionResult{0,0,0,3000}.grade(0) == 'F' &&
+          MissionResult{1000,300,600,500}.grade(3) == 'S' &&
+          MissionResult{1000,300,300,900}.grade(2) == 'A' &&
+          MissionResult{1000,260,0,250}.grade(1) == 'B' &&
+          MissionResult{1000,100,0,0}.grade(1) == 'C',
+          "Grades should use the highest eligible result");
+    for (float speed : {4.f,10.f}) {
+        Simulation s;
+        s.startRide(RideMode::Lunch);
+        for (auto& rider : s.traffic) rider.active=false;
+        s.player.z=lunchBumps[0]-.04f;
+        s.player.speed=speed;
+        run(s,60,8);
+        check(s.bumpLift() > 0 && s.collisions() == 0, "Bumps should lift the bike without losing a heart");
+        if (speed > 5) check(s.player.speed < 8, "Fast bump crossing should briefly slow the bike");
+        else check(s.player.speed >= speed, "Controlled bump crossing should retain speed");
+    }
+    Simulation s;
+    s.startRide(RideMode::Lunch);
+    for(auto& rider:s.traffic) rider.active=false;
+    s.player.z = lunchJunction-6.f;
+    s.player.speed = 0;
+    int shuttles=0,cars=0,gaps=0;
+    for(int frame=0;frame<36*60;++frame) {
+        s.update(1.f/60,{0,false,false,true});
+        const auto signal=s.junctionSignal(lunchJunction);
+        bool crossingOccupied=false;
+        for(const Rider& rider:s.traffic) {
+            if(!rider.active || std::abs(rider.x)>3.f) continue;
+            if(rider.vehicle==Vehicle::Shuttle) ++shuttles;
+            if(rider.vehicle==Vehicle::Car) ++cars;
+            if(std::abs(rider.z-lunchJunction)<6.f && rider.junctionMotion!=JunctionMotion::Road)
+                crossingOccupied=true;
+        }
+        if(signal==Signal::Go && !crossingOccupied) ++gaps;
+    }
+    check(shuttles>0 && cars>0 && gaps>60 && s.collisions()==0,
+          "Waiting must reveal all vehicle types and repeating safe gaps without losing hearts");
+}
+
 void recordsChecks() {
     namespace fs = std::filesystem;
     const auto id = std::chrono::steady_clock::now().time_since_epoch().count();
@@ -392,9 +437,11 @@ void recordsChecks() {
     check(records.update(RideMode::Class, true, 71, 566), "First arrival should record a best");
     check(!records.update(RideMode::Class, true, 77, 566), "Slower arrival should preserve the best");
     check(records.update(RideMode::Endless, false, 120, 960), "Endless should track distance and survival");
+    check(records.lunchUnlocked() && records.update(RideMode::Lunch,true,45,228), "Algebra should unlock an independent Lunch best");
     check(records.save(path), "Records should replace a malformed existing file");
     check(Records::load(path).missionSeconds[0] == 71 && Records::load(path).endlessSeconds == 120 &&
-          Records::load(path).endlessMetres == 960, "Records should survive a plain-text round trip");
+          Records::load(path).endlessMetres == 960 && Records::load(path).lunchUnlocked() &&
+          Records::load(path).missionSeconds[1] == 45, "Records should survive a plain-text round trip");
     fs::remove(path);
 }
 }
@@ -456,6 +503,7 @@ int main() {
     crossingAndClockChecks();
     junctionLayoutChecks();
     algebraSliceChecks();
+    lunchDeltaChecks();
     emergencyBrakeChecks();
     recordsChecks();
     std::cout << "Controls, speed, replay, hitch, traffic, collision and route checks passed.\n";

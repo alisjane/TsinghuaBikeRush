@@ -70,22 +70,22 @@ On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts i
 
 ## Routes, traffic, and timing
 
-V0.7 exposes only Late for Linear Algebra. Other route rows describe the preserved V0.6 modes. See [the vertical slice audit](V07_AUDIT.md) and pass `--traffic-log PATH` when launching to record traffic events.
+Two missions are playable. Late for Linear Algebra is available immediately. Finish Algebra once to unlock Lunch Frenzy. Existing valid Algebra records unlock it on startup. Other route rows describe legacy modes kept in the simulation. See [the vertical slice audit](V07_AUDIT.md) and pass `--traffic-log PATH` when launching to record traffic events.
 
 | Mission | Destination | Distance | Deadline |
 | --- | --- | ---: | ---: |
 | Late for Linear Algebra! | Sixth Teaching Building | 275 m | 55 s |
-| The Lunch Rush | Qingfen Canteen | 393 m | 60 s |
+| Lunch Frenzy | Zijing Canteen | 228 m | 65 s |
 | Don't Keep Them Waiting | Second Gate | 638 m | 90 s |
 | Dinner Emergency | Zijing Canteen | 537 m | 75 s |
 | Endless Ride | Continuous campus circuit | Unlimited | None |
 
-- Mission and endless rides read a shared 32-block campus definition. A mission selects a start block and arrival position. The main riding corridor is a compressed circuit. Side roads carry simulated cyclists at three junctions, and the player rides along the main corridor. See the [Tsinghua campus map](https://www.tuiir.tsinghua.edu.cn/lxwm.htm) and [Great Auditorium reference](https://www.arts.tsinghua.edu.cn/en/info/1124/1623.htm).
+- Mission and endless rides read a shared 32-block campus definition. Algebra and Lunch each use an authored list of blocks and an arrival position. Lunch compresses the return trip into a forward ride with a descending block sequence and a final canteen connection. The main riding corridor is a compressed circuit. Side roads carry simulated cyclists at three junctions, and the player rides along the main corridor. See the [Tsinghua campus map](https://www.tuiir.tsinghua.edu.cn/lxwm.htm) and [Great Auditorium reference](https://www.arts.tsinghua.edu.cn/en/info/1124/1623.htm).
 - Countdown and pause hold the simulation still. Once a ride is active, movement, traffic, countdown, and camera follow use the 120 Hz simulation. A long frame contributes at most 250 ms of gameplay. Arrival stops the timer before the dismount sequence.
 - Seeded packets mix all nine archetypes over calm stretches and congestion waves. Controllers signal a stop while groups cross and nearby cyclists queue. The player can ride through an opening. Only physical contact scores a collision.
 - A valid collision reduces speed by 32% and grants 1.1 seconds of protection. The impact wobbles the rider, breaks a pixel heart, and resets the score combo. Hold accelerate to recover speed.
 - Teaching Six is on the right at the end of the route. Follow the road to the marked entrance frontage. The game parks the bicycle and runs Mochi–Pebble to the door after time stops.
-- Personal bests use `bike-rush-algebra-v07.txt` in the launch directory. Version 1 begins with `BIKERUSH 1`, followed by four mission times in seconds, endless distance in metres, and endless survival in seconds. Missing, malformed or unsupported files start with empty records. A successful improvement writes a temporary file before replacing the previous record.
+- Personal bests use `bike-rush-algebra-v07.txt` in the launch directory. Version 1 begins with `BIKERUSH 1`, followed by four mission times in seconds (Algebra and Lunch use the first two slots), endless distance in metres, and endless survival in seconds. Missing, malformed or unsupported files start with empty records. A successful improvement writes a temporary file before replacing the previous record.
 - Geometry uses procedural shapes and cached dorm meshes. The gate retains stroke-built Chinese lettering. Other location captions use English or Romanized names. Reference photographs are research material. The game loads no external art or audio.
 - The records file needs a writable launch directory. Launch from the project root as shown above to keep using the same records file. A failed save is displayed on the results screen.
 - The [course materials](ACADEMIC_STATUS.md) document the architecture, test cases, demonstration evidence, and contribution review.

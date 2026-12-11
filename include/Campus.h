@@ -44,15 +44,22 @@ inline constexpr float teachingDropOffX = teachingSide * 4.08f;
 inline constexpr float teachingEntranceX = teachingSide * 8.47f;
 inline constexpr int algebraArrival = (algebraBlocks.size() - 1) * campusBlockMetres + teachingEntranceOffset;
 
+inline constexpr std::array<int, 10> lunchBlocks{{20,19,17,6,5,4,3,2,1,14}};
+inline constexpr int lunchArrival = 9 * campusBlockMetres + 12;
+inline constexpr float lunchEarlyCrossing = 84.f;
+inline constexpr float lunchJunction = 8 * campusBlockMetres + 13;
+inline constexpr float lunchParkingX = -4.42f;
+inline constexpr std::array<float, 2> lunchBumps{{156.f, 190.f}};
+
 inline constexpr std::array<Route, 6> campusRoutes{{
     {"Residence Ride", Zone::Residence, 540, 90, 0,
      "Warm up on a practice ride.", "Practice complete!"},
     {"Late for Linear Algebra!", Zone::Teaching, algebraArrival, 55, 0,
      "You overslept. Your professor is already taking attendance.",
      "Just in time! Now explain eigenvalues."},
-    {"The Lunch Rush", Zone::Qingfen, arrivalDistance(15, 31, 9), 60, 15,
-     "Your lecture has ended. So has everyone else's.",
-     "Lunch secured!"},
+    {"Lunch Frenzy", Zone::Zijing, lunchArrival, 65, 20,
+     "Your friends left you for Zijing Canteen!",
+     "LUNCH SECURED!"},
     {"Don't Keep Them Waiting", Zone::Gate, arrivalDistance(22, 16, 14), 90, 22,
      "Your friends are at the Second Gate. You said you were almost there.",
      "Picture perfect!"},
@@ -76,6 +83,10 @@ inline constexpr const char* zoneName(Zone zone) {
 }
 
 inline constexpr int worldBlock(RideMode mode, int localBlock) {
+    if (mode == RideMode::Lunch) {
+        if (localBlock >= 0 && localBlock < static_cast<int>(lunchBlocks.size())) return lunchBlocks[localBlock];
+        return campusIndex(localBlock < 0 ? 20 - localBlock : 14 - (localBlock - 9));
+    }
     if (mode == RideMode::Class && localBlock >= 0 && localBlock < static_cast<int>(algebraBlocks.size()))
         return algebraBlocks[localBlock];
     if (mode == RideMode::Class && localBlock >= static_cast<int>(algebraBlocks.size()))
@@ -114,6 +125,7 @@ inline constexpr std::array<Landmark, 10> campusLandmarks{{
 }};
 
 inline constexpr float firstJunctionPosition(RideMode mode, const Junction& junction) {
+    if (mode == RideMode::Lunch) return junction.layout == JunctionLayout::Residential ? lunchJunction : 10000.f;
     if (mode == RideMode::Class) {
         for (int i = 0; i < static_cast<int>(algebraBlocks.size()); ++i)
             if (algebraBlocks[i] == junction.block) return i * campusBlockMetres + junction.centre;

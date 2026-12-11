@@ -71,3 +71,13 @@ Each teammate can use one of these defense prompts aligned to their actual contr
 - Explain how the record file is validated and replaced, then demonstrate a new record and a relaunch.
 
 Intel macOS Debug and Release builds are covered by CTest. Windows x64 build and runtime remain unverified.
+
+## Two-mission delta
+
+`Campus.h` holds the two authored traversals, the arrival markers and the locations of the Lunch bumps and crossings. The Lunch sequence descends through shared block identities before connecting to Zijing Canteen. Player travel remains along positive Z. The field already occupies the rider-right side in the shared coordinates, and the Lunch renderer puts the C Building across the road on rider-left. No global mirroring or steering sign changes are used.
+
+The Lunch crossing reuses inactive junction slots in the fixed traffic array. The phase is a function of simulation time, with timed vehicle and follower paths and a recurring gap. The crossing body uses travel-axis dimensions for contact. The bump triggers only when the player's longitudinal movement crosses its location, independently of the collision system. MissionResult separates skill points from completion, time and hearts bonuses. Records version 1 still has four best-time slots. Lunch uses the second and reads unlock eligibility from the first.
+
+Architectural references include the [Tsinghua student guide identifying C Building west of the field](https://www.is.tsinghua.edu.cn/guojixueshengshenghuozhinanzhongwen8.23.pdf#page=7), [the campus field article](https://www.tsinghua.edu.cn/info/1182/46846.htm), [Tsinghua Dining Services](https://www.tsinghua.edu.cn/ysfwzx/info/1004/1007.htm), and [the photographed Zijing Canteen entrance](https://www.amap.com/place/B0FFF4NS7W). The road connection, crossing and approach distances are compressed adaptations. The field retains its documented rectangular circuit with rounded corners. The C Building and canteen models show verified silhouettes and glazing cues, with simplified floor and window treatment. A measured architectural survey was unavailable.
+
+Lunch test evidence is in `build/macos-v07-release/evidence/lunch/`. `input-check.log` records a scripted keyboard and mouse pass through both missions and reloading both times from disk. `balance.log` compares six careful and six maximum-throttle attempts. `performance.log` records the final Intel Release renderer route replay. Manual difficulty and Windows remain unverified.
