@@ -1,6 +1,6 @@
 # Tsinghua Bike Rush · V0.7
 
-A silent C++17 arcade cycling slice. Ride from Zijing Residence to Teaching Building Six in 55 seconds. Three distinct collisions end the ride. Other modes remain in the V0.6 checkpoint and underlying source.
+A silent C++17 arcade cycling game. Ride from Zijing Residence to Teaching Building Six in 55 seconds. Three distinct collisions end the ride. The main menu offers the Algebra mission, an optional five-card guide, and your fastest arrival. Other modes remain available to the C++ simulation.
 
 ## Before you build
 
@@ -63,7 +63,8 @@ ctest --preset simulation
 | R | Retry the current ride |
 | Esc / M | Pause or resume / return to the main menu. Pause is also clickable. |
 | Up / Down and Enter | Select a menu option. Menus also support the mouse. |
-| Left / Right | Change cards in the optional How to Play guide. Esc returns to the title. |
+| Left / Right or Enter | Go back or advance in the optional How to Play guide. Esc returns to the title. |
+| Enter | Skip the arrival animation once the mission timer has stopped. |
 
 On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts in 3D at approximately 65° elevation and 29.2° vertical FOV. The three lenses preserve target-plane scale while changing perspective. The 2.5D view shares the route and HUD.
 
@@ -82,9 +83,12 @@ V0.7 exposes only Late for Linear Algebra. Other route rows describe the preserv
 - Mission and endless rides read a shared 32-block campus definition. A mission selects a start block and arrival position. The main riding corridor is a compressed circuit. Side roads carry simulated cyclists at three junctions, and the player rides along the main corridor. See the [Tsinghua campus map](https://www.tuiir.tsinghua.edu.cn/lxwm.htm) and [Great Auditorium reference](https://www.arts.tsinghua.edu.cn/en/info/1124/1623.htm).
 - Countdown and pause hold the simulation still. Once a ride is active, movement, traffic, countdown, and camera follow use the 120 Hz simulation. A long frame contributes at most 250 ms of gameplay. Arrival stops the timer before the dismount sequence.
 - Seeded packets mix all nine archetypes over calm stretches and congestion waves. Controllers signal a stop while groups cross and nearby cyclists queue. The player can ride through an opening. Only physical contact scores a collision.
-- A valid collision reduces speed by 32% and grants 1.1 seconds of protection. The separate presentation layers impact lettering, wobble, and the final bike tip on the collision event. Hold accelerate to recover speed.
+- A valid collision reduces speed by 32% and grants 1.1 seconds of protection. The impact wobbles the rider, breaks a pixel heart, and resets the score combo. Hold accelerate to recover speed.
+- Teaching Six is on the right at the end of the route. Follow the road to the marked entrance frontage. The game parks the bicycle and runs Mochi–Pebble to the door after time stops.
 - Personal bests use `bike-rush-algebra-v07.txt` in the launch directory. Version 1 begins with `BIKERUSH 1`, followed by four mission times in seconds, endless distance in metres, and endless survival in seconds. Missing, malformed or unsupported files start with empty records. A successful improvement writes a temporary file before replacing the previous record.
-- Geometry uses procedural shapes and cached dorm meshes. The gate retains stroke-built Chinese lettering. Other location captions use English or Romanized names. Reference photographs are research material. The game loads no external art.
+- Geometry uses procedural shapes and cached dorm meshes. The gate retains stroke-built Chinese lettering. Other location captions use English or Romanized names. Reference photographs are research material. The game loads no external art or audio.
+- The records file needs a writable launch directory. Launch from the project root as shown above to keep using the same records file. A failed save is displayed on the results screen.
+- The [course materials](ACADEMIC_STATUS.md) document the architecture, test cases, demonstration evidence, and contribution review.
 
 ## V0.6 campus connections
 
@@ -100,7 +104,7 @@ The Main Library has one world location at block 19, beside the library junction
 
 References for the modeled wings and placement are the university’s [Main Library guide](https://lib.tsinghua.edu.cn/newstudentsen/Gtktl/Main_Library.htm), [New Library architecture notes](https://www.tsinghua.edu.cn/en/info/1569/13208.htm), [historic exterior photograph](https://www.tsinghua.edu.cn/sjmt/wx/60.htm), [North Library entrance photograph](https://lib.tsinghua.edu.cn/service/libmonth2016/subpagexxx.html), and [library campus map](https://lib.tsinghua.edu.cn/newstudentsen/PDF/TsinghualibraryGuide2023-dinggao.pdf#page=12).
 
-## Checkpoint 1 notes
+## Historical Checkpoint 1 notes
 
 - The simulation advances wheel rotation from distance traveled and recycles traffic relative to the player.
 - The existing simulation test covers initialization, lane bounds, acceleration, braking, reset, and repeatability. The project previously reported a passing Linux simulation run.

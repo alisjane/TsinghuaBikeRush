@@ -38,6 +38,10 @@ inline constexpr int arrivalDistance(int start, int destination, int offset) {
 
 inline constexpr std::array<int, 12> algebraBlocks{{0, 1, 2, 4, 5, 6, 7, 17, 19, 20, 21, 22}};
 inline constexpr int teachingEntranceOffset = 11;
+// The route travels along +Z, so the rider's right is world -X.
+inline constexpr int teachingSide = -1;
+inline constexpr float teachingDropOffX = teachingSide * 4.08f;
+inline constexpr float teachingEntranceX = teachingSide * 8.47f;
 inline constexpr int algebraArrival = (algebraBlocks.size() - 1) * campusBlockMetres + teachingEntranceOffset;
 
 inline constexpr std::array<Route, 6> campusRoutes{{

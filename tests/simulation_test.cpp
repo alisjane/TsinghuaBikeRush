@@ -119,6 +119,9 @@ void routeChecks() {
 }
 
 void campusChecks() {
+    check(teachingSide == -1 && teachingDropOffX < -3.3f && teachingDropOffX > -5.2f &&
+          teachingEntranceX < teachingDropOffX,
+          "Teaching Six must have a right-side sidewalk stop and an entrance farther from the road");
     Simulation s, repeat;
     s.startRide(RideMode::Dinner, 42);
     repeat.startRide(RideMode::Dinner, 42);
