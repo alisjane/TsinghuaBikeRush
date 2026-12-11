@@ -2,6 +2,8 @@
 
 #include "raylib.h"
 
+#include <algorithm>
+
 inline constexpr Color arcadeInk{54, 44, 89, 255};
 inline constexpr Color arcadePaper{255, 248, 228, 255};
 inline constexpr Color arcadeViolet{104, 78, 173, 255};
@@ -12,7 +14,8 @@ inline void arcadePanel(Rectangle box, Color fill = arcadePaper) {
     DrawRectangleRounded({box.x + 4, box.y + 8, box.width, box.height}, 0.26f, 12,
                          Fade(arcadeInk, 0.28f));
     DrawRectangleRounded(box, 0.26f, 12, fill);
-    DrawRectangleRounded({box.x + 5, box.y + 5, box.width - 10, 10}, 0.86f, 8, Fade(WHITE, 0.55f));
+    const float inset = std::max(5.f, std::min(box.width,box.height) * .11f);
+    DrawRectangleRounded({box.x + inset, box.y + 5, box.width - 2 * inset, 10}, 0.86f, 8, Fade(WHITE, 0.55f));
 }
 
 inline void arcadeWord(const char* text, int x, int y, int size, Color fill = arcadeInk) {
@@ -28,20 +31,88 @@ inline Rectangle resultButton(int index) {
     return {GetScreenWidth() * .5f - 188 + index * 193, GetScreenHeight() * .5f + 62, 181, 40};
 }
 
-inline bool arcadeClicked(Rectangle bounds) {
-    return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(), bounds);
+inline Vector2 arcadePressPosition{};
+inline bool arcadePointerArmed = false;
+
+inline void arcadeReadPointer() {
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        arcadePressPosition = GetMousePosition();
+        arcadePointerArmed = true;
+    }
 }
 
-inline void arcadeButton(Rectangle bounds, const char* label, bool selected = false, bool enhanced = true) {
-    const bool hover = CheckCollisionPointRec(GetMousePosition(), bounds);
-    const bool pressed = hover && IsMouseButtonDown(MOUSE_BUTTON_LEFT);
-    DrawRectangleRounded({bounds.x,bounds.y+3,bounds.width,bounds.height},.36f,8,Fade(arcadeInk,.22f));
-    const Color fill = enhanced ? (pressed ? arcadeInk : selected ? arcadeViolet : hover ? arcadeMint : arcadePaper)
-                                : (selected || hover ? arcadeViolet : arcadePaper);
-    DrawRectangleRounded(bounds, .36f, 8, fill);
-    DrawRectangleRoundedLinesEx(bounds, .36f, 8, 1.5f, arcadeViolet);
-    DrawText(label, int(bounds.x + (bounds.width - MeasureText(label, 20)) * .5f),
-             int(bounds.y + (bounds.height - 20) * .5f), 20, (selected || (enhanced ? pressed : hover)) ? WHITE : arcadeInk);
+inline bool arcadeClicked(Rectangle bounds) {
+    return arcadePointerArmed && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) &&
+           CheckCollisionPointRec(arcadePressPosition, bounds) &&
+           CheckCollisionPointRec(GetMousePosition(), bounds);
+}
+
+inline bool arcadeHeld(Rectangle bounds) {
+    return arcadePointerArmed && IsMouseButtonDown(MOUSE_BUTTON_LEFT) &&
+           CheckCollisionPointRec(arcadePressPosition, bounds);
+}
+
+enum class UiIcon { None, Back, Next, Home, Pin, Clock, Pause, Lock };
+
+inline void arcadeIcon(UiIcon icon, Vector2 c, Color color) {
+    const int x = int(c.x), y = int(c.y);
+    switch (icon) {
+    case UiIcon::Back:
+    case UiIcon::Next: {
+        const float side = icon == UiIcon::Back ? -1.f : 1.f;
+        DrawLineEx({c.x-side*3,c.y-6},{c.x+side*3,c.y},2.5f,color);
+        DrawLineEx({c.x+side*3,c.y},{c.x-side*3,c.y+6},2.5f,color);
+        break;
+    }
+    case UiIcon::Home:
+        DrawTriangle({c.x,c.y-8},{c.x-9,c.y},{c.x+9,c.y},color);
+        DrawRectangle(x-6,y,12,7,color);
+        break;
+    case UiIcon::Pin:
+        DrawCircle(x,y-3,5.5f,color);
+        DrawTriangle({c.x-5,c.y-1},{c.x,c.y+8},{c.x+5,c.y-1},color);
+        DrawCircle(x,y-3,2,arcadePaper);
+        break;
+    case UiIcon::Clock:
+        DrawCircleLines(x,y,7,color);
+        DrawLine(x,y,x,y-4,color);
+        DrawLine(x,y,x+3,y+2,color);
+        break;
+    case UiIcon::Pause:
+        DrawRectangle(x-7,y-7,5,14,color);
+        DrawRectangle(x+2,y-7,5,14,color);
+        break;
+    case UiIcon::Lock:
+        DrawRectangleLines(x-4,y-8,8,9,color);
+        DrawRectangle(x-7,y-2,14,10,color);
+        break;
+    case UiIcon::None: break;
+    }
+}
+
+inline void arcadeButton(Rectangle bounds, const char* label, bool selected = false,
+                         UiIcon icon = UiIcon::None, bool enabled = true) {
+    const bool hover = enabled && CheckCollisionPointRec(GetMousePosition(), bounds);
+    const bool pressed = (hover && arcadeHeld(bounds)) ||
+                         (selected && enabled && (IsKeyDown(KEY_ENTER) || IsKeyDown(KEY_SPACE)));
+    const Color fill = !enabled ? Color{219,215,230,255} :
+                       pressed ? arcadeInk : hover ? arcadeMint : selected ? arcadeViolet : arcadePaper;
+    const Color text = pressed || (selected && !hover) ? WHITE : arcadeInk;
+    const float rounding = icon == UiIcon::Pause ? .04f : .30f;
+    DrawRectangleRounded({bounds.x,bounds.y+4,bounds.width,bounds.height},rounding,8,Fade(arcadeInk,.42f));
+    if (pressed) bounds.y += 3;
+    DrawRectangleRounded(bounds,rounding,8,fill);
+    DrawRectangleRoundedLinesEx(bounds,rounding,8,selected ? 3.f : 1.5f,arcadeViolet);
+    if (selected && !pressed)
+        DrawRectangleRoundedLinesEx({bounds.x+5,bounds.y+4,bounds.width-10,bounds.height-8},
+                                    rounding,8,1.f,hover ? arcadeViolet : arcadeGold);
+    const int textWidth = MeasureText(label,20);
+    const bool hasIcon = icon != UiIcon::None;
+    const float start = bounds.x + (bounds.width - textWidth - (hasIcon && textWidth ? 22 : 0)) / 2;
+    const float y = bounds.y + bounds.height / 2;
+    if (hasIcon) arcadeIcon(icon,{icon == UiIcon::Next ? start+textWidth+12 :
+                                textWidth ? start+7 : bounds.x+bounds.width/2,y},text);
+    DrawText(label,int(start+(hasIcon && icon != UiIcon::Next ? 22 : 0)),int(y-10),20,text);
 }
 
 inline void keycap(Rectangle box, const char* text, int size = 17) {

@@ -13,6 +13,57 @@ constexpr float heldSteeringSpeed = 5.5f;
 // Treat one world unit as one metre for cycling speed.
 constexpr float startingSpeed = 24.0f / 3.6f;
 constexpr float maxSpeed = 36.0f / 3.6f;
+constexpr float bumpDuration = .57f;
+// Keep crossing traffic alive to the end of the visible side-road approaches.
+constexpr float crossingExitX = 24.f;
+constexpr float lunchCycle = 12.f;
+constexpr float lunchGreen = 6.8f;
+constexpr float lunchAmber = 11.25f;
+
+// Fixed world locations. Moving riders enter well beyond the camera's forward view.
+struct LunchRider {
+    float x, z, speed;
+    Personality type;
+    int direction = 1;
+};
+constexpr LunchRider lunchRoad[] {
+    {0, 12, 3.3f, Personality::Leisure}, {-2.2f, 21, 3.7f, Personality::Social},
+    {0, 23, 3.7f, Personality::Social}, {3.9f, 36, 1.95f, Personality::Pedestrian, -1},
+    {2.2f, 53, 4.4f, Personality::Distracted}, {-2.2f, 65, 4.0f, Personality::Leisure},
+    {0, 72, 3.8f, Personality::Leisure}, {-2.2f, 98, 5.1f, Personality::Late, -1},
+    {0, 103, 3.5f, Personality::Leisure}, {2.2f, 113, 4.0f, Personality::Social},
+    {0, 114, 4.0f, Personality::Social}, {-3.9f, 126, 1.85f, Personality::Pedestrian},
+    {2.52f, 128, 0, Personality::Leisure}, {2.52f, 132, 0, Personality::Leisure},
+    {2.52f, 136, 0, Personality::Leisure}, {-2.2f, 144, 5.8f, Personality::Delivery, -1},
+    {0, 151, 3.2f, Personality::Leisure}, {3.9f, 172, 1.93f, Personality::Pedestrian, -1},
+    {2.2f, 178, 5.1f, Personality::Delivery, -1}, {-2.2f, 187, 4.3f, Personality::Leisure, -1}
+};
+constexpr float lunchMergeZ = 44.f;
+constexpr float lunchTrafficLead = 29.f;
+constexpr float lunchJunctionLead = 17.f;
+
+struct CrossingMove {
+    Personality type;
+    Vehicle vehicle;
+    float delay, duration, offset, bend;
+    int direction;
+};
+
+// Each wave starts from a side street. The last seconds are reserved for the rider.
+constexpr CrossingMove lunchWaves[][4] {
+    {{Personality::Leisure,Vehicle::Shuttle,0,4.6f,0,0,1},
+     {Personality::Social,Vehicle::None,1.25f,4.9f,2,0,-1},
+     {Personality::Social,Vehicle::None,1.65f,4.9f,3.3f,0,-1},
+     {Personality::Social,Vehicle::None,1.95f,4.8f,4.5f,0,-1}},
+    {{Personality::Leisure,Vehicle::Car,0,4.15f,-.8f,0,-1},
+     {Personality::Leisure,Vehicle::Car,1.05f,4.15f,.85f,0,1},
+     {Personality::Delivery,Vehicle::None,1.25f,4.8f,2.0f,3.3f,-1},
+     {Personality::Delivery,Vehicle::None,1.65f,4.8f,3.0f,3.1f,1}},
+    {{Personality::Leisure,Vehicle::Shuttle,0,4.65f,0,0,-1},
+     {Personality::Delivery,Vehicle::None,.95f,4.9f,1.5f,2.1f,1},
+     {Personality::Social,Vehicle::None,1.4f,4.8f,2.5f,0,1},
+     {Personality::Social,Vehicle::None,1.85f,4.8f,3.7f,0,-1}}
+};
 
 float nearestLane(float x) {
     return std::round(x / laneWidth) * laneWidth;
@@ -33,7 +84,8 @@ void Simulation::reset() {
     mode_ = RideMode::Preview;
     impact_ = {};
     score_ = {};
-    bumpTime_ = bumpHeight_ = 0;
+    bumpTime_ = bumpHeight_ = bumpSeverity_ = 0;
+    lunchEarlyTick_ = lunchFinalTick_ = -1;
     nextRiderId_ = 1;
     cleanCrossings_ = crossingHits_ = 0;
     fastTime_ = 0;
@@ -150,8 +202,9 @@ void Simulation::step(float dt, Input input) {
         for (float bump : lunchBumps) {
             if (previousZ < bump && player.z >= bump) {
                 const float excess = std::clamp((player.speed - 5.f) / 5.f,0.f,1.f);
-                bumpTime_ = .48f;
-                bumpHeight_ = .055f + .185f * excess;
+                bumpTime_ = bumpDuration;
+                bumpSeverity_ = excess;
+                bumpHeight_ = .065f + .42f * excess;
                 player.speed *= 1 - .28f * excess;
             }
         }
@@ -184,9 +237,9 @@ float Simulation::signalPhase(float position) const {
 }
 
 Signal Simulation::junctionSignal(float position) const {
-    if (mode_ == RideMode::Lunch && std::abs(position-lunchJunction)<.025f) {
-        const float phase=std::fmod(elapsed(),12.f);
-        return phase < 8.f ? Signal::Stop : phase < 11.f ? Signal::Go : Signal::Prepare;
+    if (mode_ == RideMode::Lunch) {
+        if (std::abs(position - lunchJunction) < .025f) return lunchSignal(lunchFinalTick_);
+        if (std::abs(position - lunchEarlyCrossing) < .025f) return lunchSignal(lunchEarlyTick_);
     }
     const float phase = signalPhase(position);
     if (phase < 5.8f) return Signal::Go;
@@ -232,7 +285,9 @@ void Simulation::startRide(RideMode mode, std::uint32_t seed) {
     seed_ = seed;
     activeRoute_ = true;
     if (mode == RideMode::Class) startAlgebraTraffic();
-    else for (int group = 0; group < groupCount; ++group) placeGroup(group, group);
+    else if (mode_ == RideMode::Lunch) {
+        for (Rider& rider : traffic) rider.active = false;
+    } else for (int group = 0; group < groupCount; ++group) placeGroup(group, group);
     for (int i = 0; i < static_cast<int>(campusJunctions.size()); ++i) {
         junctionPositions_[i] = firstJunctionPosition(mode, campusJunctions[i]);
         const int base = groupCount * groupSize + i * junctionSlots;
@@ -300,8 +355,10 @@ void Simulation::updateScore(float previousZ, int previousHits, float dt) {
     }
     for (auto& rider : traffic) {
         if (!rider.active || rider.scored || !rider.id || rider.direction != 1 ||
-            onFoot(rider.personality) || rider.obstacle || rider.junctionMotion != JunctionMotion::Road) continue;
+            onFoot(rider.personality) || rider.obstacle || rider.vehicle != Vehicle::None || rider.junctionMotion != JunctionMotion::Road) continue;
         const float gap = rider.z - player.z;
+        if (gap >= 1.5f) rider.ledPlayer = true;
+        if (!rider.ledPlayer) continue;
         if (std::abs(gap) < 2.2f) rider.nearDistance = std::min(rider.nearDistance, std::abs(player.x - rider.x));
         if (rider.z < previousZ - 1.5f && rider.nearDistance < 4.6f) {
             rider.scored = true;
@@ -314,7 +371,7 @@ void Simulation::updateScore(float previousZ, int previousHits, float dt) {
     if (previousZ < crossing - 9 && player.z >= crossing - 9) crossingHits_ = collisions_;
     if (previousZ < crossing + 7 && player.z >= crossing + 7 && cleanCrossings_ == 0) {
         ++cleanCrossings_;
-        if (crossingHits_ == collisions_) award(280, "CLEAN CROSSING!", true);
+        if (!hit && crossingHits_ == collisions_) award(280, "CLEAN CROSSING!", true);
     }
     if (!hit && player.speed >= 9.15f) {
         fastTime_ += dt;
@@ -323,6 +380,14 @@ void Simulation::updateScore(float previousZ, int previousHits, float dt) {
             fastTime_ = 0;
         }
     } else fastTime_ = 0;
+}
+
+char MissionResult::grade(int remainingHearts, RideMode mode) const {
+    if (!completion) return 'F';
+    const bool lunch = mode == RideMode::Lunch;
+    if (remainingHearts == 3 && total() >= (lunch ? 6800 : 9500)) return 'S';
+    if (remainingHearts >= 2 && total() >= (lunch ? 4200 : 6800)) return 'A';
+    return total() >= (lunch ? 2600 : 3500) ? 'B' : 'C';
 }
 
 MissionResult Simulation::missionResult() const {
@@ -355,7 +420,8 @@ void Simulation::placeGroup(int group, int section) {
         const float gap = std::remainder(z - firstJunctionPosition(mode_, junction), period);
         if (std::abs(gap) < 16) return;
     }
-    switch (encounterAt(section)) {
+    const Encounter encounter = encounterAt(section);
+    switch (encounter) {
     case Encounter::Blocked:
         place(0, Personality::Leisure, 0, 0, 3.0f);
         place(1, Personality::Late, side * laneWidth, 25, 5.1f, -1);
@@ -395,7 +461,6 @@ void Simulation::placeGroup(int group, int section) {
         break;
     default: break;
     }
-    const Encounter encounter = encounterAt(section);
     switch (encounter) {
     case Encounter::Race:
     case Encounter::Academic:
@@ -527,7 +592,7 @@ void Simulation::updateJunctions(float dt) {
                         rider.x = -side * 4.45f;
                         rider.age = -1;
                         rider.state = TrafficState::Waiting;
-                    } else if (side * rider.x < -19.0f) rider.active = false;
+                    } else if (side * rider.x < -crossingExitX) rider.active = false;
                 }
                 if (!rider.active) rider.removal = "crossing exit";
                 const float travelled = std::hypot(rider.x - oldX, rider.z - oldZ);
@@ -539,7 +604,7 @@ void Simulation::updateJunctions(float dt) {
 
 void Simulation::updateTraffic(float dt) {
     protection_ = std::max(0.0f, protection_ - dt);
-    if (mode_ == RideMode::Lunch) updateLunchCrossing();
+    if (mode_ == RideMode::Lunch) updateLunchTraffic();
     else if (mode_ != RideMode::Preview) updateJunctions(dt);
     const auto previous = traffic;
     std::array<int, groupCount * groupSize + campusJunctions.size() * junctionSlots> nearby{};
@@ -550,7 +615,8 @@ void Simulation::updateTraffic(float dt) {
     for (int i = 0; i < trafficCount(); ++i) {
         Rider& rider = traffic[i];
         if (!rider.active) continue;
-        if (mode_ == RideMode::Class && rider.junctionMotion == JunctionMotion::Road &&
+        if ((mode_ == RideMode::Class || mode_ == RideMode::Lunch) &&
+            rider.junctionMotion == JunctionMotion::Road &&
             rider.personality != Personality::Controller && rider.z < player.z - 32) {
             rider.active = false;
             rider.removal = "32 m behind camera";
@@ -620,7 +686,7 @@ void Simulation::updateTraffic(float dt) {
                                  leader.pace < 0 ? leader.speed : leader.pace;
                 }
             }
-            if (mode_ == RideMode::Class && rider.direction > 0) {
+            if ((mode_ == RideMode::Class || mode_ == RideMode::Lunch) && rider.direction > 0) {
                 const float playerAhead = player.z - rider.z;
                 if (playerAhead > 0 && playerAhead < closest &&
                     std::abs(player.x - rider.x) < 0.88f) {
@@ -662,13 +728,20 @@ void Simulation::updateTraffic(float dt) {
             advance(rider, rider.direction * rider.pace * dt);
         }
 
-        const float vehicleHalfLength = rider.vehicle == Vehicle::Shuttle ? 2.55f : 1.62f;
-        const bool overlap = rider.vehicle != Vehicle::None
-            ? std::abs(rider.x-player.x) < vehicleHalfLength+.29f && std::abs(rider.z-player.z) < 1.08f
-            : std::abs(rider.x - player.x) < (pedestrian ? 0.62f : 0.63f)
-              && std::abs(rider.z - player.z) < (pedestrian ? 0.67f : 0.99f);
+        const float dx = player.x - rider.x;
+        const float dz = player.z - rider.z;
+        bool overlap = std::abs(dx) < (pedestrian ? .62f : .63f) &&
+                       std::abs(dz) < (pedestrian ? .67f : .99f);
+        if (rider.vehicle != Vehicle::None) {
+            const float heading = rider.heading * .0174532925f;
+            const float sine = std::sin(heading), cosine = std::cos(heading);
+            const float along = dx * sine + dz * cosine;
+            const float across = dx * cosine - dz * sine;
+            overlap = std::abs(along) < vehicleLength(rider.vehicle) / 2 + .29f &&
+                      std::abs(across) < vehicleWidth / 2 + .32f;
+        }
+        if (overlap) rider.touched = true;
         if (overlap && !rider.overlapping && protection_ == 0) {
-            rider.touched = true;
             ++collisions_;
             ImpactKind kind = rider.obstacle ? ImpactKind::Static : pedestrian ? ImpactKind::Walker :
                 rider.personality == Personality::Delivery ? ImpactKind::Delivery :
@@ -681,7 +754,7 @@ void Simulation::updateTraffic(float dt) {
         }
         rider.overlapping = overlap;
     }
-    if (mode_ != RideMode::Preview && mode_ != RideMode::Class) {
+    if (mode_ != RideMode::Preview && mode_ != RideMode::Class && mode_ != RideMode::Lunch) {
         for (int group = 0; group < groupCount; ++group) {
             const int section = groups_[group];
             if (player.z > (section + 1) * 36.0f + 32.0f) {
@@ -695,59 +768,129 @@ void Simulation::updateTraffic(float dt) {
 }
 
 float Simulation::bumpLift() const {
-    return bumpHeight_ * std::sin((.48f - bumpTime_) * 3.14159265f / .48f) *
-           (bumpTime_ > 0 ? 1.f : 0.f);
+    if (bumpTime_ <= 0) return 0;
+    const float progress = 1 - bumpTime_ / bumpDuration;
+    constexpr float landing = .68f;
+    constexpr float pi = 3.14159265f;
+    if (progress < landing) return bumpHeight_ * std::sin(pi * progress / landing);
+    return bumpHeight_ * .20f * std::sin(pi * (progress - landing) / (1 - landing));
 }
 
 float Simulation::bumpLean() const {
-    return bumpHeight_ * (bumpTime_ / .48f) * std::sin(bumpTime_ * 35.f);
+    return bumpSeverity_ * .24f * (bumpTime_ / bumpDuration) * std::sin(bumpTime_ * 38.f);
 }
 
-void Simulation::updateLunchCrossing() {
-    if (std::abs(player.z-lunchEarlyCrossing)<48.f) {
-        Rider& early=traffic[groupCount*groupSize+junctionSlots];
-        const int cycle=static_cast<int>(elapsed()/19.f);
-        const unsigned id=20000u+cycle;
-        if (early.id!=id) { early={}; early.id=id; early.spawnZ=lunchEarlyCrossing; }
-        const float t=std::fmod(elapsed(),19.f)-2.f;
-        early.active=t>=0 && t<4.8f;
-        early.x=-21.f+42.f*std::clamp(t/4.8f,0.f,1.f);
-        early.z=lunchEarlyCrossing;
-        early.heading=90;
-        early.junctionMotion=JunctionMotion::Crossing;
-        early.vehicle=cycle%2 ? Vehicle::Shuttle : Vehicle::Car;
+bool Simulation::bumpSurprised() const {
+    return bumpTime_ > .12f && bumpSeverity_ > 0;
+}
+
+Signal Simulation::lunchSignal(int startTick) const {
+    if (startTick < 0) return Signal::Prepare;
+    const float phase = std::fmod((routeTicks_ - startTick) / 120.f, lunchCycle);
+    return phase < lunchGreen ? Signal::Stop : phase < lunchAmber ? Signal::Go : Signal::Prepare;
+}
+
+void Simulation::updateLunchTraffic() {
+    static_assert(sizeof(lunchRoad) / sizeof(lunchRoad[0]) + 1 <= groupCount * groupSize,
+                  "Authored road traffic must fit before the junction slots");
+    int slot = 0;
+    for (const LunchRider& entry : lunchRoad) {
+        Rider& rider = traffic[slot++];
+        if (rider.id || entry.z - player.z > lunchTrafficLead || entry.z < player.z - 5) continue;
+        rider = Rider{entry.x, entry.z, entry.speed};
+        rider.id = nextRiderId_++;
+        rider.spawnZ = entry.z;
+        rider.homeX = entry.x;
+        rider.direction = entry.direction;
+        rider.personality = entry.type;
+        rider.obstacle = entry.speed == 0;
     }
-    if (player.z < lunchJunction - 46 || player.z > lunchJunction + 25) return;
-    // Start off-screen. Each twelve-second wave reserves the whole crossing
-    // for the vehicle, then the following riders, then an unobstructed gap.
-    const int base = groupCount * groupSize;
-    const float elapsedSeconds = elapsed();
-    const int sequence = static_cast<int>(elapsedSeconds / 12.f);
-    const int wave = sequence % 3;
-    const float phase = elapsedSeconds - sequence * 12.f;
-    const float direction = wave == 1 ? -1.f : 1.f;
-    for (int slot=0;slot<4;++slot) {
-        Rider& rider=traffic[base+slot];
-        const unsigned id=10000u+sequence*4u+slot;
+
+    const auto moveAcross = [&](Rider& rider, const CrossingMove& move, float z,
+                                float phase, unsigned id) {
         if (rider.id != id) {
             rider = {};
             rider.id = id;
-            rider.spawnZ = lunchJunction;
+            rider.spawnZ = z;
         }
-        const float t = phase - (slot == 0 ? 0.f : 3.4f + .72f * (slot-1));
-        const float duration = slot == 0 ? 4.8f : 3.55f;
-        rider.active = t >= 0 && t < duration;
+        const float t = phase - move.delay;
+        rider.active = t >= 0 && t < move.duration;
+        rider.removal = "crossing exit";
+        if (!rider.active) return;
+        const float fraction = t / move.duration;
+        rider.x = move.direction * crossingExitX * (2 * fraction - 1);
+        rider.z = z + move.offset + move.bend * fraction * fraction;
+        rider.heading = std::atan2(move.direction * 2 * crossingExitX, 2 * move.bend * fraction) * 57.29578f;
+        rider.vehicle = move.vehicle;
+        rider.personality = move.type;
+        rider.state = TrafficState::Crossing;
         rider.junctionMotion = JunctionMotion::Crossing;
-        const float fraction = std::clamp(t/duration,0.f,1.f);
-        rider.x = direction * (-21.f + 42.f * fraction);
-        rider.z = lunchJunction + (slot == 0 ? 0 : 1.5f + slot * .77f);
-        if (wave >= 1 && slot == 1) rider.z += 3.f*fraction*fraction;
-        if (wave == 1 && slot == 2) rider.z += 3.f*fraction*fraction;
-        rider.heading = direction * 90.f;
-        if (wave >= 1 && slot == 1) rider.heading -= direction * 11.f * fraction;
-        rider.vehicle = slot == 0 ? (wave == 1 ? Vehicle::Car : Vehicle::Shuttle) : Vehicle::None;
-        rider.personality = slot == 1 || (wave == 1 && slot == 2) ? Personality::Delivery
-                          : wave == 2 && slot == 3 ? Personality::WalkGroup : Personality::Social;
-        rider.wheel = t*22.f;
+        rider.wheel = 2 * crossingExitX * fraction * 3.125f;
+    };
+
+    Rider& merge = traffic[slot];
+    constexpr unsigned mergeId = 9000;
+    if (!merge.id && player.z >= lunchMergeZ - 19.f) {
+        merge = Rider{4.3f, lunchMergeZ - 3.5f, 5.8f};
+        merge.id = mergeId;
+        merge.spawnZ = lunchMergeZ;
+        merge.personality = Personality::Delivery;
+        merge.junctionMotion = JunctionMotion::Turning;
     }
+    if (merge.active && merge.id == mergeId && merge.junctionMotion == JunctionMotion::Turning) {
+        merge.age += static_cast<float>(stepTime);
+        const float fraction = std::min(1.f, merge.age / 2.1f);
+        merge.x = 2.2f + 2.1f * (1-fraction) * (1-fraction);
+        merge.z = lunchMergeZ - 3.5f + 7.f * fraction;
+        merge.heading = std::atan2(-4.2f * (1-fraction), 7.f) * 57.29578f;
+        merge.wheel = fraction * 23.f;
+        if (fraction >= 1) {
+            merge.homeX = merge.x;
+            merge.junctionMotion = JunctionMotion::Road;
+        }
+    }
+
+    const auto cross = [&](float z, int& start, int base, bool final) {
+        if (start < 0 && player.z >= z - lunchJunctionLead) start = routeTicks_;
+        if (start < 0) return;
+        if (player.z > z + 32.f) {
+            for (int i = 0; i < (final ? 5 : 1); ++i) {
+                traffic[base + i].active = false;
+                traffic[base + i].removal = "32 m behind camera";
+            }
+            return;
+        }
+        const float seconds = (routeTicks_ - start) / 120.f;
+        const int cycle = static_cast<int>(seconds / lunchCycle);
+        const float phase = seconds - cycle * lunchCycle;
+        if (final) {
+            const auto& wave = lunchWaves[cycle % 3];
+            for (int i = 0; i < 4; ++i)
+                moveAcross(traffic[base + i], wave[i], z, phase, 10000u + cycle * 4u + i);
+
+            // The pedestrian waits on the reached sidewalk between mixed waves.
+            // Alternate direction to keep position continuous across all cycle boundaries.
+            Rider& walker = traffic[base + 4];
+            if (!walker.id) {
+                walker.id = 19500;
+                walker.spawnZ = z + 4.4f;
+                walker.personality = Personality::WalkGroup;
+                walker.junctionMotion = JunctionMotion::Crossing;
+            }
+            const int previousCrossings = cycle / 3;
+            const float side = previousCrossings % 2 ? -1.f : 1.f;
+            const float walk = cycle % 3 == 2 ? std::clamp((phase - .85f) / 5.6f,0.f,1.f) : 0;
+            walker.active = true;
+            walker.x = side * 5.1f * (1 - 2 * walk);
+            walker.z = walker.spawnZ;
+            walker.heading = -side * 90.f;
+            walker.state = walk > 0 && walk < 1 ? TrafficState::Crossing : TrafficState::Waiting;
+            walker.wheel = (previousCrossings + walk) * 54.f;
+        } else {
+            const CrossingMove car{Personality::Leisure, Vehicle::Car, .15f, 4.6f, 0, 0, 1};
+            moveAcross(traffic[base], car, z, phase, 20000u + cycle);
+        }
+    };
+    cross(lunchEarlyCrossing, lunchEarlyTick_, groupCount * groupSize + junctionSlots, false);
+    cross(lunchJunction, lunchFinalTick_, groupCount * groupSize, true);
 }

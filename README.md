@@ -1,6 +1,6 @@
 # Tsinghua Bike Rush · V0.7
 
-A silent C++17 arcade cycling game. Ride from Zijing Residence to Teaching Building Six in 55 seconds. Three distinct collisions end the ride. The main menu offers the Algebra mission, an optional five-card guide, and your fastest arrival. Other modes remain available to the C++ simulation.
+A silent C++17 arcade cycling game. Reach Sixth Teaching Building in 55 seconds to unlock the harder 65-second ride to Zijing Canteen. Three distinct collisions end the ride. The main menu includes a six-page illustrated guide and separate high scores and best times for both missions.
 
 ## Before you build
 
@@ -64,7 +64,7 @@ ctest --preset simulation
 | Esc / M | Pause or resume / return to the main menu. Pause is also clickable. |
 | Up / Down and Enter | Select a menu option. Menus also support the mouse. |
 | Left / Right or Enter | Go back or advance in the optional How to Play guide. Esc returns to the title. |
-| Enter | Skip the arrival animation once the mission timer has stopped. |
+| Enter | Skip the arrival, first-unlock or failure scene. |
 
 On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts in 3D at approximately 65° elevation and 29.2° vertical FOV. The three lenses preserve target-plane scale while changing perspective. The 2.5D view shares the route and HUD.
 
@@ -82,10 +82,12 @@ Two missions are playable. Late for Linear Algebra is available immediately. Fin
 
 - Mission and endless rides read a shared 32-block campus definition. Algebra and Lunch each use an authored list of blocks and an arrival position. Lunch compresses the return trip into a forward ride with a descending block sequence and a final canteen connection. The main riding corridor is a compressed circuit. Side roads carry simulated cyclists at three junctions, and the player rides along the main corridor. See the [Tsinghua campus map](https://www.tuiir.tsinghua.edu.cn/lxwm.htm) and [Great Auditorium reference](https://www.arts.tsinghua.edu.cn/en/info/1124/1623.htm).
 - Countdown and pause hold the simulation still. Once a ride is active, movement, traffic, countdown, and camera follow use the 120 Hz simulation. A long frame contributes at most 250 ms of gameplay. Arrival stops the timer before the dismount sequence.
-- Seeded packets mix all nine archetypes over calm stretches and congestion waves. Controllers signal a stop while groups cross and nearby cyclists queue. The player can ride through an opening. Only physical contact scores a collision.
+- Lunch traffic repeats on retry. Steer around slow cyclists and parked bikes, leave room for walkers and merging delivery e-bikes, and brake before the striped rubber bumps. Roll over at up to 18 km/h to minimize the bounce. A fast hit lifts and slows the bicycle while preserving hearts.
+- The first side street and Canteen Chaos start their cycles when you approach. At Canteen Chaos, a shuttle and cyclists cross, then cars and e-bikes, then mixed traffic with a pedestrian. Brake at the stop line and check both ways on green. Safe gaps recur while the clock keeps counting down.
 - A valid collision reduces speed by 32% and grants 1.1 seconds of protection. The impact wobbles the rider, breaks a pixel heart, and resets the score combo. Hold accelerate to recover speed.
 - Teaching Six is on the right at the end of the route. Follow the road to the marked entrance frontage. The game parks the bicycle and runs Mochi–Pebble to the door after time stops.
-- Personal bests use `bike-rush-algebra-v07.txt` in the launch directory. Version 1 begins with `BIKERUSH 1`, followed by four mission times in seconds (Algebra and Lunch use the first two slots), endless distance in metres, and endless survival in seconds. Missing, malformed or unsupported files start with empty records. A successful improvement writes a temporary file before replacing the previous record.
+- Records lead with high score and its associated rank. A faster finish can improve best time independently. Results briefly show NEW RECORD when the score improves or NEW BEST TIME when only time improves.
+- `bike-rush-algebra-v07.txt` in the launch directory stores records. `BIKERUSH 2` keeps the four mission times and two endless values, followed by four score/rank pairs. `BIKERUSH 1` saves keep their times and unlock status and start with empty high scores. A successful improvement writes a temporary file before replacing the previous record. Missing or malformed files start with empty records.
 - Geometry uses procedural shapes and cached dorm meshes. The gate retains stroke-built Chinese lettering. Other location captions use English or Romanized names. Reference photographs are research material. The game loads no external art or audio.
 - The records file needs a writable launch directory. Launch from the project root as shown above to keep using the same records file. A failed save is displayed on the results screen.
 - The [course materials](ACADEMIC_STATUS.md) document the architecture, test cases, demonstration evidence, and contribution review.

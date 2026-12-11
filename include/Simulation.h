@@ -27,6 +27,11 @@ struct CollisionEvent {
 
 enum class Vehicle { None, Car, Shuttle };
 
+inline constexpr float vehicleLength(Vehicle vehicle) {
+    return vehicle == Vehicle::Shuttle ? 5.1f : 3.24f;
+}
+inline constexpr float vehicleWidth = 1.52f;
+
 enum class RouteResult { Riding, Arrived, Timeout, Collision };
 
 struct Rider {
@@ -53,6 +58,7 @@ struct Rider {
     float heading = 0;
     unsigned id = 0;
     float spawnZ = 0;
+    bool ledPlayer = false;
     bool scored = false;
     bool touched = false;
     float nearDistance = 100;
@@ -78,12 +84,7 @@ struct Input {
 struct MissionResult {
     int completion, time, hearts, skill;
     int total() const { return completion + time + hearts + skill; }
-    char grade(int remainingHearts) const {
-        if (!completion) return 'F';
-        if (remainingHearts == 3 && total() >= 2400) return 'S';
-        if (remainingHearts >= 2 && total() >= 1900) return 'A';
-        return total() >= 1500 ? 'B' : 'C';
-    }
+    char grade(int remainingHearts, RideMode mode = RideMode::Class) const;
 };
 
 class Simulation {
@@ -107,9 +108,13 @@ class Simulation {
     std::array<int, campusJunctions.size()> junctionCycles_{};
     void placeJunction(int index, int cycle);
     void updateJunctions(float dt);
-    void updateLunchCrossing();
+    int lunchEarlyTick_ = -1;
+    int lunchFinalTick_ = -1;
+    void updateLunchTraffic();
+    Signal lunchSignal(int startTick) const;
     float bumpTime_ = 0;
     float bumpHeight_ = 0;
+    float bumpSeverity_ = 0;
     float signalPhase(float position) const;
     CollisionEvent impact_;
     void placeGroup(int slot, int section);
@@ -142,6 +147,7 @@ public:
     const Route& definition() const { return campusRoute(mode_); }
     float bumpLift() const;
     float bumpLean() const;
+    bool bumpSurprised() const;
     MissionResult missionResult() const;
     const ArcadeScore& score() const { return score_; }
     const CollisionEvent& impact() const { return impact_; }

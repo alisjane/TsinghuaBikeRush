@@ -2,6 +2,7 @@
 #include "Records.h"
 #include "RideClock.h"
 
+#include <algorithm>
 #include <cmath>
 #include <chrono>
 #include <filesystem>
@@ -383,9 +384,9 @@ void lunchDeltaChecks() {
           "Lunch should go back through the sports district to Zijing");
     check(!Records{}.lunchUnlocked(), "A new record should leave Lunch locked");
     check(MissionResult{0,0,0,3000}.grade(0) == 'F' &&
-          MissionResult{1000,300,600,500}.grade(3) == 'S' &&
-          MissionResult{1000,300,300,900}.grade(2) == 'A' &&
-          MissionResult{1000,260,0,250}.grade(1) == 'B' &&
+          MissionResult{1000,300,600,7600}.grade(3) == 'S' &&
+          MissionResult{1000,300,300,5200}.grade(2) == 'A' &&
+          MissionResult{1000,260,0,2240}.grade(1) == 'B' &&
           MissionResult{1000,100,0,0}.grade(1) == 'C',
           "Grades should use the highest eligible result");
     for (float speed : {4.f,10.f}) {
@@ -404,22 +405,54 @@ void lunchDeltaChecks() {
     for(auto& rider:s.traffic) rider.active=false;
     s.player.z = lunchJunction-6.f;
     s.player.speed = 0;
-    int shuttles=0,cars=0,gaps=0;
-    for(int frame=0;frame<36*60;++frame) {
+    int shuttles = 0, cars = 0, consecutiveGreen = 0, longestGreen = 0, greenWindows = 0;
+    for (int frame = 0; frame < 49 * 60; ++frame) {
         s.update(1.f/60,{0,false,false,true});
-        const auto signal=s.junctionSignal(lunchJunction);
-        bool crossingOccupied=false;
-        for(const Rider& rider:s.traffic) {
-            if(!rider.active || std::abs(rider.x)>3.f) continue;
-            if(rider.vehicle==Vehicle::Shuttle) ++shuttles;
-            if(rider.vehicle==Vehicle::Car) ++cars;
-            if(std::abs(rider.z-lunchJunction)<6.f && rider.junctionMotion!=JunctionMotion::Road)
-                crossingOccupied=true;
+        const Signal signal = s.junctionSignal(lunchJunction);
+        for (const Rider& rider : s.traffic) {
+            if (!rider.active || std::abs(rider.x) > 6.f ||
+                rider.junctionMotion == JunctionMotion::Road) continue;
+            const float halfReach = rider.vehicle == Vehicle::None ? .63f : vehicleLength(rider.vehicle)/2 + .29f;
+            if (std::abs(rider.x) > 2.73f + halfReach) continue;
+            if (rider.vehicle == Vehicle::Shuttle) ++shuttles;
+            if (rider.vehicle == Vehicle::Car) ++cars;
+            check(signal != Signal::Go, "Green must clear the full steering corridor");
         }
-        if(signal==Signal::Go && !crossingOccupied) ++gaps;
+        if (signal == Signal::Go) {
+            if (consecutiveGreen == 0) ++greenWindows;
+            longestGreen = std::max(longestGreen,++consecutiveGreen);
+        } else consecutiveGreen = 0;
     }
-    check(shuttles>0 && cars>0 && gaps>60 && s.collisions()==0,
-          "Waiting must reveal all vehicle types and repeating safe gaps without losing hearts");
+    check(shuttles > 0 && cars > 0 && greenWindows == 4 && longestGreen > 240 && s.collisions() == 0,
+          "Waiting must reveal the three waves and recurring multi-second gaps without losing hearts");
+
+    s.startRide(RideMode::Lunch);
+    Simulation retry;
+    retry.startRide(RideMode::Lunch,42);
+    for (int frame = 0; frame < 11 * 60; ++frame) {
+        const Input input{frame < 24 ? 1 : 0, false, false, frame >= 75 && frame < 145};
+        s.update(1.f/60,input);
+        retry.update(1.f/60,input);
+        for (int i = 0; i < s.trafficCount(); ++i) {
+            const Rider& a = s.traffic[i];
+            const Rider& b = retry.traffic[i];
+            check(a.id == b.id && a.active == b.active && a.personality == b.personality &&
+                  near(a.x,b.x) && near(a.z,b.z) && near(a.heading,b.heading),
+                  "Lunch retries must reproduce positions and motion regardless of seed");
+        }
+    }
+
+    // Approach the earlier crossing late, then put the rider in the crossing body.
+    s.startRide(RideMode::Lunch);
+    s.player.speed = 0;
+    run(s,60,24*60,{0,false,false,true});
+    check(s.junctionSignal(lunchEarlyCrossing) == Signal::Prepare,
+          "Waiting far away must not consume the earlier car's wave");
+    s.player.z = lunchEarlyCrossing;
+    for (int frame = 0; frame < 4*60 && s.collisions() == 0; ++frame)
+        s.update(1.f/60,{0,false,false,true});
+    check(s.collisions() == 1 && s.traffic[s.impact().rider].vehicle == Vehicle::Car,
+          "A car entering after an arbitrarily late approach must collide in the rendered path");
 }
 
 void recordsChecks() {
@@ -432,16 +465,37 @@ void recordsChecks() {
         bad << "BIKERUSH 1\n10 invalid";
     }
     check(Records::load(path).missionSeconds[0] == 0, "Malformed record file should be rejected");
-    Records records;
-    check(!records.update(RideMode::Class, false, 60, 560), "Failed mission should not record a best");
-    check(records.update(RideMode::Class, true, 71, 566), "First arrival should record a best");
-    check(!records.update(RideMode::Class, true, 77, 566), "Slower arrival should preserve the best");
-    check(records.update(RideMode::Endless, false, 120, 960), "Endless should track distance and survival");
-    check(records.lunchUnlocked() && records.update(RideMode::Lunch,true,45,228), "Algebra should unlock an independent Lunch best");
-    check(records.save(path), "Records should replace a malformed existing file");
-    check(Records::load(path).missionSeconds[0] == 71 && Records::load(path).endlessSeconds == 120 &&
-          Records::load(path).endlessMetres == 960 && Records::load(path).lunchUnlocked() &&
-          Records::load(path).missionSeconds[1] == 45, "Records should survive a plain-text round trip");
+    {
+        std::ofstream legacy(path);
+        legacy << "BIKERUSH 1\n41.25\n49.5\n0\n0\n960\n120\n";
+    }
+    Records records = Records::load(path);
+    check(records.lunchUnlocked() && records.missionSeconds[0] == 41.25f &&
+          records.missionSeconds[1] == 49.5f && records.missionScores[0] == 0 && records.missionGrades[0] == '-',
+          "Legacy times and unlock must migrate without an inferred score");
+    check(!records.update(RideMode::Class, false, 30, 270, 15000, 'S'),
+          "Failed missions should not alter either record");
+    const auto slower = records.update(RideMode::Class, true, 44, 275, 8300, 'A');
+    check(slower.highScore && !slower.bestTime, "A slower run can still improve the score");
+    const auto faster = records.update(RideMode::Class, true, 40, 275, 4900, 'B');
+    check(faster.bestTime && !faster.highScore && records.missionGrades[0] == 'A',
+          "A faster, lower score must preserve the high-scoring run's grade");
+    check(!records.update(RideMode::Class, true, 40, 275, 8300, 'S'),
+          "Ties must preserve both records and the associated grade");
+    const auto lunch = records.update(RideMode::Lunch,true,47,228,5600,'A');
+    check(lunch.bestTime && lunch.highScore, "A Lunch run can independently set both records");
+    check(records.save(path), "Version 2 should replace a version 1 file");
+    records = Records::load(path);
+    check(records.missionSeconds[0] == 40 && records.missionScores[0] == 8300 &&
+          records.missionGrades[0] == 'A' && records.endlessSeconds == 120 &&
+          records.endlessMetres == 960 && records.lunchUnlocked() &&
+          records.missionSeconds[1] == 47 && records.missionScores[1] == 5600 && records.missionGrades[1] == 'A',
+          "Version 2 should round-trip independent values and old slots");
+    {
+        std::ofstream malformed(path);
+        malformed << "BIKERUSH 2\n41.25\n49.5\n0\n0\n0\n0\n9000 F\n0 -\n0 -\n0 -\n";
+    }
+    check(!Records::load(path).lunchUnlocked(), "A failed grade must be rejected in a saved high score");
     fs::remove(path);
 }
 }
