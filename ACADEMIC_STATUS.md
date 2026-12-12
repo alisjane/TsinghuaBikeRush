@@ -1,5 +1,15 @@
 # Course project materials · V0.7 final completion pass
 
+## Revision 2.0 addendum
+
+The current executable has two missions, distinct failures, persistent high scores with ranks, and independent best times. The earlier sections record the project checkpoints. For current requirements, procedures, captures and verification coverage, use the [design package](docs/design/TBR-DR-01_Final/README.md), [manual](README.md), and [runtime register](docs/design/TBR-DR-01_Runtime.md).
+
+The implementation keeps the existing C++17 simulation, renderer and file-backed records modules. The renderer caches vertex-colored canopy geometry and fixed destination images. It draws tutorial and result character poses from the same procedural models as gameplay. The delivery pass retains a leader ID while the rider uses a checked adjacent lane. Visual effects emit on fixed steps and age independently of the wheel positions. Ordinary falls use the recorded contact location for their initial pose, then blend back to the simulated bicycle. Record migration reads version 1 times and writes version 2 scores, ranks and times.
+
+Codex assisted with this implementation, authored the optional Raylib verification runner, and generated the runtime evidence. Teammates should confirm their own contributions, rehearse the ride and record workflows, and be prepared to explain the relevant algorithms. Individual defense and submission steps remain team responsibilities.
+
+
+
 ## Proposal and requirements analysis
 
 Tsinghua Bike Rush is a C++ arcade cycling game. The player rides from Zijing Residence to Teaching Building Six while judging gaps in cyclist and pedestrian traffic. The current deliverable is one playable mission, procedural campus art and persistent best times. The mission target is arrival within 55 seconds and fewer than three distinct collisions.

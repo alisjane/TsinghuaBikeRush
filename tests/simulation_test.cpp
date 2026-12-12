@@ -473,37 +473,40 @@ void lunchDeltaChecks() {
         }
     }
 
-    // Isolate a delivery pair so an authored oncoming rider cannot block this maneuver.
-    s.startRide(RideMode::Lunch);
-    s.player.speed = 0;
-    for (Rider& rider : s.traffic) {
-        rider.active = false;
-        rider.id = 7000;
-    }
-    s.traffic[0] = Rider{0,13,2.5f};
-    s.traffic[0].id = 7001;
-    s.traffic[1] = Rider{0,6,7.8f};
-    s.traffic[1].id = 7002;
-    s.traffic[1].personality = Personality::Delivery;
-    bool passed = false, rang = false, dustStayed = false;
-    float firstDustZ = 0;
-    bool dustSeen = false;
-    for (int frame = 0; frame < 6*60; ++frame) {
-        s.update(1.f/60,{0,false,false,true});
-        const Rider& delivery = s.traffic[1];
-        passed |= delivery.z > s.traffic[0].z && delivery.state == TrafficState::Passing &&
-                  delivery.deliveryBurst > 0 && delivery.x > 1.f;
-        const DeliveryDust& puff = delivery.dust[0];
-        if (puff.remaining > 0 && !dustSeen) {
-            firstDustZ = puff.z;
-            dustSeen = true;
+    for (RideMode mode : {RideMode::Class,RideMode::Lunch}) {
+        // Isolate a delivery pair so an authored oncoming rider cannot block this maneuver.
+        s.startRide(mode);
+        s.player.speed = 0;
+        for (Rider& rider : s.traffic) {
+            rider.active = false;
+            rider.id = 7000;
         }
-        dustStayed |= puff.remaining > 0 && near(puff.z,firstDustZ) && delivery.z > firstDustZ + 1.15f;
-        for (const TrafficCall& call : s.trafficCalls())
-            rang |= !call.horn && call.remaining > 0 && call.riderId == 7002;
+        s.traffic[0] = Rider{0,13,2.5f};
+        s.traffic[0].id = 7001;
+        s.traffic[1] = Rider{0,6,7.8f};
+        s.traffic[1].id = 7002;
+        s.traffic[1].personality = Personality::Delivery;
+        bool passed = false, honked = false, dustStayed = false;
+        float firstDustZ = 0;
+        bool dustSeen = false;
+        for (int frame = 0; frame < 6*60; ++frame) {
+            s.update(1.f/60,{0,false,false,true});
+            const Rider& delivery = s.traffic[1];
+            passed |= delivery.z > s.traffic[0].z && delivery.state == TrafficState::Passing &&
+                      delivery.deliveryBurst > 0 && delivery.x > 1.f;
+            const DeliveryDust& puff = delivery.dust[0];
+            if (puff.remaining > 0 && !dustSeen) {
+                firstDustZ = puff.z;
+                dustSeen = true;
+            }
+            dustStayed |= puff.remaining > 0 && near(puff.z,firstDustZ) && delivery.z > firstDustZ + 1.15f;
+            for (const TrafficCall& call : s.trafficCalls())
+                honked |= call.horn && call.remaining > 0 && call.riderId == 7002;
+        }
+        check(passed && honked && dustStayed,
+              "A delivery overtake must kick up world-space dust and start a source-linked horn");
+
     }
-    check(passed && rang && dustStayed,
-          "A delivery overtake must kick up world-space dust and start a source-linked bell");
 
     for (float junction : {lunchEarlyCrossing,lunchSecondCrossing}) {
         s.startRide(RideMode::Lunch);
@@ -597,6 +600,39 @@ void lunchDeltaChecks() {
         s.update(1.f/60,{0,true,false,false});
     check(s.result() == RouteResult::Collision && s.collisions() == 3 && s.player.z < lunchArrival,
           "An unattended full-throttle ride must meet hazards across the route and fail before arrival");
+}
+
+void trafficCallChecks() {
+    for (RideMode mode : {RideMode::Class,RideMode::Lunch}) {
+        for (Personality personality : {Personality::Leisure,Personality::Late,Personality::Distracted,
+                                       Personality::Social,Personality::Racer,Personality::Delivery,
+                                       Personality::Pedestrian,Personality::WalkGroup,Personality::Controller}) {
+            Simulation s;
+            s.startRide(mode);
+            for (Rider& rider : s.traffic) {
+                rider.active=false;
+                rider.id=7000;
+            }
+            Rider& tested=s.traffic[0];
+            tested=Rider{0,3,4.f};
+            tested.id=7301;
+            tested.personality=personality;
+            tested.direction=-1;
+            run(s,60,1,{0,false,false,true});
+            const auto& calls=s.trafficCalls();
+            const auto event=std::find_if(calls.begin(),calls.end(),[](const auto& call) {
+                return call.riderId==7301 && call.remaining>0;
+            });
+            if (onFoot(personality)) {
+                check(event==calls.end(),"People on foot must not emit bicycle or vehicle calls");
+            } else {
+                check(event!=calls.end(),"A nearby oncoming cyclist should emit a source-linked call");
+                if (event!=calls.end())
+                    check(event->horn==(personality==Personality::Delivery),
+                          "Delivery uses a horn while the five bicycle personalities use a bell");
+            }
+        }
+    }
 }
 
 void recordsChecks() {
@@ -703,6 +739,7 @@ int main() {
     algebraSliceChecks();
     lunchDeltaChecks();
     emergencyBrakeChecks();
+    trafficCallChecks();
     recordsChecks();
     std::cout << "Controls, speed, replay, hitch, traffic, collision and route checks passed.\n";
 }

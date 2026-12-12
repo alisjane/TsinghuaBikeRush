@@ -10,6 +10,42 @@ constexpr float tau = 6.2831853f;
 const Color road={151,163,181,255}, grass={183,209,128,255}, cream={246,233,215,255}, jade={75,154,140,255}, lime={179,209,107,255}, sun={240,239,160,255}, violet={166,161,216,255}, dark={72,88,109,255};
 Color trafficColor(Personality type);
 
+void comicBurst(Vector2 center,const char* label,int size,Color tone,float opacity=1,float tilt=-7) {
+    const float radiusX = MeasureText(label,size)*.57f+16.f;
+    const float radiusY = size*.76f+8.f;
+    center.x = std::clamp(center.x,radiusX+7,GetScreenWidth()-radiusX-7);
+    center.y = std::clamp(center.y,radiusY+7,GetScreenHeight()-radiusY-7);
+    rlPushMatrix();
+    rlTranslatef(center.x,center.y,0);
+    rlRotatef(tilt,0,0,1);
+    const auto layer = [&](float scale,Vector2 drop,Color fill) {
+        for (int i=0;i<24;++i) {
+            const auto point = [&](int n) {
+                const float angle = -n*tau/24.f;
+                const float r = n%2 ? .70f : .91f+.09f*std::sin(n*4.f);
+                return Vector2{drop.x+std::cos(angle)*radiusX*r*scale,
+                               drop.y+std::sin(angle)*radiusY*r*scale};
+            };
+            DrawTriangle(drop,point(i),point(i+1),Fade(fill,opacity));
+        }
+    };
+    layer(1.07f,{4,5},arcadeInk);
+    layer(1.055f,{},arcadeInk);
+    layer(.96f,{},ColorLerp(tone,arcadePaper,.38f));
+    for (float side : {-1.f,1.f}) {
+        DrawLineEx({side*(radiusX-5),-radiusY*.63f},{side*(radiusX+7),-radiusY*.84f},3.f,Fade(tone,opacity));
+        DrawLineEx({side*(radiusX-1),-radiusY*.42f},{side*(radiusX+8),-radiusY*.45f},2.f,Fade(arcadeInk,opacity));
+    }
+    const float shear[]{1,0,0,0,-.16f,1,0,0,0,0,1,0,0,0,0,1};
+    rlMultMatrixf(shear);
+    const int x = -MeasureText(label,size)/2, y = -size/2;
+    DrawText(label,x+3,y+4,size,Fade(arcadeViolet,opacity));
+    for(int dx : {-2,0,2})
+        for(int dy : {-2,0,2}) DrawText(label,x+dx,y+dy,size,Fade(arcadeInk,opacity));
+    DrawText(label,x,y,size,Fade(tone,opacity));
+    rlPopMatrix();
+}
+
 Vector3 pedalPosition(float wheel, int side) {
     const float angle = wheel + (side == 1 ? 0 : tau / 2);
     return {side * 0.44f, 0.34f + 0.15f * std::sin(angle),
@@ -42,7 +78,7 @@ void sprite(const Projection&p,const Rider&r,Color c,bool rider,bool player=fals
     }
 }}
 }
-void Renderer::draw2D(const Simulation&s,float cx,float time)const{ClearBackground({183,220,231,255});int w=GetScreenWidth(),h=GetScreenHeight();DrawRectangle(0,h*.34f,w,h,grass);Projection p{cx,s.player.z};float near=s.player.z-1,far=s.player.z+80;
+void Renderer::draw2D(const Simulation&s,float cx,float time,const CollisionAnimation& collision)const{ClearBackground({183,220,231,255});int w=GetScreenWidth(),h=GetScreenHeight();DrawRectangle(0,h*.34f,w,h,grass);Projection p{cx,s.player.z};float near=s.player.z-1,far=s.player.z+80;
  // Extend the ground beyond the bottom edge and use Raylib's counterclockwise winding.
  float groundNear = s.player.z - 3.0f;
  quad(p.p(-3.3f,groundNear),p.p(3.3f,groundNear),p.p(3.3f,far),p.p(-3.3f,far),road);
@@ -107,21 +143,53 @@ void Renderer::draw2D(const Simulation&s,float cx,float time)const{ClearBackgrou
              const Vector2 cargo = p.p(rider.x,rider.z-.52f,.76f);
              DrawRectangle(int(cargo.x-scale*.23f),int(cargo.y-scale*.21f),
                            int(scale*.46f),int(scale*.39f),{233,169,65,255});
-             if (rider.deliveryBurst > 0) {
-                 for (int i = -1; i <= 1; ++i) {
-                     const float x = rider.x+i*.37f;
-                     DrawLineEx(p.p(x,rider.z-.67f,.34f),p.p(x,rider.z-1.7f,.26f),2.f,cream);
-                     const Vector2 dust = p.p(x,rider.z-1.04f-i*.18f,.10f);
-                     DrawCircleV(dust,scale*.15f,Fade(cream,.56f));
+             for (const auto& puff : rider.dust) {
+                 if (puff.remaining<=0) continue;
+                 const float f=puff.remaining/deliveryDustSeconds;
+                 DrawCircleV(p.p(puff.x,puff.z,.17f),p.scale(puff.z)*(.14f+.22f*(1-f)),Fade(arcadePaper,f));
+             }
+             if (rider.deliveryBurst>0) {
+                 const float angle = rider.deliveryHeading*tau/360;
+                 for (int i=-2;i<=2;++i) {
+                     const float x=rider.x+i*.19f;
+                     const Vector2 at=p.p(x,rider.z,.58f+i*.058f);
+                     const Vector2 tail=p.p(x-std::sin(angle)*2.f,rider.z-std::cos(angle)*2.f,.48f);
+                     DrawTriangle({at.x,at.y-2.5f},tail,{at.x,at.y+2.5f},arcadeGold);
+                     DrawTriangle({at.x,at.y+2.5f},tail,{at.x,at.y-2.5f},arcadeGold);
                  }
              }
          }
      }
  }
- sprite(p,s.player,violet,true,true,s.bumpLift());
+ if (collision.event.serial && (!collision.finished() || collision.event.final)) {
+     const float fall = std::clamp((collision.elapsed-.10f)/.34f,0.f,1.f);
+     const float recover = collision.event.final ? 0.f : std::clamp((collision.elapsed-.51f)/.40f,0.f,1.f);
+     const float progress = fall*(1-recover);
+     Rider bike = s.player;
+     bike.x = collision.event.x+(s.player.x-collision.event.x)*recover-.30f*progress*collision.event.direction;
+     bike.z = collision.event.z+(s.player.z-collision.event.z)*recover;
+     const Vector2 at = p.p(bike.x,bike.z);
+     rlPushMatrix();
+     rlTranslatef(at.x,at.y,0);
+     rlRotatef(collision.event.direction*65.f*progress,0,0,1);
+     rlTranslatef(-at.x,-at.y,0);
+     sprite(p,bike,violet,progress<.13f,true,.10f*progress);
+     rlPopMatrix();
+     if (progress>=.13f) {
+         const Vector2 rider = p.p(bike.x+collision.event.direction*.87f*progress,bike.z+.21f,
+                                    .50f+.65f*std::sin(fall*tau*.5f));
+         const float scale=p.scale(bike.z);
+         DrawEllipse(rider.x,rider.y,scale*.47f,scale*.33f,{177,157,221,255});
+         for(float side : {-1.f,1.f})
+             DrawCircleV({rider.x+side*scale*.17f,rider.y-scale*.08f},scale*.037f,arcadeInk);
+         DrawCircleV({at.x-17*progress,at.y+16*progress},6.f+7*progress,Fade(arcadePaper,.8f*(1-recover)));
+     }
+     if (collision.elapsed<.46f) comicBurst({at.x+95.f*collision.event.direction,at.y-96},"OUCH!",
+                                            40,Color{252,161,188,255});
+ } else sprite(p,s.player,violet,true,true,s.bumpLift());
  if (s.bumpSurprised()) {
      const Vector2 cue = p.p(s.player.x+.5f,s.player.z,1.9f+s.bumpLift());
-     arcadeWord("!!!",int(cue.x),int(cue.y),22,arcadePaper);
+     comicBurst(cue,"!!!",33,arcadeGold);
  }
 }
 
@@ -417,7 +485,7 @@ void mascot(const Rider& rider, Color color, float time, bool coarse = false) {
     }
 }
 
-void mochiPebble(const Rider& rider, bool walking, float impact = 0) {
+void mochiPebble(const Rider& rider, bool walking, float impact = 0, float joy = 0) {
     constexpr Color lavender{177, 157, 221, 255};
     constexpr Color eyes{19, 16, 25, 255};
     const float y = walking ? 0.53f : 1.19f + 0.013f * std::sin(rider.wheel * 2);
@@ -436,7 +504,7 @@ void mochiPebble(const Rider& rider, bool walking, float impact = 0) {
             const Vector3 foot{side * 0.19f,
                 0.083f + 0.05f * std::max(0.0f, side * std::sin(rider.wheel)),
                 side * 0.08f * std::sin(rider.wheel)};
-            softShape({side * 0.40f, y - 0.14f, z + 0.13f},
+            softShape({side * (0.40f+.12f*joy), y - 0.14f + .38f*joy, z + 0.13f},
                       {0.087f, 0.105f, 0.079f}, lavender);
             softShape({foot.x, foot.y + 0.08f, foot.z},
                       {0.088f, 0.100f, 0.094f}, lavender);
@@ -451,7 +519,7 @@ void mochiPebble(const Rider& rider, bool walking, float impact = 0) {
 }
 
 void actor(const Rider& rider, float base, float time, bool player, float response = 0,
-           float impactDirection = 1, bool final = false, float ground = 0) {
+           float impactDirection = 1, bool final = false, float ground = 0, float pitch = 0) {
     const bool walking = onFoot(rider.personality);
     const float z = rider.z - base;
     if (player) {
@@ -473,6 +541,7 @@ void actor(const Rider& rider, float base, float time, bool player, float respon
                           walking ? rider.direction * 90.0f :
                           rider.direction < 0 ? 180.0f : 0.0f;
     rlRotatef(heading, 0, 1, 0);
+    rlRotatef(pitch,1,0,0);
     const float tip = final ? 70.0f * response : 24.0f * response;
     rlTranslatef(impactDirection * std::abs(response) * 0.15f, std::abs(response) * 0.07f, 0);
     rlRotatef(-rider.lean * (player ? 88.0f : 57.2958f) + impactDirection * tip, 0, 0, 1);
@@ -485,30 +554,77 @@ void actor(const Rider& rider, float base, float time, bool player, float respon
     rlPopMatrix();
 }
 
+void dustCloud(float x,float z,float age,float strength) {
+    const float radius = (.12f+.25f*age)*strength;
+    const Color powder = Fade(arcadePaper,.89f*(1-age*age));
+    DrawSphereEx({x-.09f*age,.11f+.17f*age,z},radius,6,8,powder);
+    DrawSphereEx({x+radius*.74f,.08f+.11f*age,z+.10f},radius*.69f,5,7,
+                 Fade(ColorLerp(arcadePaper,arcadeGold,.23f),.89f*(1-age*age)));
+}
+
 void deliveryEffects(const Rider& rider, float baseZ, float time) {
-    // Dust stays where the tire kicked it up as the e-bike moves away.
-    for (const DeliveryDust& dust : rider.dust) {
-        if (dust.remaining <= 0) continue;
-        const float age = 1.f-dust.remaining/deliveryDustSeconds;
-        const float radius = .13f+.24f*age;
-        const Color powder = Fade(Color{247,210,155,255},.89f*(1-age*age));
-        DrawSphereEx({dust.x-.09f*age,.09f+.13f*age,dust.z-baseZ},radius,6,8,powder);
-        DrawSphereEx({dust.x+radius*.56f,.11f+.12f*age,dust.z-baseZ+.07f},radius*.70f,5,7,powder);
-    }
+    for (const DeliveryDust& dust : rider.dust)
+        if (dust.remaining>0) dustCloud(dust.x,dust.z-baseZ,1-dust.remaining/deliveryDustSeconds,1.22f);
     if (rider.deliveryBurst <= 0) return;
-    const float heading = rider.junctionMotion == JunctionMotion::Road
-        ? (rider.direction < 0 ? 180.f : 0.f) : rider.heading;
-    const float alpha = std::min(1.f,rider.deliveryBurst / .22f);
+    const float alpha = std::min(1.f,rider.deliveryBurst/.24f);
     rlPushMatrix();
     rlTranslatef(rider.x,0,rider.z-baseZ);
-    rlRotatef(heading,0,1,0);
-    for (int line = 0; line < 3; ++line) {
-        const float side = (line-1)*.40f;
-        const float pulse = .23f * std::sin(time*34.f+line);
-        tube({side,.40f + .13f*line,-.61f},
-             {side,.40f + .13f*line,-1.78f-pulse},.035f,Fade(arcadePaper,alpha));
+    rlRotatef(rider.deliveryHeading,0,1,0);
+    for (int line=0;line<5;++line) {
+        const float x = (line-2)*.31f;
+        const float y = .52f+.19f*(line%3);
+        const float z = -.43f-.10f*(line%2);
+        const float length = 1.7f+.32f*(line%3)+.17f*std::sin(time*29.f+line);
+        const Vector3 a{x-.062f,y,z}, b{x+.062f,y+.105f,z-.17f}, c{x+.055f,y-.08f,z-length};
+        const Color motion = Fade(line%2 ? arcadeGold : arcadePaper,alpha);
+        DrawTriangle3D(a,b,c,motion);
+        DrawTriangle3D(c,b,a,motion);
     }
     rlPopMatrix();
+}
+
+void drawImpactPose(const Rider& player,const CollisionAnimation& animation,float time) {
+    const CollisionEvent& hit = animation.event;
+    const float direction = hit.direction;
+    const float stage = std::clamp((animation.elapsed-.10f)/.34f,0.f,1.f);
+    const float recover = hit.final ? 0.f : std::clamp((animation.elapsed-.51f)/.40f,0.f,1.f);
+    const float settle = 1-recover*recover*(3-2*recover);
+    const float tip = (hit.final ? 82.f : 70.f)*stage*settle;
+    const float x = hit.x+(player.x-hit.x)*recover;
+    const float z = (hit.z-player.z)*(1-recover);
+    const float fallX = x+direction*.69f*stage*settle;
+    const float fallZ = z+.30f*stage*settle;
+    const float flight = .68f*std::sin(stage*tau*.5f);
+    const float wheel = hit.wheel+(player.wheel-hit.wheel)*recover;
+    contactShadow(fallX,fallZ,.80f,.58f);
+    contactShadow(x,z,.53f,1.10f);
+    rlPushMatrix();
+    rlTranslatef(x-direction*.31f*stage*settle,.14f*stage*settle,z-.16f*stage*settle);
+    rlRotatef(-direction*tip,0,0,1);
+    rlRotatef(-direction*12.f*stage*settle,0,1,0);
+    commuter(wheel,violet,false,Personality::Leisure,true);
+    rlPopMatrix();
+    rlPushMatrix();
+    rlTranslatef(fallX,.14f*stage*settle+flight,fallZ);
+    rlRotatef(direction*(stage<1 ? 145.f*std::sin(stage*tau*.25f) : 145.f)*settle,0,0,1);
+    if (stage<.18f || recover>.82f) {
+        Rider mounted=player;
+        mounted.wheel=wheel;
+        mochiPebble(mounted,false,.35f*settle);
+    } else mochiPebble(player,true,.63f*settle);
+    rlPopMatrix();
+    if (animation.elapsed>.15f && animation.elapsed<.89f) {
+        const float age=std::clamp((animation.elapsed-.15f)/.74f,0.f,1.f);
+        for(int puff=0;puff<4;++puff)
+            dustCloud(hit.x+direction*puff*.24f,hit.z-player.z-.26f*puff,age,.75f+.23f*puff);
+    }
+    if (stage>.72f && (hit.final || animation.elapsed<.84f)) {
+        for(int i=0;i<3;++i) {
+            const float angle = i*tau/3+time*7;
+            DrawSphereEx({fallX+.48f*std::cos(angle),.89f+.12f*std::sin(angle*2),fallZ+.31f*std::sin(angle)},
+                         .073f,4,6,arcadeGold);
+        }
+    }
 }
 
 template <typename Box>
@@ -575,7 +691,57 @@ std::array<std::array<Model, 12>, 2> dormModels{};
 bool dormsPrepared = false;
 RenderTexture2D sliceTarget{};
 RenderTexture2D guideTarget{};
+RenderTexture2D mochiTarget{};
 std::array<RenderTexture2D, 2> destinations{};
+
+Model uploadCampusMesh(const std::vector<Vector3>& vertices,const std::vector<Color>& colors) {
+    Mesh mesh{};
+    mesh.vertexCount = static_cast<int>(vertices.size());
+    mesh.triangleCount = mesh.vertexCount / 3;
+    mesh.vertices = static_cast<float*>(MemAlloc(mesh.vertexCount * 3 * sizeof(float)));
+    mesh.colors = static_cast<unsigned char*>(MemAlloc(mesh.vertexCount * 4));
+    for (int i = 0; i < mesh.vertexCount; ++i) {
+        mesh.vertices[3*i] = vertices[i].x;
+        mesh.vertices[3*i+1] = vertices[i].y;
+        mesh.vertices[3*i+2] = vertices[i].z;
+        mesh.colors[4*i] = colors[i].r;
+        mesh.colors[4*i+1] = colors[i].g;
+        mesh.colors[4*i+2] = colors[i].b;
+        mesh.colors[4*i+3] = colors[i].a;
+    }
+    UploadMesh(&mesh, false);
+    return LoadModelFromMesh(mesh);
+}
+
+std::array<std::array<Model,5>,2> canopyModels{};
+
+Model compileCanopy(float side,int variant) {
+    std::vector<Vector3> vertices;
+    std::vector<Color> colors;
+    constexpr int rings=9, segments=14;
+    const Color leafy=tint(lime,.04f*(variant-2));
+    const auto lobe = [&](Vector3 center,Vector3 size,Color foliage) {
+        const auto vertex = [&](int ring,int segment) {
+            const float latitude=ring*tau/(2*rings), angle=segment*tau/segments;
+            const float x=std::sin(latitude)*std::cos(angle);
+            const float y=std::cos(latitude);
+            const float z=std::sin(latitude)*std::sin(angle);
+            const float shape=1+.04f*std::sin(angle*5.f)*std::sin(latitude);
+            vertices.push_back({center.x+size.x*x*shape,center.y+size.y*y,center.z+size.z*z*shape});
+            colors.push_back(tint(foliage,.24f*(-.37f*x+.81f*y-.44f*z)));
+        };
+        for(int r=0;r<rings;++r) for(int j=0;j<segments;++j) {
+            vertex(r,j); vertex(r,j+1); vertex(r+1,j);
+            vertex(r,j+1); vertex(r+1,j+1); vertex(r+1,j);
+        }
+    };
+    lobe({-side*.66f,.53f,-1.13f},{2.27f,1.46f,2.11f},ColorLerp(jade,leafy,.58f));
+    lobe({side*.59f,.85f,1.24f},{2.08f,1.69f,2.18f},leafy);
+    lobe({-side*.38f,1.70f,.33f},{2.09f,1.40f,1.95f},tint(leafy,.15f));
+    lobe({-side*1.21f,1.14f,.95f},{1.22f,1.08f,1.02f},ColorLerp(leafy,jade,.21f));
+    lobe({side*1.14f,1.38f,-.91f},{1.37f,1.12f,1.40f},tint(leafy,.13f));
+    return uploadCampusMesh(vertices,colors);
+}
 
 Model compileDorm(float side, int block) {
     std::vector<Vector3> vertices;
@@ -597,22 +763,7 @@ Model compileDorm(float side, int block) {
         }
     };
     dorm(side, 0, block, box);
-    Mesh mesh{};
-    mesh.vertexCount = static_cast<int>(vertices.size());
-    mesh.triangleCount = mesh.vertexCount / 3;
-    mesh.vertices = static_cast<float*>(MemAlloc(mesh.vertexCount * 3 * sizeof(float)));
-    mesh.colors = static_cast<unsigned char*>(MemAlloc(mesh.vertexCount * 4));
-    for (int i = 0; i < mesh.vertexCount; ++i) {
-        mesh.vertices[3*i] = vertices[i].x;
-        mesh.vertices[3*i+1] = vertices[i].y;
-        mesh.vertices[3*i+2] = vertices[i].z;
-        mesh.colors[4*i] = colors[i].r;
-        mesh.colors[4*i+1] = colors[i].g;
-        mesh.colors[4*i+2] = colors[i].b;
-        mesh.colors[4*i+3] = colors[i].a;
-    }
-    UploadMesh(&mesh, false);
-    return LoadModelFromMesh(mesh);
+    return uploadCampusMesh(vertices,colors);
 }
 
 void foliage(float x, float z, int kind) {
@@ -1050,7 +1201,6 @@ void teachingSix(float roadsideZ, float time) {
     DrawCube({door-.12f,1.12f,z},.055f,1.98f,1.86f,tint(glass,-.24f));
     DrawCube({door-.16f,1.12f,z},.065f,1.98f,.055f,cream);
     DrawCube({6.42f,.119f,z-.73f},2.45f,.011f,.54f,tint(clay,-.12f));
-    groundName(6.42f,.132f,z-.73f,"TEACHING SIX",.014f,cream,true);
     groundName(10.4f,5.36f,z-7.2f,"A",.048f,cream,true);
     groundName(14.4f,7.56f,z+7.65f,"B",.048f,cream,true);
     groundName(18.45f,3.83f,z-1.15f,"C",.044f,cream,true);
@@ -1130,7 +1280,6 @@ void zijingField(float z,float time) {
     }
     DrawCube({x,.044f,z},.055f,.005f,18.3f,cream);
     DrawCube({-5.55f,.034f,z},2.35f,.055f,2.3f,paving);
-    groundName(-7.9f,.058f,z,"ZIJING FIELD",.008f,dark);
     for (float side : {-1.f,1.f}) {
         const float open = z + side * 1.40f;
         const float end = z + side * 11.6f;
@@ -1184,11 +1333,28 @@ void basketballComplex(float z,float time) {
         for (float y : {.45f,.92f}) DrawLine3D({6.8f,y,open},{6.8f,y,corner},jade);
     }
     DrawCube({5.73f,.046f,z},1.75f,.06f,2.2f,paving);
-    groundName(5.85f,.082f,z,"COURTS",.006f,dark);
     for(float side : {-1.f,1.f}) {
         DrawCube({6.02f,.37f,z+4.2f*side},.55f,.16f,1.52f,brick);
         plantedTree(6.1f,z+8.2f*side,31+int(side),1);
     }
+}
+
+void avenueTree(float side,float z,int seed) {
+    const float x = side*(5.50f+.12f*(seed%3));
+    const float height = 3.7f+.17f*(seed%5);
+    const Color bark{161,129,105,255};
+    tube({x,0,z},{x, height,z},.18f,bark);
+    for (float branch : {-1.f,1.f})
+        tube({x,height-.85f,z},{x+branch*.88f,height+.26f,z+branch*.76f},.102f,bark);
+    const Model& canopy=canopyModels[side>0 ? 1 : 0][seed%5];
+    if (canopy.meshCount) DrawModel(canopy,{x,height,z},1,WHITE);
+    const float shadeX=side*2.85f+1.05f;
+    for (int lobe=0;lobe<3;++lobe) {
+        const float along = z+1.29f+(lobe-1)*1.30f;
+        contactShadow(shadeX+(lobe%2)*.68f,along,1.65f,1.52f,.003f+lobe*.004f);
+    }
+    contactShadow(x-.5f,z+.77f,1.89f,2.58f,.034f);
+
 }
 
 void plantedFrontage(float side, float z, int block, bool residential) {
@@ -1199,13 +1365,14 @@ void plantedFrontage(float side, float z, int block, bool residential) {
         const float center = (edge + end) * .5f;
         const float bedLength = std::abs(edge - end) - .65f;
         DrawCube({side * 5.98f, .028f, z + center}, 1.61f, .06f, bedLength, tint(grass,-.13f));
-        for (int i=0;i<2;++i) {
-            const int seed=block*127+i*37+int(center)*7+(side>0?31:0);
-            const float offset = (i == 0 ? -1.7f : 1.5f) + .10f * (seed % 9);
-            plantedTree(side*(6.17f+.09f*(seed%4)),z+center+offset,seed,seed%7==0?1:0,true,1.95f);
-        }
         softShape({side*5.65f,.24f,z+center},{.37f,.29f,bedLength*.40f},
                   tint(jade,.24f),true,true);
+    }
+    for (int i=0;i<4;++i) {
+        const int seed = block*41+i*17+int(side>0);
+        const float along = z+2.2f+i*6.1f+.15f*(seed%5);
+        if (residential && std::abs(along-z-path)<2.2f) continue;
+        avenueTree(side,along,seed);
     }
     DrawCube({side*6.42f,.047f,z+path},2.5f,.088f,3.15f,paving);
     if (!residential) {
@@ -1261,7 +1428,6 @@ void studentCenter(float z) {
             rlPopMatrix();
         }
     }
-    groundName(5.82f,.074f,z,"C BUILDING",.008f,dark);
 }
 
 void canteenSign(float y, float z) {
@@ -1295,70 +1461,82 @@ void canteenSign(float y, float z) {
     stroke(2,.61f,.27f,.78f,.27f);
 }
 
-void lunchCanteen(float z) {
-    const float front = z + 2.25f;
+void lunchCanteen(float z,bool miniature=false) {
     constexpr Color wall{198,196,186,255};
-    DrawCube({0,.033f,z+1},23,.062f,10.f,paving);
-    // Sweep each façade and roof from the same curve so all bays share the same seams.
-    const auto surface = [](Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color color) {
+    constexpr float roofHeight = 5.28f;
+    constexpr int wingBays = 16, entranceBays = 8;
+    constexpr float frontOffset = 2.25f;
+    DrawCube({0,.033f,z+1},miniature ? 17.f : 23.f,.062f,miniature ? 7.8f : 10.f,paving);
+    const auto quad = [](Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color color) {
         DrawTriangle3D(a,b,c,color);
         DrawTriangle3D(a,c,d,color);
         DrawTriangle3D(c,b,a,color);
         DrawTriangle3D(d,c,a,color);
     };
-    for (int side : {-1,1}) {
-        const auto point = [&](float x, float y, float depth) {
-            const float shoulder = x - 6.15f;
-            return Vector3{side*x,y,front - 1.18f + .073f*shoulder*shoulder + depth};
+    struct Section { float x, front, back; };
+    const auto wing = [&](float side, int bay) {
+        const float angle = .69f+(tau*.5f-.69f)*bay/wingBays;
+        const float x = 6.52f-5.30f*std::cos(angle);
+        const float spread = 4.72f*std::sin(angle);
+        return Section{side*x,z+5.78f-spread,z+5.78f+spread};
+    };
+    const Section join = wing(1,0);
+    const auto entrance = [&](int bay) {
+        const float x = join.x*(2.f*bay/entranceBays-1.f);
+        const float ease = x*x/(join.x*join.x);
+        return Section{x,z+frontOffset+(join.front-z-frontOffset)*ease,
+                         z+9.18f+(join.back-z-9.18f)*ease};
+    };
+    const auto strip = [&](Section a,Section b,bool center,int bay) {
+        const auto band = [&](float y,float h,float offset,Color color) {
+            quad({a.x,y,a.front+offset},{b.x,y,b.front+offset},
+                 {b.x,h,b.front+offset},{a.x,h,a.front+offset},color);
         };
-        constexpr int bays = 13;
-        for (int bay = 0; bay < bays; ++bay) {
-            constexpr float inner = 2.70f, bayWidth = .68f, height = 5.21f, depth = 6.35f;
-            const float left = inner+bay*bayWidth, right = left+bayWidth;
-            surface(point(left,height,-.22f),point(right,height,-.22f),
-                    point(right,height,depth),point(left,height,depth),tint(wall,.19f));
-            surface(point(left,0,depth),point(right,0,depth),
-                    point(right,height,depth),point(left,height,depth),wall);
-            if (bay==0 || bay+1==bays) {
-                const float end = bay==0 ? left : right;
-                surface(point(end,0,0),point(end,0,depth),point(end,height,depth),point(end,height,0),wall);
-            }
-            for (int floor = 0; floor < 4; ++floor) {
-                const float sill = .35f + floor*1.23f, head = sill+.89f;
-                surface(point(left,sill,0),point(right,sill,0),point(right,head,0),
-                        point(left,head,0),tint(glass,bay%3==0 ? .08f : -.08f));
-                surface(point(left,head,-.17f),point(right,head,-.17f),
-                        point(right,head+.34f,-.17f),point(left,head+.34f,-.17f),cream);
-                surface(point(left,head,-.17f),point(right,head,-.17f),
-                        point(right,head,0),point(left,head,0),tint(wall,-.13f));
-                surface(point(left,sill,-.025f),point(left+.044f,sill,-.025f),
-                        point(left+.044f,head,-.025f),point(left,head,-.025f),tint(glass,.45f));
-            }
-            surface(point(left,0,0),point(right,0,0),point(right,.37f,0),point(left,.37f,0),wall);
+        quad({a.x,roofHeight,a.front-.11f},{b.x,roofHeight,b.front-.11f},
+             {b.x,roofHeight,b.back+.11f},{a.x,roofHeight,a.back+.11f},tint(wall,.24f));
+        quad({a.x,0,a.back},{b.x,0,b.back},
+             {b.x,roofHeight,b.back},{a.x,roofHeight,a.back},tint(wall,-.12f));
+        band(0,.34f,0,wall);
+        for (int floor=0;floor<4;++floor) {
+            const float sill=.32f+floor*1.23f, head=sill+(center ? 1.02f : .93f);
+            const Color pane = tint(glass,(bay%3==0 ? .13f : -.06f) - (center && floor==0 ? .18f : 0));
+            band(sill,head,0,pane);
+            band(head,sill+1.245f,-.104f,cream);
+            quad({a.x,head,a.front-.104f},{b.x,head,b.front-.104f},
+                 {b.x,head,b.front},{a.x,head,a.front},tint(wall,-.17f));
+            const float width = std::min(.055f,std::abs(a.x-b.x)*.33f);
+            const float next = a.x+std::copysign(width,b.x-a.x);
+            quad({a.x,sill,a.front-.022f},{next,sill,a.front-.022f},
+                 {next,head,a.front-.022f},{a.x,head,a.front-.022f},tint(glass,.50f));
         }
-        DrawCube({side*2.35f,1.03f,front-.97f},.22f,2.05f,.22f,cream);
-        for (int bike = 0; bike < 3; ++bike) {
+        band(5.10f,roofHeight,-.11f,cream);
+    };
+    for (float side : {-1.f,1.f}) {
+        for (int bay=0;bay<wingBays;++bay) strip(wing(side,bay),wing(side,bay+1),false,bay);
+        for (int bike=0;bike<3;++bike) {
             rlPushMatrix();
             rlTranslatef(side*(4.50f+bike*.91f),.064f,z+.35f);
             rlRotatef(side*30,0,1,0);
             commuter(0,bike%2 ? violet : jade,false);
             rlPopMatrix();
         }
+        DrawCube({side*2.35f,1.03f,z+1.28f},.22f,2.05f,.22f,cream);
     }
-    DrawCube({0,2.94f,front+3.32f},5.78f,5.88f,6.64f,wall);
-    DrawCube({0,5.90f,front+3.18f},5.95f,.18f,7.01f,cream);
-    DrawCube({0,3.1f,front-.085f},5.45f,4.55f,.16f,tint(glass,-.19f));
-    for (float x : {-2.15f,-1.1f,0.f,1.1f,2.15f})
-        DrawCube({x,3.02f,front-.18f},.075f,4.26f,.095f,cream);
-    for (float y : {2.16f,3.43f,4.63f})
-        DrawCube({0,y,front-.16f},5.49f,.115f,.17f,cream);
-    DrawCube({0,.95f,front-.224f},3.1f,1.8f,.12f,tint(glass,-.30f));
-    DrawCube({0,2.12f,front-.68f},5.40f,.25f,1.63f,cream);
-    const Vector3 signBottomLeft{-2.05f,2.30f,front-1.24f}, signBottomRight{2.05f,2.30f,front-1.24f};
-    const Vector3 signTopLeft{-2.05f,3.14f,front-.51f}, signTopRight{2.05f,3.14f,front-.51f};
-    surface(signBottomLeft,signBottomRight,signTopRight,signTopLeft,tint(dark,-.24f));
+    for (int bay=0;bay<entranceBays;++bay) strip(entrance(bay),entrance(bay+1),true,bay);
+    // The glazing and roof stay continuous behind the curved portico.
+    for (int bay=0;bay<entranceBays;++bay) {
+        const Section a=entrance(bay), b=entrance(bay+1);
+        quad({a.x,2.16f,a.front-1.13f},{b.x,2.16f,b.front-1.13f},
+             {b.x,2.16f,b.front+.16f},{a.x,2.16f,a.front+.16f},cream);
+        quad({a.x,1.98f,a.front-1.13f},{b.x,1.98f,b.front-1.13f},
+             {b.x,2.16f,b.front-1.13f},{a.x,2.16f,a.front-1.13f},tint(wall,.19f));
+    }
+    const float front = z+frontOffset;
+    quad({-2.05f,2.30f,front-1.24f},{2.05f,2.30f,front-1.24f},
+         {2.05f,3.14f,front-.51f},{-2.05f,3.14f,front-.51f},tint(dark,-.24f));
     canteenSign(2.38f,front-1.21f);
-    groundName(0,.075f,z-1.1f,"ZIJING CANTEEN",.025f,dark);
+    DrawCube({0,roofHeight+.22f,z+6.35f},3.48f,.44f,3.01f,tint(wall,.13f));
+    DrawCube({0,roofHeight+.47f,z+6.35f},3.69f,.14f,3.17f,cream);
 }
 
 void roadsideBicycleBay(float baseZ) {
@@ -1564,9 +1742,9 @@ void roadSection(float z, int block, Zone zone, float time, bool algebra = false
         }
         if (zone == Zone::Residence || zone == Zone::Avenue) {
             if (lunch) {
-                for (int tree = 0; tree < 3; ++tree) {
-                    const float along = z+3.f+tree*8.f;
-                    plantedTree(side*6.18f,along,block*31+tree*27+int(side),0,true,1.8f,2.75f);
+                for (int tree = 0; tree < 4; ++tree) {
+                    const float along = z+2.2f+tree*6.1f;
+                    avenueTree(side,along,block*31+tree*27+int(side));
                     softShape({side*5.65f,.23f,along},{.36f,.28f,2.35f},tint(jade,.17f),true,true);
                 }
             } else plantedFrontage(side,z,block,zone == Zone::Residence);
@@ -1715,52 +1893,186 @@ Camera3D Renderer::comparisonCamera(float cameraX, float elevation, float perspe
     return streetCamera(cameraX, perspective, elevation);
 }
 
-void Renderer::drawTrafficGuide(float x, float y, float time, bool vehicles) const {
-    if (!guideTarget.id) return;
-    constexpr Personality types[]{Personality::Delivery, Personality::Racer, Personality::Distracted,
-                                  Personality::Leisure, Personality::Controller};
-    BeginTextureMode(guideTarget);
-    ClearBackground({0,0,0,0});
-    BeginMode3D({{0,4,7},{0,.85f,0},{0,1,0},2.6f,CAMERA_ORTHOGRAPHIC});
-    if (vehicles) {
-        Rider shuttle{-3.5f,0};
-        shuttle.vehicle = Vehicle::Shuttle;
-        shuttle.heading = 67;
-        crossingVehicle(shuttle,0);
-        Rider car{3.5f,0};
-        car.vehicle = Vehicle::Car;
-        car.heading = 67;
-        crossingVehicle(car,0);
+void Renderer::drawMenuCampus(const Simulation& background, float time, bool title) const {
+    ClearBackground({183,220,231,255});
+    const float drift = .62f*std::sin(time*.45f);
+    const Camera3D camera{{1.1f+drift,5.7f,-11.2f},{-.8f,1.2f,13.f},{0,1,0},45,CAMERA_PERSPECTIVE};
+    BeginMode3D(camera);
+    DrawPlane({0,-.018f,22},{110,110},grass);
+    roadSection(-18,15,Zone::Intersection,time);
+    roadSection(6,16,Zone::Gate,time);
+    roadSection(30,17,Zone::Avenue,time);
+    for (float side : {-1.f,1.f}) {
+        DrawModel(dormModels[side>0 ? 1 : 0][7],{side*7.3f,0,36.f},1,WHITE);
+        DrawModel(dormModels[side>0 ? 1 : 0][4],{side*13.4f,0,24.f},1,WHITE);
+        for(int i=0;i<3;++i)
+            plantedTree(side*(11.2f+i*4.7f),17.2f+i*5.4f,29+i*13,0,false,1.60f,1.8f);
     }
-    for (int i = 0; !vehicles && i < 5; ++i) {
-        Rider rider{(i - 2) * 2.80f,0};
-        rider.personality = types[i];
-        rider.state = TrafficState::Waiting;
-        rider.junctionMotion = JunctionMotion::Turning;
-        rider.heading = -46;
-        rider.wheel = time * 4;
-        if (i == 0) {
-            const float pass = std::fmod(time*.53f,1.f);
-            Rider slow{rider.x-.53f,0};
-            slow.personality = Personality::Leisure;
-            slow.heading = -13.f;
-            slow.junctionMotion = JunctionMotion::Turning;
-            slow.wheel = time*2.f;
-            actor(slow,0,time,false);
-            rider.x += .29f+.46f*std::sin(pass*tau/2);
-            rider.z = -1.f+2.f*pass;
-            rider.heading = -13.f;
-            rider.deliveryBurst = .45f;
-            for (int puff = 0; puff < 3; ++puff)
-                rider.dust[puff] = {rider.x+.07f*puff,rider.z-.62f-.26f*puff,
-                                    deliveryDustSeconds*(.85f-.20f*puff)};
-            deliveryEffects(rider,0,time);
-        }
+    for (float side : {-1.f,1.f}) {
+        DrawCube({side*6.4f,.023f,2.f},4.7f,.046f,11.f,paving);
+        for (int tile=0;tile<9;++tile)
+            DrawCube({side*6.4f,.048f,-3.1f+tile*1.15f},4.58f,.006f,.027f,tint(paving,-.16f));
+        plantedTree(side*8.3f,4.f,int(side)+47,0,false,1.55f,1.1f);
+        plantedTree(side*7.6f,13.f,int(side)+23,0,false,1.55f,1.25f);
+        plantedTree(side*9.5f,19.f,int(side)+64,0,false,1.65f,1.4f);
+        for (float offset : {-1.f,0.f,1.f})
+            softShape({side*(7.35f+offset*.8f),.30f,3.35f},{.58f,.42f,.77f},
+                      ColorLerp(jade,lime,.53f+.12f*offset),true);
+    }
+    for(int stripe=-4;stripe<=4;++stripe)
+        DrawCube({stripe*.68f,.008f,-1.7f},.36f,.014f,1.70f,cream);
+    for(int dash=0;dash<5;++dash)
+        DrawCube({0,.008f,-9.f+3.f*dash},.12f,.014f,1.35f,cream);
+    for (int i : {2,3,6}) {
+        Rider rider = background.traffic[i];
+        rider.z = 5 + std::fmod(time*(1.2f+.21f*i)+i*2.35f,26.f);
+        rider.x = (i%2 ? 1.f : -1.f)*(1.2f+.11f*i);
+        rider.wheel = time*(3.f+.45f*i);
         actor(rider,0,time,false);
     }
     EndMode3D();
+    if (title) {
+        DrawEllipse(273,647,104,16,Fade(arcadeInk,.18f));
+        drawMochi({79,343,415,340},MochiPose::Cycling,time);
+    }
+    else DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Fade(arcadeInk,.19f));
+}
+
+void Renderer::drawMochi(Rectangle box, MochiPose pose, float time) const {
+    if (!mochiTarget.id) return;
+    BeginTextureMode(mochiTarget);
+    ClearBackground({0,0,0,0});
+    const bool cycling = pose==MochiPose::Cycling;
+    const bool fallen = pose==MochiPose::Fallen;
+    const float jump = pose==MochiPose::Celebrating ? .23f+.16f*std::sin(time*7.f) : 0;
+    BeginMode3D({{-2.5f,2.25f,4.3f},{0,cycling ? .78f : .62f,0},{0,1,0},
+                 cycling ? 2.25f : fallen ? 2.46f : 1.88f,CAMERA_ORTHOGRAPHIC});
+    Rider mochi{};
+    mochi.junctionMotion = JunctionMotion::Turning;
+    mochi.heading = -76;
+    mochi.wheel = time*6;
+    if (cycling) actor(mochi,0,time,true);
+    else {
+        const bool exhausted = pose==MochiPose::Exhausted;
+        contactShadow(0,0, fallen ? 1.5f : 1.f,.79f);
+        if (fallen) {
+            rlPushMatrix();
+            rlTranslatef(-.54f,.22f,-.12f);
+            rlRotatef(-58,0,1,0);
+            rlRotatef(69,0,0,1);
+            commuter(0,violet,false,Personality::Leisure,true);
+            rlPopMatrix();
+        }
+        rlPushMatrix();
+        rlTranslatef(fallen ? .40f : 0,jump,fallen ? .22f : 0);
+        rlRotatef(-19,0,1,0);
+        rlRotatef(fallen ? 31.f : exhausted ? -13.f : -8.f,0,0,1);
+        rlScalef(1,fallen ? .73f : exhausted ? .81f : 1.f,1);
+        mochiPebble(mochi,true,fallen ? .73f : exhausted ? .34f : 0.f,jump>0 ? 1.f : 0.f);
+        rlPopMatrix();
+        if (exhausted) {
+            softShape({-.40f,.79f,.28f},{.07f,.16f,.061f},Color{183,220,231,255},true);
+            softShape({-.55f,.66f,.31f},{.05f,.076f,.05f},Color{183,220,231,255},true);
+        }
+        if (fallen) {
+            for (int star=0;star<3;++star) {
+                const float angle=star*tau/3.f+time*3;
+                DrawSphereEx({.35f+.42f*std::cos(angle),.87f,.19f+.34f*std::sin(angle)},.06f,4,6,arcadeGold);
+            }
+        }
+    }
+    EndMode3D();
     EndTextureMode();
-    DrawTextureRec(guideTarget.texture,{0,0,560,-104},{x,y},WHITE);
+    DrawTexturePro(mochiTarget.texture,{0,0,float(mochiTarget.texture.width),-float(mochiTarget.texture.height)},
+                   box,{},0,WHITE);
+}
+
+void Renderer::drawTrafficGuide(Rectangle box, float time, int lineup) const {
+    if (!guideTarget.id) return;
+    constexpr Personality bikes[]{Personality::Delivery, Personality::Racer, Personality::Late,
+                                  Personality::Distracted, Personality::Leisure, Personality::Social};
+    BeginTextureMode(guideTarget);
+    ClearBackground({0,0,0,0});
+    BeginMode3D({{0,4,7},{0,.85f,0},{0,1,0},2.65f,CAMERA_ORTHOGRAPHIC});
+    if (lineup == 3) {
+        const float phase=std::fmod(time*.50f,1.f);
+        Rider slow{(phase-.5f)*-.65f,.46f};
+        slow.personality=Personality::Late;
+        slow.wheel=time*2;
+        slow.junctionMotion=JunctionMotion::Turning;
+        slow.heading=-58;
+        actor(slow,0,time,false);
+        Rider mochi{2.0f-phase*4.2f,-.15f};
+        mochi.wheel=time*5;
+        mochi.junctionMotion=JunctionMotion::Turning;
+        mochi.heading=slow.heading;
+        actor(mochi,0,time,true);
+    } else if (lineup == 2) {
+        const float passing=std::sin(time*1.8f);
+        Rider shuttle{-5.1f-.19f*passing,.25f*passing};
+        shuttle.vehicle = Vehicle::Shuttle;
+        shuttle.heading = 40;
+        crossingVehicle(shuttle,0);
+        Rider car{-.64f+.23f*passing,-.27f*passing};
+        car.vehicle = Vehicle::Car;
+        car.heading = 44;
+        crossingVehicle(car,0);
+        for (int i=0;i<4;++i) {
+            Rider walker{(i==0 ? 2.1f : 4.1f+.78f*(i-1)),0};
+            walker.junctionMotion = JunctionMotion::Crossing;
+            walker.personality = i==0 ? Personality::Controller :
+                                 i==1 ? Personality::Pedestrian : Personality::WalkGroup;
+            walker.state = i==0 && std::fmod(time,2.5f)<1.8f ? TrafficState::Waiting : TrafficState::Crossing;
+            walker.heading = -24.f;
+            walker.wheel = time*3.f+i;
+            walker.variant = i;
+            actor(walker,0,time,false);
+        }
+    } else {
+        for (int i=0;i<3;++i) {
+            Rider rider{(i-1)*4.6f,0};
+            rider.personality = bikes[lineup*3+i];
+            rider.junctionMotion = JunctionMotion::Turning;
+            rider.heading = -62;
+            rider.wheel = time * 4;
+            if (rider.personality == Personality::Delivery) {
+                const float phase = std::fmod(time*.46f,1.f);
+                Rider slow{rider.x+(phase-.5f)*.62f,.33f};
+                slow.personality = Personality::Leisure;
+                slow.junctionMotion = rider.junctionMotion;
+                slow.heading = rider.heading;
+                slow.wheel = time*2;
+                actor(slow,0,time,false);
+                rider.x += .87f-1.70f*phase;
+                rider.z = -.52f;
+                if (phase>.2f && phase<.86f) {
+                    rider.deliveryBurst = .46f;
+                    rider.deliveryHeading = rider.heading;
+                    for (int puff=0;puff<3;++puff)
+                        rider.dust[puff] = {rider.x+.58f+.21f*puff,rider.z-.28f-.10f*puff,
+                                           deliveryDustSeconds*(.86f-.22f*puff)};
+                    deliveryEffects(rider,0,time);
+                }
+            }
+            actor(rider,0,time,false);
+            if (rider.personality == Personality::Social) {
+                rider.x+=.80f;
+                rider.z-=.40f;
+                rider.variant=1;
+                actor(rider,0,time,false);
+            }
+        }
+    }
+    EndMode3D();
+    EndTextureMode();
+    DrawTexturePro(guideTarget.texture,{0,0,800,-142},box,{},0,WHITE);
+    const float phase=std::fmod(time*.46f,1.f);
+    if (lineup==0 && phase>.33f && phase<.70f)
+        comicBurst({box.x+box.width*.24f,box.y+30},"HONK!",17,arcadeGold);
+    if (lineup==1 && phase>.6f)
+        comicBurst({box.x+box.width*.87f,box.y+27},"RING!",16,arcadeMint);
+    if (lineup==3 && std::fmod(time*.50f,1.f)>.48f)
+        comicBurst({box.x+box.width*.69f,box.y+40},"NICE OVERTAKE!",22,arcadeGold);
 }
 
 void Renderer::drawBumpGuide(float x, float y, float time) const {
@@ -1778,17 +2090,21 @@ void Renderer::drawBumpGuide(float x, float y, float time) const {
         Rider mochi{side*3.75f,-.95f+phase*1.9f};
         mochi.wheel = phase*6.4f;
         const float flight = std::max(0.f,std::sin(std::clamp((phase-.50f)/.45f,0.f,1.f)*tau/2));
-        actor(mochi,0,time,true,0,1,false,flight*(side<0 ? .08f : .71f));
+        actor(mochi,0,time,true,0,1,false,flight*(side<0 ? .08f : .71f),
+              -(side<0 ? 5.f : 20.f)*std::sin(phase*tau));
+        if (phase>.83f)
+            dustCloud(mochi.x,.51f,(phase-.83f)/.17f,side<0 ? .52f : 1.20f);
     }
     EndMode3D();
     EndTextureMode();
-    DrawTextureRec(guideTarget.texture,{0,0,560,-104},{x,y},WHITE);
+    DrawTexturePro(guideTarget.texture,{0,0,800,-142},{x,y,560,104},{},0,WHITE);
+    if (phase>.54f && phase<.81f) comicBurst({x+460,y+24},"!!!",20,arcadeGold);
 }
 
 void Renderer::drawDestination(RideMode mode, Rectangle box, bool locked) const {
     const auto& target = destinations[mode == RideMode::Lunch ? 1 : 0];
-    if (target.id) DrawTexturePro(target.texture,{0,0,360,-180},box,{0,0},0,
-                                  locked ? Color{177,176,193,255} : WHITE);
+    if (target.id) DrawTexturePro(target.texture,{0,0,768,-480},box,{0,0},0,
+                                  locked ? Color{208,203,223,255} : WHITE);
 }
 
 void Renderer::drawPlayerPreview(const Rider& source, bool mounted) const {
@@ -1810,21 +2126,41 @@ void Renderer::prepareCampus() const {
     for (int side = 0; side < 2; ++side) {
         for (int variant = 0; variant < 12; ++variant)
             dormModels[side][variant] = compileDorm(side == 0 ? -1 : 1, variant);
+        for (int variant=0;variant<5;++variant)
+            canopyModels[side][variant]=compileCanopy(side==0 ? -1.f : 1.f,variant);
     }
     sliceTarget = LoadRenderTexture(1280, 720);
     SetTextureFilter(sliceTarget.texture, TEXTURE_FILTER_BILINEAR);
-    guideTarget = LoadRenderTexture(560, 104);
+    guideTarget = LoadRenderTexture(800,142);
+    SetTextureFilter(guideTarget.texture,TEXTURE_FILTER_BILINEAR);
+    mochiTarget = LoadRenderTexture(460,400);
+    SetTextureFilter(mochiTarget.texture,TEXTURE_FILTER_BILINEAR);
     for (int i = 0; i < 2; ++i) {
-        destinations[i] = LoadRenderTexture(360,180);
+        destinations[i] = LoadRenderTexture(768,480);
         SetTextureFilter(destinations[i].texture,TEXTURE_FILTER_BILINEAR);
         BeginTextureMode(destinations[i]);
-        ClearBackground(i == 0 ? Color{238,224,249,255} : Color{205,239,219,255});
+        ClearBackground({0,0,0,0});
         const Camera3D camera = i == 0
-            ? Camera3D{{9,19,22},{-13,1.5f,0},{0,1,0},21.f,CAMERA_ORTHOGRAPHIC}
-            : Camera3D{{13,14,-19},{0,2.1f,4},{0,1,0},12.5f,CAMERA_ORTHOGRAPHIC};
+            ? Camera3D{{12,23,-25},{-13,1.5f,0},{0,1,0},25.f,CAMERA_ORTHOGRAPHIC}
+            : Camera3D{{14,18,-24},{0,1.2f,5},{0,1,0},18.4f,CAMERA_ORTHOGRAPHIC};
         BeginMode3D(camera);
-        if (i == 0) teachingSix(0,0);
-        else lunchCanteen(0);
+        const Vector3 island{i==0 ? -13.f : 0.f,-.94f,i==0 ? .4f : 4.f};
+        const float radius = i==0 ? 15.f : 13.2f;
+        DrawCylinder(island,radius,radius-.38f,1.0f,64,arcadeViolet);
+        DrawCylinder({island.x,-.41f,island.z},radius,radius,.28f,64,Color{201,182,232,255});
+        DrawCylinder({island.x,-.13f,island.z},radius,radius,.22f,64,i==0 ? arcadeMint : paving);
+        if (i==0) {
+            teachingSix(0,0);
+            plantedTree(-7.2f,-9.2f,29,0,false,1.25f);
+            plantedTree(-20.8f,7.9f,38,0,false,1.25f);
+            plantedTree(-7.2f,6.1f,19,1);
+        } else {
+            lunchCanteen(0,true);
+            for(float side : {-1.f,1.f}) {
+                plantedTree(side*9.2f,-.35f,side>0 ? 33 : 28,0,false,1.21f);
+                plantedTree(side*9.1f,9.1f,side>0 ? 21 : 27,0,false,1.08f);
+            }
+        }
         EndMode3D();
         EndTextureMode();
     }
@@ -1835,6 +2171,8 @@ void Renderer::releaseCampus() const {
     if (!dormsPrepared) return;
     for (auto& side : dormModels)
         for (Model& model : side) UnloadModel(model);
+    for (auto& side : canopyModels)
+        for (Model& model : side) { UnloadModel(model); model={}; }
     if (sliceTarget.id != 0) {
         UnloadRenderTexture(sliceTarget);
         sliceTarget = {};
@@ -1842,6 +2180,10 @@ void Renderer::releaseCampus() const {
     if (guideTarget.id != 0) {
         UnloadRenderTexture(guideTarget);
         guideTarget = {};
+    }
+    if (mochiTarget.id) {
+        UnloadRenderTexture(mochiTarget);
+        mochiTarget = {};
     }
     for (auto& destination : destinations) {
         if (destination.id) UnloadRenderTexture(destination);
@@ -1871,6 +2213,11 @@ void Renderer::draw3D(const Simulation& s, float cameraX, float time, float pers
     if (classArrival && !comparison) {
         camera.target.x -= 5.9f * pan;
         camera.position.x -= 3.1f * pan;
+    }
+    if (!comparison && s.impact().kind==ImpactKind::MotorVehicle) {
+        const float composition = ease((s.rescueTime()-3.7f)/1.3f);
+        camera.position.x -= 1.35f*composition;
+        camera.target.x -= 1.35f*composition;
     }
     if (!comparison && collision.event.serial && collision.elapsed < .32f) {
         const float strength = (1 - collision.elapsed/.32f) * .28f;
@@ -2024,21 +2371,18 @@ void Renderer::draw3D(const Simulation& s, float cameraX, float time, float pers
     } else if (s.impact().kind == ImpactKind::MotorVehicle) {
         crashScene(s,time);
     } else if (showRiders) {
-        const float wobble = collision.event.kind == ImpactKind::Oncoming ? 1.32f :
-                             collision.event.kind == ImpactKind::Walker ? 0.69f : 1.0f;
-        Rider playerPose=s.player;
-        playerPose.lean+=s.bumpLean();
-        actor(playerPose,s.player.z,time,true,collision.reaction()*wobble*1.46f,collision.event.direction,
-              collision.event.final,s.bumpLift());
-    }
-    if (collision.event.serial && collision.elapsed < (collision.event.final ? 2.0f : 0.55f)) {
-        for (int i = 0; i < 5; ++i) {
-            const float phase = i * tau / 5 + collision.elapsed * 5;
-            const float r = 0.38f + std::min(0.5f, collision.elapsed);
-            const Vector3 at{s.player.x + std::cos(phase) * r, 1.17f + std::sin(phase * 2) * 0.17f,
-                             std::sin(phase) * r};
-            DrawLine3D({at.x - 0.12f, at.y, at.z}, {at.x + 0.12f, at.y, at.z}, sun);
-            DrawLine3D({at.x, at.y, at.z - 0.12f}, {at.x, at.y, at.z + 0.12f}, sun);
+        if (collision.event.serial && (!collision.finished() || collision.event.final)) {
+            drawImpactPose(s.player,collision,time+collision.elapsed);
+        } else {
+            Rider playerPose=s.player;
+            playerPose.lean+=s.bumpLean();
+            actor(playerPose,s.player.z,time,true,0,1,false,s.bumpLift(),s.bumpPitch());
+            const float landing=s.bumpLanding();
+            if (landing>0 && landing<1) {
+                for (int i=0;i<4;++i)
+                    dustCloud(s.player.x+(i-1.5f)*.22f,s.bumpPosition()+1.6f-s.player.z-i*.23f,
+                              landing,.65f+.16f*i);
+            }
         }
     }
     EndMode3D();
@@ -2063,12 +2407,14 @@ void Renderer::draw3D(const Simulation& s, float cameraX, float time, float pers
                     signal == Signal::Stop ? brick : dark, 18);
         }
     }
-    if (collision.event.serial && collision.elapsed < 0.49f)
-        cue({s.player.x, 2.05f + collision.elapsed, -0.46f},
-            collision.event.kind == ImpactKind::MotorVehicle ? "CRASH!" :
-            collision.event.kind == ImpactKind::Walker ? "OUCH!" : "BONK!", brick, 43);
-    else if (s.bumpSurprised())
-        cue({s.player.x+.65f,2.05f,.1f},"!!!",dark,23);
+    if (collision.event.serial && collision.elapsed < .49f) {
+        const Vector2 at = GetWorldToScreen({collision.event.x,2.15f,collision.event.z-s.player.z},camera);
+        comicBurst({at.x+111.f*collision.event.direction,at.y-64.f},collision.event.kind==ImpactKind::MotorVehicle ? "CRASH!" : "OUCH!",
+                   47,Color{252,161,188,255},std::min(1.f,(.49f-collision.elapsed)/.14f));
+    } else if (s.bumpSurprised()) {
+        const Vector2 at = GetWorldToScreen({s.player.x+.5f,2.27f+s.bumpLift(),.1f},camera);
+        comicBurst({at.x+55,at.y-40},"!!!",35,arcadeGold);
+    }
     if (arrival > 1.14f && arrival < 2.9f)
         cue({classArrival ? teachingEntranceX + 1.2f : s.player.x + (s.mode() == RideMode::Crossing ? 1.12f : 3.75f),
              2.45f, classArrival ? finish + 2.1f : 1.35f},
@@ -2097,6 +2443,73 @@ float CollisionAnimation::reaction() const {
     if (event.final) return std::sin(std::min(1.0f, elapsed / 0.48f) * 1.5708f);
     if (elapsed >= 0.90f) return 0;
     return std::sin(elapsed * 16) * (1 - elapsed / 0.90f);
+}
+
+void drawResult(const Renderer& renderer,const Simulation& s,RecordUpdate records,bool saveFailed,
+                float time,int selected) {
+    const float c = GetScreenWidth()*.5f;
+    const bool success = s.result()==RouteResult::Arrived;
+    const bool timeout = s.result()==RouteResult::Timeout;
+    const bool crash = s.impact().kind==ImpactKind::MotorVehicle;
+    const char* title = success ? "MISSION COMPLETE!" : timeout ? "TIME OUT!" :
+                        crash ? "VEHICLE CRASH!" : "RIDE FAILED!";
+    const char* story = success ? s.definition().success : timeout ? "You ran out of time." :
+                        crash ? "A vehicle hit ended the ride." : "Three collisions!";
+    const Color ribbon = success ? Color{248,231,255,255} : Color{249,193,194,255};
+    const float left = crash ? c+31 : c-440;
+    const float detail = crash ? c+65 : success ? c+116 : c+4;
+    arcadePanel({left,215,crash ? 450.f : 880.f,339},arcadePaper);
+    arcadeRibbon({crash ? c+40 : c-272,149,crash ? 430.f : 544.f,61},title,ribbon,33);
+    if (!crash) {
+        const MochiPose pose = success ? MochiPose::Celebrating : timeout ? MochiPose::Exhausted : MochiPose::Fallen;
+        renderer.drawMochi({c-422,235,success ? 303.f : 422.f,256},pose,time);
+    }
+    const auto score = s.missionResult();
+    const int hearts = std::max(0,3-s.collisions());
+    const char rank[]{score.grade(hearts,s.mode()),'\0'};
+    const int rankSize = success ? 153+int(18*std::sin(std::min(1.f,time/.29f)*tau*.5f)) : 70;
+
+    if (success && hearts==3) {
+        DrawText("PERFECT RIDE",int(c+9-MeasureText("PERFECT RIDE",19)/2),450,19,arcadeViolet);
+        for (int i=0;i<3;++i) {
+            const float pulse = std::sin(time*7.f+i);
+            const Vector2 star{c-392+i*109,264+18*pulse};
+            DrawPoly(star,4,8+3*pulse,0,arcadeGold);
+        }
+    }
+    if (timeout) {
+        arcadePanel({detail,229,145,57},arcadeInk);
+        dimensionalWord("0:00",{detail+72,257},34,ribbon);
+    }
+    const int x = int(detail);
+    int storySize = 20;
+    const float storyWidth = left+(crash ? 450.f : 880.f)-detail-22.f;
+    while (storySize>16 && MeasureText(story,storySize)>storyWidth) --storySize;
+    DrawText(story,x,timeout ? 303 : 245,storySize,arcadeInk);
+    dimensionalWord(rank,{success ? c+9 : detail+327,success ? 350.f : timeout ? 365.f : 322.f},
+                    rankSize,success ? arcadeGold : ribbon);
+    const int offset = timeout ? 39 : 0;
+    DrawText("FINAL SCORE",x,288+offset,16,arcadeViolet);
+    DrawText(TextFormat("%06d",score.total()),x,310+offset,43,arcadeInk);
+    DrawText(TextFormat("TIME   %.2f s",s.elapsed()),x,367+offset,17,arcadeInk);
+    for (int i=0;i<3;++i)
+        pixelHeart(x+164+i*30,367+offset,3,i<hearts ? Color{201,75,103,255} : Fade(arcadeInk,.27f));
+    DrawText(TextFormat("Skill %d     Finish %d",score.skill,score.completion),x,402+offset,17,arcadeInk);
+    DrawText(TextFormat("Time bonus %d     Heart bonus %d",score.time,score.hearts),x,428+offset,17,arcadeInk);
+    if (success && (saveFailed || (time < 4.f && records))) {
+        const char* label = saveFailed ? "RECORD SAVE FAILED" : records.highScore ? "NEW RECORD" : "NEW BEST TIME";
+        const int size = 18;
+        const int wide = MeasureText(label,size);
+        const Color fill = records.highScore && !saveFailed ? arcadeGold : arcadeMint;
+        DrawRectangleRounded({detail,472,wide+44.f,36},.32f,8,fill);
+        DrawText(label,x+22,481,size,arcadeInk);
+        if (records.highScore && !saveFailed) {
+            const float pulse = .55f+.45f*std::sin(time*8.f);
+            DrawPoly({detail+wide+33,479},4,3+4*pulse,0,Fade(WHITE,pulse));
+        }
+    }
+    arcadeButton(resultButton(0),"RETRY",selected==0,UiIcon::Retry,true,true);
+    arcadeButton(resultButton(1),"MAIN MENU",selected==1,UiIcon::Home);
 }
 
 void Renderer::drawHud(const Simulation& s, const CollisionAnimation& collision, RecordUpdate records,
@@ -2156,9 +2569,10 @@ void Renderer::drawHud(const Simulation& s, const CollisionAnimation& collision,
         pixelHeart(x,y,scale,Fade(heart,1-.45f*t),broke,int(17*std::sin(t*tau/2)));
     }
     if (s.mode() == RideMode::Class || s.mode() == RideMode::Lunch) {
-        arcadePanel({22, 133, 213, 63}, arcadeViolet);
-        DrawText("SCORE",35,150,14,arcadeGold);
-        arcadeWord(TextFormat("%06d", s.score().points), 35, 166, 24, WHITE);
+        DrawRectangleRounded({22,125,211,58},.22f,8,paper);
+        DrawRectangle(22,130,4,48,arcadeViolet);
+        DrawText("SCORE",35,133,14,arcadeViolet);
+        arcadeWord(TextFormat("%06d", s.score().points), 35, 151, 24, arcadeInk);
         const int combo = std::clamp(s.score().combo, 1, 5);
         const std::string_view event = s.score().feedback;
         const bool pass = event == "CLOSE CALL!" || event == "NICE PASS!";
@@ -2169,29 +2583,14 @@ void Renderer::drawHud(const Simulation& s, const CollisionAnimation& collision,
         const bool shout = (pass || event == "CLEAN CROSSING!" || event == "FULL SPEED!") &&
                            s.score().pulse > 1.10f && collision.elapsed > .58f && !urgent &&
                            !crossingWarning && !s.bumpSurprised() && s.result() == RouteResult::Riding;
-        if (combo > 1) arcadeWord(TextFormat("x%d", combo),151,149,shout ? 27 : 22,arcadeGold);
+        if (combo > 1) arcadeWord(TextFormat("x%d", combo),151,142,shout ? 27 : 22,arcadeViolet);
         if (shout) {
             const char* label = event == "CLOSE CALL!" ? "CLOSE CALL!" :
                                 milestone ? TextFormat("COMBO x%d!",combo) :
                                 event == "NICE PASS!" ? "NICE OVERTAKE!" : s.score().feedback;
-            const float t = (1.55f - s.score().pulse) / .45f;
-            const float bounce = 1 + .11f * std::sin(t*tau);
-            const Vector2 center{173,245-13*t};
-            const float radius = 108 * bounce;
-            for (int i = 0; i < 24; ++i) {
-                const float a = -i*tau/24, b = -(i+1)*tau/24;
-                const float r = i%2 ? .83f : 1;
-                const float q = i%2 ? 1 : .83f;
-                DrawTriangle(center,{center.x+radius*r*std::cos(a),center.y+35*r*std::sin(a)},
-                             {center.x+radius*q*std::cos(b),center.y+35*q*std::sin(b)},arcadeGold);
-            }
-            const int size = int(23*bounce);
-            arcadeWord(label,int(center.x-MeasureText(label,size)/2),int(center.y-size/2),size);
-            for (int i = 0; i < 6; ++i) {
-                const float a = i*tau/6;
-                DrawPoly({center.x+(radius+15*t)*std::cos(a),center.y+(35+14*t)*std::sin(a)},
-                         4,4,45,Fade(arcadeGold,1-t));
-            }
+            const float t = (1.55f-s.score().pulse)/.45f;
+            comicBurst({173,241-12*t},label,23,arcadeGold,1.f-.23f*t);
+
         }
 
     }
@@ -2224,58 +2623,14 @@ void Renderer::drawHud(const Simulation& s, const CollisionAnimation& collision,
     if (!showResults || s.result() == RouteResult::Riding || (collision.event.final && !collision.finished()) ||
         (s.result() == RouteResult::Arrived && arrival < 2.9f)) return;
 
-    const int centerY = GetScreenHeight() / 2;
-    const bool success = s.result() == RouteResult::Arrived;
-    const float left = width / 2.f - 310;
-    arcadePanel({left,centerY-222.f,620,350},success ? arcadeMint : Color{249,193,194,255});
-    const char* title = success ? "MISSION COMPLETE!" : "MISSION FAILED";
-    arcadeWord(title,(width-MeasureText(title,34))/2,centerY-197,34);
-    const char* story = success ? s.definition().success : s.result() == RouteResult::Timeout
-        ? "TIME'S UP!" : s.impact().kind == ImpactKind::MotorVehicle ? "VEHICLE CRASH!" : "THREE COLLISIONS!";
-    DrawText(story,(width-MeasureText(story,19))/2,centerY-154,19,dark);
-    const MissionResult score = s.missionResult();
-    const int hearts = std::max(0,3-s.collisions());
-    const char rank[]{score.grade(hearts,s.mode()),'\0'};
-    const float rankMotion = std::clamp(resultTime / .29f,0.f,1.f);
-    const int rankSize = 144 + int(18*std::sin(rankMotion*tau/2));
-    const int rankX = int(left+129-MeasureText(rank,rankSize)/2);
-    const int rankY = centerY-135;
-    for (int depth : {12,8,4})
-        DrawText(rank,rankX+depth,rankY+depth,rankSize,depth == 12 ? arcadeInk : arcadeViolet);
-    DrawText(rank,rankX,rankY,rankSize,success ? arcadeGold : arcadePaper);
-    const char* rankCaption = success && hearts == 3 ? "PERFECT RIDE" : "RANK";
-    DrawText(rankCaption,int(left+129-MeasureText(rankCaption,16)/2),centerY+18,16,arcadeInk);
-    const int detailX = int(left+258);
-    DrawText("FINAL SCORE",detailX,centerY-120,16,arcadeInk);
-    arcadeWord(TextFormat("%06d",score.total()),detailX,centerY-99,41);
-    DrawText(TextFormat("TIME   %.2f s",s.elapsed()),detailX,centerY-46,17,dark);
-    for (int i=0;i<3;++i) pixelHeart(detailX+164+i*27,centerY-47,3,i<hearts ? heart : Fade(arcadeInk,.24f));
-    DrawText(TextFormat("Skill %d     Finish %d",score.skill,score.completion),detailX,centerY-13,16,arcadeInk);
-    DrawText(TextFormat("Time bonus %d     Heart bonus %d",score.time,score.hearts),detailX,centerY+11,16,arcadeInk);
-    if (saveFailed || (resultTime < 4.0f && records)) {
-        const char* label = saveFailed ? "RECORD SAVE FAILED" : records.highScore ? "NEW RECORD" : "NEW BEST TIME";
-        const int size = records.highScore && !saveFailed ? 18 : 15;
-        const int x = (width-MeasureText(label,size))/2;
-        if (records.highScore && !saveFailed) {
-            const float pulse = .6f + .4f * std::sin(resultTime*6.f);
-            DrawRectangleRounded({x-18.f,centerY+33.f,width-2.f*x+36.f,25},.28f,8,arcadeGold);
-            for (float side : {-1.f,1.f}) {
-                const Vector2 star{width*.5f+side*(width*.5f-x+27),centerY+45.f-3*pulse};
-                DrawPoly(star,4,4+4*pulse,0,Fade(WHITE,pulse));
-            }
-        }
-        DrawText(label,x,centerY+37,size,arcadeInk);
-    }
-    arcadeButton(resultButton(0),"RETRY",selected==0);
-    arcadeButton(resultButton(1),"MENU",selected==1,UiIcon::Home);
-    for (int i=0;i<2;++i) {
-        const Rectangle button = resultButton(i);
-        keycap({button.x + 10,button.y + 7,24,24},i==0 ? "R" : "M",13);
-    }
+    drawResult(*this,s,records,saveFailed,resultTime,selected);
 }
 
 void Renderer::drawTrafficCalls(const Simulation& simulation, float perspective, bool projected) const {
-    if (simulation.mode() != RideMode::Lunch || simulation.result() != RouteResult::Riding) return;
+    if (simulation.result()!=RouteResult::Riding) return;
+    const bool dense = simulation.mode()==RideMode::Lunch;
+    if (!dense && (simulation.remaining() <= 10 || simulation.protection() > .5f ||
+                   simulation.score().pulse > 1.10f)) return;
     const Camera3D camera = streetCamera(simulation.cameraX(),perspective);
     const Projection projection{simulation.cameraX(),simulation.player.z};
     for (const TrafficCall& call : simulation.trafficCalls()) {
@@ -2292,19 +2647,15 @@ void Renderer::drawTrafficCalls(const Simulation& simulation, float perspective,
         const float relativeZ = std::clamp(z - simulation.player.z,-8.f,24.f);
         const Vector2 anchor = projected ? projection.p(x,simulation.player.z+relativeZ,1.35f) :
                                            GetWorldToScreen({x,1.35f,relativeZ},camera);
-        const float age = trafficCallSeconds - call.remaining;
+        const float age = (dense ? trafficCallSeconds : algebraTrafficCallSeconds)-call.remaining;
         const float opacity = std::min(1.f,call.remaining/.35f);
-        const int size = int((call.horn ? 51 : 36)*(.62f+.38f*ease(age/.14f)));
-        const char* label = call.horn ? "HONK! HONK!" : "RING! RING!";
-        const int width = MeasureText(label,size);
-        const float y = std::clamp(anchor.y - 53.f - float(call.riderId%4)*32.f,13.f,645.f) +
-                        std::cos(age*37.f+call.riderId%11)*5.f;
-        const float left = std::clamp(anchor.x-width/2.f,24.f,float(GetScreenWidth()-width-24)) +
-                           std::sin(age*46.f+call.riderId%11)*7.f;
-        DrawLineEx({left+width*.5f,y+size*.75f},anchor,3.f,Fade(arcadeInk,opacity*.75f));
-        DrawEllipse(int(left+width*.5f),int(y+size*.51f),width*.56f,size*.66f,Fade(arcadeInk,opacity));
-        DrawEllipse(int(left+width*.5f),int(y+size*.45f),width*.54f,size*.59f,
-                    Fade(call.horn ? arcadeGold : arcadeMint,opacity));
-        DrawText(label,int(left),int(y),size,Fade(arcadeInk,opacity));
+        const int size = int((call.horn ? (dense ? 48 : 37) : (dense ? 41 : 31))*(.62f+.38f*ease(age/.14f)));
+        const char* label = call.horn ? "HONK!" : "RING!";
+        const float comicX = anchor.x+std::sin(age*46.f+call.riderId%11)*(dense ? 7.f : 2.5f);
+        const float y = anchor.y-62-float(call.riderId%4)*(dense ? 37 : 12)+std::cos(age*37.f)*4;
+        const Color tone = call.horn ? arcadeGold : arcadeMint;
+        comicBurst({comicX+(dense ? 85 : 50),dense ? y-29 : std::max(112.f,y-19)},
+                   label,size*4/5,tone,opacity*(dense ? .91f : .66f),5);
+        comicBurst({comicX-24,dense ? y : std::max(136.f,y)},label,size,tone,opacity);
     }
 }

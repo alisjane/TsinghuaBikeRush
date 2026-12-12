@@ -1,5 +1,8 @@
 # Implementation audit
 
+> Historical baseline. Use the [approved Revision 2.0](TBR-DR-01_Final/DESIGN_REFERENCE.md) and its [runtime register](TBR-DR-01_Runtime.md) for current requirements and evidence.
+
+
 Scope is the consolidated specification, approved addendum, and appended visual clarifications. The starting tree includes the previous working changes on `corrective/two-mission`.
 
 | Requirement | Initial status | Files checked | Evidence or gap |

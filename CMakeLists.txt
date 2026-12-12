@@ -29,6 +29,12 @@ if(BUILD_GRAPHICS)
 
     add_executable(TsinghuaBikeRush src/main.cpp src/Renderer.cpp)
     target_link_libraries(TsinghuaBikeRush PRIVATE simulation raylib)
+
+    option(BUILD_VISUAL_REVIEW "Build the optional scripted Raylib evidence runner" OFF)
+    if(BUILD_VISUAL_REVIEW)
+        add_executable(visual_review tests/visual_review.cpp)
+        target_link_libraries(visual_review PRIVATE simulation raylib)
+    endif()
 endif()
 
 enable_testing()

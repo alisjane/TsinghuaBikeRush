@@ -1,5 +1,8 @@
 # Lunch Frenzy implementation and verification
 
+> Historical baseline. Use the [approved Revision 2.0](TBR-DR-01_Final/DESIGN_REFERENCE.md) and its [runtime register](TBR-DR-01_Runtime.md) for current requirements and evidence.
+
+
 This records the earlier implementation pass. The [current source audit and verification checklist](IMPLEMENTATION_AUDIT.md) records the subsequent corrections and fresh evidence.
 
 The [consolidated specification](CONSOLIDATED_SPECIFICATION.md) and [approved additional details](ADDITIONAL_DESIGN_DETAILS.md) define the acceptance criteria. The game uses C++17 and Raylib 5.5. The reference revision for the implementation is `4e3566d`.

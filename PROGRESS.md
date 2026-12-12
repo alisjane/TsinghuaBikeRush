@@ -96,3 +96,11 @@ Implemented the approved consolidated design and the additional visual requireme
 ## Source and evidence audit
 
 Inspected the consolidated specification, approved addendum, and visual follow-ups against the working code. Rebuilt Zijing Canteen’s connected curved surfaces and enlarged the gold sign. Reworked the forecourt and arrival camera, and removed the rendered road behind the canteen. Delivery dust now persists at actual rear-wheel positions and the guide shows a moving pass and two bump speeds. Junction paths stay within the paved arms, merging riders join regular traffic, and road cyclists yield near the ambulance. The [audit checklist](docs/design/IMPLEMENTATION_AUDIT.md) tracks initial gaps, code changes, and fresh gameplay evidence.
+
+## TBR-DR-01 Revision 2.0
+
+The approved [final package](docs/design/TBR-DR-01_Final/README.md) governs the current pass. The four supplied Markdown files match the repository package byte for byte. Reviewed all six approved images before edits. The baseline is branch `corrective/two-mission` at `823f1ee431093cb2b707d416d6dd3042c13c9b2e` with the new package present as untracked files. Baseline simulation CTest passed. A refreshed pinned-era Raylib replay captured Lunch at 1280×720, finishing in 55.01 s with zero hits.
+
+Implementation and acceptance evidence are tracked in the [Revision 2.0 register](docs/design/TBR-DR-01_Runtime.md). Earlier completion notes apply to their own revisions.
+
+The Revision 2.0 implementation and evidence are available locally. Both missions finished in deterministic Raylib replays, and both authored vehicle collisions ran through rescue. All full-replay Release medians met the target. A capture-free diagnostic met both thresholds in Algebra. Lunch’s p95 and congested median remain open, along with Windows, Apple Silicon and physical-input playtesting. The [capture manifest](artifacts/visual-review/final/MANIFEST.md) links the screen families, route and effect clips, and logs.

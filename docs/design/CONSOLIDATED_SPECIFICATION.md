@@ -1,5 +1,8 @@
 # Tsinghua Bike Rush — Consolidated Design Specification
 
+> Historical baseline. Use the [approved Revision 2.0](TBR-DR-01_Final/DESIGN_REFERENCE.md) and its [runtime register](TBR-DR-01_Runtime.md) for current requirements and evidence.
+
+
 **Project:** Tsinghua Bike Rush
 
 **Technology:** C++17, Raylib 5.5

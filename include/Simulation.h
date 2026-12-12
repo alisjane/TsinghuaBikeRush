@@ -23,6 +23,7 @@ struct CollisionEvent {
     float direction = 1;
     bool final = false;
     ImpactKind kind = ImpactKind::Rear;
+    float x = 0, z = 0, wheel = 0;
 };
 
 enum class Vehicle { None, Car, Shuttle };
@@ -34,7 +35,7 @@ inline constexpr float vehicleWidth = 1.52f;
 
 enum class RouteResult { Riding, Arrived, Timeout, Collision };
 
-inline constexpr float deliveryDustSeconds = .56f;
+inline constexpr float deliveryDustSeconds = .77f;
 struct DeliveryDust {
     float x = 0, z = 0;
     float remaining = 0;
@@ -72,6 +73,7 @@ struct Rider {
     unsigned passLeader = 0;
     float passLane = 0;
     float deliveryBurst = 0;
+    float deliveryHeading = 0;
     float bellCooldown = 0;
     float dustCooldown = 0;
     std::array<DeliveryDust, 5> dust{};
@@ -89,6 +91,7 @@ struct TrafficCall {
     bool horn = false;
 };
 inline constexpr float trafficCallSeconds = 2.5f;
+inline constexpr float algebraTrafficCallSeconds = 1.15f;
 inline constexpr float rescueSeconds = 5.f;
 
 struct ArcadeScore {
@@ -141,6 +144,7 @@ class Simulation {
     float bumpTime_ = 0;
     float bumpHeight_ = 0;
     float bumpSeverity_ = 0;
+    float bumpZ_ = 0;
     float signalPhase(float position) const;
     CollisionEvent impact_;
     int rescueTicks_ = 0;
@@ -178,6 +182,9 @@ public:
     float bumpLift() const;
     float bumpLean() const;
     bool bumpSurprised() const;
+    float bumpPitch() const;
+    float bumpLanding() const;
+    float bumpPosition() const { return bumpZ_; }
     MissionResult missionResult() const;
     const ArcadeScore& score() const { return score_; }
     const CollisionEvent& impact() const { return impact_; }

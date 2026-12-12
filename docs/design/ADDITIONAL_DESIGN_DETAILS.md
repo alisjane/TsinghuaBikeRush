@@ -1,5 +1,8 @@
 # Tsinghua Bike Rush — Additional Design Details
 
+> Historical baseline. Use the [approved Revision 2.0](TBR-DR-01_Final/DESIGN_REFERENCE.md) and its [runtime register](TBR-DR-01_Runtime.md) for current requirements and evidence.
+
+
 **Status:** Approved design addendum. Implementation was authorized in the follow-up after design review.
 
 These decisions supplement the [consolidated specification](CONSOLIDATED_SPECIFICATION.md).

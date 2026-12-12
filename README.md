@@ -1,4 +1,4 @@
-# Tsinghua Bike Rush · V0.7
+# Tsinghua Bike Rush · V0.7 / TBR-DR-01 Revision 2.0
 
 A silent C++17 arcade cycling game. Reach Sixth Teaching Building in 55 seconds to unlock the harder 65-second ride to Zijing Canteen. Three ordinary collisions end the ride. In Lunch Frenzy, a car or shuttle impact ends it immediately. The main menu includes a six-page illustrated guide and separate high scores and best times for both missions.
 
@@ -62,7 +62,8 @@ ctest --preset simulation
 | 1 / 2 / 3 | Compare weak, default, and strong perspective in 3D |
 | R | Retry the current ride |
 | Esc / M | Pause or resume / return to the main menu. Pause is also clickable. |
-| Up / Down and Enter | Select a menu option. Menus also support the mouse. |
+| Up / Down and Enter | Move focus and activate a menu option. Menus also support the mouse. |
+| Left / Right, then Enter | Browse destinations and open the selected mission briefing. Choose **Start Ride** there to begin. |
 | Left / Right or Enter | Go back or advance in the optional How to Play guide. Esc returns to the title. |
 | Enter | Skip the arrival, first-unlock or failure scene. |
 
@@ -70,7 +71,7 @@ On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts i
 
 ## Routes, traffic, and timing
 
-Two missions are playable. Late for Linear Algebra is available immediately. Finish Algebra once to unlock Lunch Frenzy. Existing valid Algebra records unlock it on startup. Other route rows describe legacy modes kept in the simulation. See [the vertical slice audit](V07_AUDIT.md) and pass `--traffic-log PATH` when launching to record traffic events.
+Two missions are playable. Choose **Start Game**, browse the destination carousel, and choose **Select Mission** to read the briefing. Late for Linear Algebra is available immediately. Finish Algebra once to unlock Lunch Frenzy. Existing valid Algebra records unlock it on startup. Other route rows describe legacy modes kept in the simulation. See [the vertical slice audit](V07_AUDIT.md) and pass `--traffic-log PATH` when launching to record traffic events.
 
 | Mission | Destination | Distance | Deadline |
 | --- | --- | ---: | ---: |
@@ -90,7 +91,7 @@ Two missions are playable. Late for Linear Algebra is available immediately. Fin
 - `bike-rush-algebra-v07.txt` in the launch directory stores records. `BIKERUSH 2` keeps the four mission times and two endless values, followed by four score/rank pairs. `BIKERUSH 1` saves keep their times and unlock status and start with empty high scores. A successful improvement writes a temporary file before replacing the previous record. Missing or malformed files start with empty records.
 - Geometry uses procedural shapes and cached dorm meshes. The gate and Zijing Canteen use stroke-built Chinese lettering. Reference photographs are research material. The game loads no external art or audio.
 - The records file needs a writable launch directory. Launch from the project root as shown above to keep using the same records file. A failed save is displayed on the results screen.
-- The [approved design and verification notes](docs/design/CONSOLIDATED_SPECIFICATION.md) describe Lunch Frenzy’s Relentless Challenge.
+- The [approved design](docs/design/TBR-DR-01_Final/DESIGN_REFERENCE.md) governs both missions. The [runtime register](docs/design/TBR-DR-01_Runtime.md) links the current captures and reads the evidence against the acceptance checklist.
 - The [course materials](ACADEMIC_STATUS.md) document the architecture, test cases, demonstration evidence, and contribution review.
 
 ## V0.6 campus connections

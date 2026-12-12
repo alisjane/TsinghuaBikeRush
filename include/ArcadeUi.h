@@ -16,8 +16,7 @@ inline void arcadePanel(Rectangle box, Color fill = arcadePaper) {
     DrawRectangleRounded({box.x + 4, box.y + 8, box.width, box.height}, 0.26f, 12,
                          Fade(arcadeInk, 0.28f));
     DrawRectangleRounded(box, 0.26f, 12, fill);
-    const float inset = std::max(5.f, std::min(box.width,box.height) * .11f);
-    DrawRectangleRounded({box.x + inset, box.y + 5, box.width - 2 * inset, 10}, 0.86f, 8, Fade(WHITE, 0.55f));
+
 }
 
 inline void arcadeWord(const char* text, int x, int y, int size, Color fill = arcadeInk) {
@@ -25,12 +24,33 @@ inline void arcadeWord(const char* text, int x, int y, int size, Color fill = ar
     DrawText(text, x, y, size, fill);
 }
 
+inline void dimensionalWord(const char* label, Vector2 center, int size, Color fill) {
+    const int x = int(center.x - MeasureText(label,size)/2.f);
+    const int y = int(center.y - size/2.f);
+    for (int depth : {9,6,3}) DrawText(label,x+depth,y+depth,size,depth==9 ? arcadeInk : arcadeViolet);
+    for (int dx : {-2,0,2})
+        for (int dy : {-2,0,2}) DrawText(label,x+dx,y+dy,size,arcadeInk);
+    DrawText(label,x,y,size,fill);
+}
+
+inline void arcadeRibbon(Rectangle box, const char* label, Color fill, int size = 28) {
+    const float middle = box.y+box.height*.5f;
+    for (float x : {box.x,box.x+box.width}) {
+        const float inward = x==box.x ? 1.f : -1.f;
+        Vector2 top{x,middle-17}, bottom{x,middle+25}, inside{x+inward*30,middle+12};
+        if (inward < 0) std::swap(top,bottom);
+        DrawTriangle(top,bottom,inside,arcadeViolet);
+    }
+    arcadePanel({box.x+12,box.y,box.width-24,box.height},fill);
+    DrawText(label,int(box.x+(box.width-MeasureText(label,size))/2),int(middle-size/2),size,arcadeInk);
+}
+
 inline Rectangle pauseButton() {
     return {GetScreenWidth() - 72.0f, 122, 50, 33};
 }
 
 inline Rectangle resultButton(int index) {
-    return {GetScreenWidth() * .5f - 188 + index * 193, GetScreenHeight() * .5f + 62, 181, 40};
+    return {GetScreenWidth() * .5f - 188 + index * 193, GetScreenHeight() - 106.f, 181, 48};
 }
 
 inline Vector2 arcadePressPosition{};
@@ -54,7 +74,7 @@ inline bool arcadeHeld(Rectangle bounds) {
            CheckCollisionPointRec(arcadePressPosition, bounds);
 }
 
-enum class UiIcon { None, Back, Next, Home, Pin, Clock, Pause, Lock };
+enum class UiIcon { None, Back, Next, Home, Pin, Clock, Pause, Lock, Play, Retry, Book, Trophy, Exit };
 
 inline void arcadeIcon(UiIcon icon, Vector2 c, Color color) {
     const int x = int(c.x), y = int(c.y);
@@ -88,6 +108,26 @@ inline void arcadeIcon(UiIcon icon, Vector2 c, Color color) {
         DrawRectangleLines(x-4,y-8,8,9,color);
         DrawRectangle(x-7,y-2,14,10,color);
         break;
+    case UiIcon::Play:
+        DrawTriangle({c.x-6,c.y-8},{c.x-6,c.y+8},{c.x+8,c.y},color);
+        break;
+    case UiIcon::Retry:
+        DrawRing(c,5,7,30,330,14,color);
+        DrawTriangle({c.x+2,c.y-8},{c.x+1,c.y-2},{c.x+8,c.y-4},color);
+        break;
+    case UiIcon::Book:
+        DrawRectangleLines(x-9,y-6,18,12,color);
+        DrawLine(x,y-6,x,y+6,color);
+        break;
+    case UiIcon::Trophy:
+        DrawRectangle(x-6,y-7,12,8,color);
+        DrawRectangle(x-1,y+1,2,6,color);
+        DrawRectangle(x-5,y+6,10,2,color);
+        break;
+    case UiIcon::Exit:
+        DrawRectangleLines(x-8,y-7,8,14,color);
+        DrawLineEx({c.x-2,c.y},{c.x+8,c.y},2,color);
+        break;
     case UiIcon::None: break;
     }
 }
@@ -118,22 +158,25 @@ inline float arcadeHover(Rectangle box, std::string_view label, bool hovered) {
 }
 
 inline void arcadeButton(Rectangle bounds, const char* label, bool selected = false,
-                         UiIcon icon = UiIcon::None, bool enabled = true) {
+                         UiIcon icon = UiIcon::None, bool enabled = true, bool primary = false) {
     const bool hover = enabled && CheckCollisionPointRec(GetMousePosition(), bounds);
     const bool pressed = (hover && arcadeHeld(bounds)) ||
                          (selected && enabled && (IsKeyDown(KEY_ENTER) || IsKeyDown(KEY_SPACE)));
     const float highlight = arcadeHover(bounds,label,hover);
-    const Color fill = !enabled ? Color{219,215,230,255} : pressed ? arcadeInk :
-                       ColorLerp(selected ? arcadeViolet : arcadePaper,arcadeMint,highlight);
-    const Color text = pressed || (selected && highlight < .56f) ? WHITE : arcadeInk;
-    const float rounding = icon == UiIcon::Pause ? .04f : .30f;
-    DrawRectangleRounded({bounds.x,bounds.y+4,bounds.width,bounds.height},rounding,8,Fade(arcadeInk,.42f));
-    if (pressed) bounds.y += 3;
+    const Color base = primary ? arcadeGold : arcadePaper;
+    const Color fill = !enabled ? Color{219,215,230,255} :
+                       pressed ? ColorLerp(base,arcadeViolet,.26f) : ColorLerp(base,WHITE,highlight*.24f);
+    const Color text = !enabled ? Color{100,89,121,255} : arcadeInk;
+    constexpr float rounding = .30f;
+    DrawRectangleRounded({bounds.x,bounds.y+5,bounds.width,bounds.height},rounding,8,Fade(arcadeInk,.62f));
+    bounds.y += pressed ? 3.f : -2.f*highlight;
     DrawRectangleRounded(bounds,rounding,8,fill);
-    DrawRectangleRoundedLinesEx(bounds,rounding,8,selected ? 3.f : 1.5f,arcadeViolet);
-    if (selected && !pressed)
+    DrawRectangleRoundedLinesEx(bounds,rounding,8,selected ? 3.f : 1.6f,arcadeViolet);
+    if (selected && !pressed) {
         DrawRectangleRoundedLinesEx({bounds.x+5,bounds.y+4,bounds.width-10,bounds.height-8},
-                                    rounding,8,1.f,hover ? arcadeViolet : arcadeGold);
+                                    rounding,8,1.f,arcadeViolet);
+        DrawCircle(int(bounds.x+12),int(bounds.y+bounds.height/2),2.5f,arcadeViolet);
+    }
     const int textWidth = MeasureText(label,20);
     const bool hasIcon = icon != UiIcon::None;
     const float start = bounds.x + (bounds.width - textWidth - (hasIcon && textWidth ? 22 : 0)) / 2;
