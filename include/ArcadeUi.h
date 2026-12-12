@@ -3,6 +3,8 @@
 #include "raylib.h"
 
 #include <algorithm>
+#include <array>
+#include <string_view>
 
 inline constexpr Color arcadeInk{54, 44, 89, 255};
 inline constexpr Color arcadePaper{255, 248, 228, 255};
@@ -90,14 +92,40 @@ inline void arcadeIcon(UiIcon icon, Vector2 c, Color color) {
     }
 }
 
+inline float arcadeHover(Rectangle box, std::string_view label, bool hovered) {
+    struct Hover {
+        Rectangle box{};
+        std::string_view label;
+        double seen = -1;
+        float amount = 0;
+    };
+    static std::array<Hover, 28> buttons{};
+    const double now = GetTime();
+    auto entry = std::find_if(buttons.begin(),buttons.end(),[&](const Hover& button) {
+        return button.label == label && button.box.x == box.x && button.box.y == box.y &&
+               button.box.width == box.width && button.box.height == box.height;
+    });
+    if (entry == buttons.end()) {
+        entry = std::min_element(buttons.begin(),buttons.end(),[](const Hover& a, const Hover& b) {
+            return a.seen < b.seen;
+        });
+        *entry = {box,label,now,0};
+    }
+    const float dt = float(std::clamp(now-entry->seen,0.0,.12));
+    entry->amount = std::clamp(entry->amount+(hovered ? dt : -dt)/.12f,0.f,1.f);
+    entry->seen = now;
+    return entry->amount;
+}
+
 inline void arcadeButton(Rectangle bounds, const char* label, bool selected = false,
                          UiIcon icon = UiIcon::None, bool enabled = true) {
     const bool hover = enabled && CheckCollisionPointRec(GetMousePosition(), bounds);
     const bool pressed = (hover && arcadeHeld(bounds)) ||
                          (selected && enabled && (IsKeyDown(KEY_ENTER) || IsKeyDown(KEY_SPACE)));
-    const Color fill = !enabled ? Color{219,215,230,255} :
-                       pressed ? arcadeInk : hover ? arcadeMint : selected ? arcadeViolet : arcadePaper;
-    const Color text = pressed || (selected && !hover) ? WHITE : arcadeInk;
+    const float highlight = arcadeHover(bounds,label,hover);
+    const Color fill = !enabled ? Color{219,215,230,255} : pressed ? arcadeInk :
+                       ColorLerp(selected ? arcadeViolet : arcadePaper,arcadeMint,highlight);
+    const Color text = pressed || (selected && highlight < .56f) ? WHITE : arcadeInk;
     const float rounding = icon == UiIcon::Pause ? .04f : .30f;
     DrawRectangleRounded({bounds.x,bounds.y+4,bounds.width,bounds.height},rounding,8,Fade(arcadeInk,.42f));
     if (pressed) bounds.y += 3;

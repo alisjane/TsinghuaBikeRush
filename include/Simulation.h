@@ -10,7 +10,7 @@ enum class TrafficState { Cruise, Following, Passing, Drifting, Waiting, Crossin
 enum class Encounter { Blocked, Distracted, Social, Crossing, Delivery, Mixed, Chain,
                        Race, CrossingControl, Parked, Narrow, Dining, Academic, Destination };
 enum class JunctionMotion { Road, Crossing, Turning };
-enum class ImpactKind { Rear, Side, Oncoming, Walker, Delivery, Static };
+enum class ImpactKind { Rear, Side, Oncoming, Walker, Delivery, Static, MotorVehicle };
 
 inline bool onFoot(Personality type) {
     return type == Personality::Pedestrian || type == Personality::WalkGroup ||
@@ -33,6 +33,12 @@ inline constexpr float vehicleLength(Vehicle vehicle) {
 inline constexpr float vehicleWidth = 1.52f;
 
 enum class RouteResult { Riding, Arrived, Timeout, Collision };
+
+inline constexpr float deliveryDustSeconds = .56f;
+struct DeliveryDust {
+    float x = 0, z = 0;
+    float remaining = 0;
+};
 
 struct Rider {
     float x = 0;
@@ -63,8 +69,27 @@ struct Rider {
     bool touched = false;
     float nearDistance = 100;
     Vehicle vehicle = Vehicle::None;
+    unsigned passLeader = 0;
+    float passLane = 0;
+    float deliveryBurst = 0;
+    float bellCooldown = 0;
+    float dustCooldown = 0;
+    std::array<DeliveryDust, 5> dust{};
     const char* removal = "";
 };
+
+struct RescuePosition {
+    float x, z;
+};
+
+struct TrafficCall {
+    float x = 0, z = 0;
+    float remaining = 0;
+    unsigned riderId = 0;
+    bool horn = false;
+};
+inline constexpr float trafficCallSeconds = 2.5f;
+inline constexpr float rescueSeconds = 5.f;
 
 struct ArcadeScore {
     int points = 0;
@@ -109,6 +134,7 @@ class Simulation {
     void placeJunction(int index, int cycle);
     void updateJunctions(float dt);
     int lunchEarlyTick_ = -1;
+    int lunchSecondTick_ = -1;
     int lunchFinalTick_ = -1;
     void updateLunchTraffic();
     Signal lunchSignal(int startTick) const;
@@ -117,6 +143,10 @@ class Simulation {
     float bumpSeverity_ = 0;
     float signalPhase(float position) const;
     CollisionEvent impact_;
+    int rescueTicks_ = 0;
+    float recovery_ = 0;
+    std::array<TrafficCall, 24> trafficCalls_{};
+    void updateTrafficCall(Rider& rider, float dt);
     void placeGroup(int slot, int section);
     ArcadeScore score_;
     unsigned nextRiderId_ = 1;
@@ -156,6 +186,10 @@ public:
     Encounter encounterAt(int section) const;
     void startRide(RideMode mode, std::uint32_t seed = 2026);
     float protection() const { return protection_; }
+    float rescueTime() const { return rescueTicks_ / 120.f; }
+    RescuePosition rescuePosition() const;
+    bool rescuing() const { return impact_.kind == ImpactKind::MotorVehicle && rescueTime() < rescueSeconds; }
+    const std::array<TrafficCall, 24>& trafficCalls() const { return trafficCalls_; }
     int collisions() const { return collisions_; }
     RouteResult result() const { return result_; }
 

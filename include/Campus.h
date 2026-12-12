@@ -47,6 +47,12 @@ inline constexpr int algebraArrival = (algebraBlocks.size() - 1) * campusBlockMe
 inline constexpr std::array<int, 10> lunchBlocks{{20,19,17,6,5,4,3,2,1,14}};
 inline constexpr int lunchArrival = 9 * campusBlockMetres + 12;
 inline constexpr float lunchEarlyCrossing = 84.f;
+inline constexpr float lunchSecondCrossing = 172.f;
+inline constexpr int lunchFirstArm = 1;   // World +X is rider-left.
+inline constexpr int lunchSecondArm = -1;
+inline constexpr std::array<float, 3> lunchBikeBay{{128.f,132.f,136.f}};
+inline constexpr float campusRoadHalfWidth = 3.3f;
+inline constexpr float lunchArmEndX = 24.f;
 inline constexpr float lunchJunction = 8 * campusBlockMetres + 13;
 inline constexpr float lunchParkingX = -4.42f;
 inline constexpr std::array<float, 2> lunchBumps{{156.f, 190.f}};

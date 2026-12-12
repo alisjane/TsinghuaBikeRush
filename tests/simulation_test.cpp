@@ -400,6 +400,22 @@ void lunchDeltaChecks() {
         if (speed > 5) check(s.player.speed < 8, "Fast bump crossing should briefly slow the bike");
         else check(s.player.speed >= speed, "Controlled bump crossing should retain speed");
     }
+    for (float bump : lunchBumps) {
+        float retained[3]{};
+        for (int i = 0; i < 3; ++i) {
+            Simulation speedCheck;
+            speedCheck.startRide(RideMode::Lunch);
+            const float initialSpeed = 5.f + i*2.5f;
+            speedCheck.player.z = bump-.015f;
+            speedCheck.player.speed = initialSpeed;
+            speedCheck.update(1.f/120,{0,i==2,false,false});
+            retained[i] = speedCheck.player.speed/initialSpeed;
+            check(speedCheck.collisions() == 0, "Bumps preserve all three hearts");
+        }
+        check(retained[0] > .99f && retained[1] > retained[2] && retained[1] < retained[0] &&
+              near(retained[2],.65f,.005f), "Each bump must increase the penalty smoothly up to 35 percent");
+    }
+
     Simulation s;
     s.startRide(RideMode::Lunch);
     for(auto& rider:s.traffic) rider.active=false;
@@ -410,7 +426,22 @@ void lunchDeltaChecks() {
         s.update(1.f/60,{0,false,false,true});
         const Signal signal = s.junctionSignal(lunchJunction);
         for (const Rider& rider : s.traffic) {
-            if (!rider.active || std::abs(rider.x) > 6.f ||
+            if (rider.active && rider.spawnZ == lunchJunction && rider.id >= 10000 && rider.id < 19500) {
+                const float halfWidth = rider.vehicle == Vehicle::None ? .36f : vehicleWidth/2;
+                check(std::abs(rider.z-lunchJunction)+halfWidth < 2.55f,
+                      "Crossing vehicles and bicycles must stay inside the paved four-way arm");
+                for (const Rider& other : s.traffic) {
+                    if (!other.active || other.id <= rider.id || other.id >= 19500 ||
+                        other.spawnZ != lunchJunction) continue;
+                    const float otherWidth = other.vehicle == Vehicle::None ? .36f : vehicleWidth/2;
+                    const float halfLength = rider.vehicle == Vehicle::None ? .85f : vehicleLength(rider.vehicle)/2;
+                    const float otherLength = other.vehicle == Vehicle::None ? .85f : vehicleLength(other.vehicle)/2;
+                    check(std::abs(rider.x-other.x) >= halfLength+otherLength ||
+                          std::abs(rider.z-other.z) >= halfWidth+otherWidth,
+                          "Scheduled crossings must not put two visible vehicles inside each other");
+                }
+            }
+            if (!rider.active || std::abs(rider.x) > 6.f || rider.id < 10000 || rider.id > 19500 ||
                 rider.junctionMotion == JunctionMotion::Road) continue;
             const float halfReach = rider.vehicle == Vehicle::None ? .63f : vehicleLength(rider.vehicle)/2 + .29f;
             if (std::abs(rider.x) > 2.73f + halfReach) continue;
@@ -442,17 +473,130 @@ void lunchDeltaChecks() {
         }
     }
 
+    // Isolate a delivery pair so an authored oncoming rider cannot block this maneuver.
+    s.startRide(RideMode::Lunch);
+    s.player.speed = 0;
+    for (Rider& rider : s.traffic) {
+        rider.active = false;
+        rider.id = 7000;
+    }
+    s.traffic[0] = Rider{0,13,2.5f};
+    s.traffic[0].id = 7001;
+    s.traffic[1] = Rider{0,6,7.8f};
+    s.traffic[1].id = 7002;
+    s.traffic[1].personality = Personality::Delivery;
+    bool passed = false, rang = false, dustStayed = false;
+    float firstDustZ = 0;
+    bool dustSeen = false;
+    for (int frame = 0; frame < 6*60; ++frame) {
+        s.update(1.f/60,{0,false,false,true});
+        const Rider& delivery = s.traffic[1];
+        passed |= delivery.z > s.traffic[0].z && delivery.state == TrafficState::Passing &&
+                  delivery.deliveryBurst > 0 && delivery.x > 1.f;
+        const DeliveryDust& puff = delivery.dust[0];
+        if (puff.remaining > 0 && !dustSeen) {
+            firstDustZ = puff.z;
+            dustSeen = true;
+        }
+        dustStayed |= puff.remaining > 0 && near(puff.z,firstDustZ) && delivery.z > firstDustZ + 1.15f;
+        for (const TrafficCall& call : s.trafficCalls())
+            rang |= !call.horn && call.remaining > 0 && call.riderId == 7002;
+    }
+    check(passed && rang && dustStayed,
+          "A delivery overtake must kick up world-space dust and start a source-linked bell");
+
+    for (float junction : {lunchEarlyCrossing,lunchSecondCrossing}) {
+        s.startRide(RideMode::Lunch);
+        s.player.z = junction-4.5f;
+        s.player.speed = 0;
+        run(s,60,420,{0,false,false,true});
+        check(s.junctionSignal(junction) == Signal::Go, "Both side junctions must offer a recurring opening");
+        for (int frame = 0; frame < 4*60 && s.player.z < junction+5.f && s.result()==RouteResult::Riding; ++frame)
+            s.update(1.f/60,{0,true,false,false});
+        check(s.player.z >= junction+5.f && s.collisions() == 0,
+              "The straight line through each side-arm opening must be traversable");
+    }
+
     // Approach the earlier crossing late, then put the rider in the crossing body.
     s.startRide(RideMode::Lunch);
     s.player.speed = 0;
     run(s,60,24*60,{0,false,false,true});
     check(s.junctionSignal(lunchEarlyCrossing) == Signal::Prepare,
           "Waiting far away must not consume the earlier car's wave");
-    s.player.z = lunchEarlyCrossing;
-    for (int frame = 0; frame < 4*60 && s.collisions() == 0; ++frame)
+    s.player.z = lunchEarlyCrossing + 1.f;
+    for (int frame = 0; frame < 4*60 && s.result() == RouteResult::Riding; ++frame)
+        s.update(1.f/60,{frame < 32 ? -1 : 0,false,false,true});
+    check(s.collisions() == 1 && s.traffic[s.impact().rider].vehicle == Vehicle::Car &&
+          s.impact().final && s.result() == RouteResult::Collision && s.rescuing(),
+          "An off-axis car turning after a late approach must end the mission on first contact");
+    const float crashTime = s.elapsed();
+    const float crashZ = s.player.z;
+    const float crashX = s.player.x;
+    const int vehicle = s.impact().rider;
+    const float trafficZ = s.traffic[vehicle].z;
+    const RescuePosition dispatch = s.rescuePosition();
+    run(s,60,80,{1,true,false,false});
+    check(s.rescuePosition().z > dispatch.z + 1.f, "The ambulance must advance toward the actual impact");
+    check(s.rescuing() && near(s.elapsed(),crashTime) && near(s.player.z,crashZ) &&
+          near(s.player.x,crashX) && !near(s.traffic[vehicle].z,trafficZ),
+          "Traffic should keep moving while the crash location and mission clock stay fixed");
+    run(s,60,245,{1,true,false,false});
+    check(!s.rescuing() && near(s.rescueTime(),rescueSeconds) && s.collisions() == 1,
+          "The rescue should lead to results after five seconds");
+
+    s.startRide(RideMode::Lunch);
+    s.player.speed = 0;
+    s.player.z = lunchJunction;
+    for (int frame = 0; frame < 3*60 && s.result() == RouteResult::Riding; ++frame)
         s.update(1.f/60,{0,false,false,true});
-    check(s.collisions() == 1 && s.traffic[s.impact().rider].vehicle == Vehicle::Car,
-          "A car entering after an arbitrarily late approach must collide in the rendered path");
+    check(s.impact().kind == ImpactKind::MotorVehicle && s.traffic[s.impact().rider].vehicle == Vehicle::Shuttle,
+          "A shuttle also ends the run on first impact");
+
+    s.startRide(RideMode::Lunch);
+    s.player.z = lunchSecondCrossing-5;
+    s.player.speed = 0;
+    run(s,60,10,{0,false,false,true});
+    bool rightArm = false;
+    for (const Rider& rider : s.traffic)
+        rightArm |= rider.active && rider.spawnZ == lunchSecondCrossing &&
+                    rider.personality == Personality::Delivery && rider.x < -12.f;
+    check(rightArm, "The 172 m side road must send turning traffic from the rider's right");
+    for (const Rider& rider : s.traffic)
+        check(!rider.active || !rider.obstacle, "Lunch parking is scenery beyond the road edge");
+
+    s.startRide(RideMode::Lunch);
+    s.traffic[0] = Rider{0,0,0};
+    s.traffic[0].id = 7900;
+    run(s,60,1);
+    check(s.collisions() == 1 && s.result() == RouteResult::Riding && s.protection() > 0,
+          "A surviving collision should briefly stop control without ending the ride");
+    s.traffic[0].active = false;
+    const float impactX = s.player.x;
+    run(s,60,5,{1,true,false,false});
+    check(near(s.player.x,impactX), "The brief impact stop must hold the player's position");
+    run(s,60,55,{1,true,false,false});
+    check(s.player.x < impactX - 1.f && s.result() == RouteResult::Riding,
+          "Normal input should resume automatically after the stumble");
+
+    // Approach a real shuttle in the first final wave and pass while the signal is still red.
+    s.startRide(RideMode::Lunch);
+    s.player.z = lunchJunction-4.f;
+    s.player.speed = 0;
+    run(s,60,220,{0,false,false,true});
+    bool honk = false;
+    for (const TrafficCall& call : s.trafficCalls()) honk |= call.remaining > 0 && call.horn && call.riderId != 0;
+    check(honk, "A nearby shuttle must start a source-linked visual honk");
+    for (int frame = 0; frame < 3*60 && s.player.z < lunchJunction+4.f && s.result() == RouteResult::Riding; ++frame)
+        s.update(1.f/60,{0,true,false,false});
+    check(s.player.z >= lunchJunction+4.f && s.collisions() == 0 &&
+          s.junctionSignal(lunchJunction) == Signal::Stop,
+          "A correctly timed line must allow passage through the active final wave before green");
+
+    s.startRide(RideMode::Lunch);
+    for (int frame = 0; frame < 35*60 && s.result() == RouteResult::Riding; ++frame)
+        s.update(1.f/60,{0,true,false,false});
+    check(s.result() == RouteResult::Collision && s.collisions() == 3 && s.player.z < lunchArrival,
+          "An unattended full-throttle ride must meet hazards across the route and fail before arrival");
 }
 
 void recordsChecks() {

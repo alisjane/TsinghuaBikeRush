@@ -88,3 +88,11 @@
 - Scripted keyboard and mouse input through the Raylib game loop completed Algebra in 41.78 s with no hits and Lunch in 47.58 s with two hits. The replay attempted the locked mission, visited the tutorial, displayed the first unlock, captured both vehicle types and the airborne bump, saved both results, opened Records, and ran the collision failure branch. It read the two records back from the isolated save file.
 - Intel macOS Debug, Release and graphics-free CTest passed. Physical-input playtesting, Windows, and a measured architectural survey remain open. The local evidence directory is `build/corrective-evidence/`. Its captures use the 1280×720 game layout and the 2560×1440 Retina framebuffer.
 - Additional scripted UI checks confirmed title hover and press, drag-out cancellation, locked-card keyboard skipping, and pause and resume with both mouse and keyboard. Renderer checks captured TIME'S UP and NEW BEST TIME. The Lunch trace recorded both vehicles entering view and zero visible removals for authored crossing actors. A separate Algebra replay verified the extended crossing exit with zero visible removals.
+
+## Relentless Challenge
+
+Implemented the approved consolidated design and the additional visual requirements. The Lunch route retains its length and arrival sequence while adding the opposite-side T-junctions, a four-way final intersection, deterministic avenue congestion, curbside parking, smoother bumps, and a five-second vehicle rescue. High-score records use horizontal cards and a confirmed reset. See the [requirement-by-requirement verification](docs/design/VERIFICATION.md).
+
+## Source and evidence audit
+
+Inspected the consolidated specification, approved addendum, and visual follow-ups against the working code. Rebuilt Zijing Canteen’s connected curved surfaces and enlarged the gold sign. Reworked the forecourt and arrival camera, and removed the rendered road behind the canteen. Delivery dust now persists at actual rear-wheel positions and the guide shows a moving pass and two bump speeds. Junction paths stay within the paved arms, merging riders join regular traffic, and road cyclists yield near the ambulance. The [audit checklist](docs/design/IMPLEMENTATION_AUDIT.md) tracks initial gaps, code changes, and fresh gameplay evidence.

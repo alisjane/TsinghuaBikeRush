@@ -1,6 +1,6 @@
 # Tsinghua Bike Rush · V0.7
 
-A silent C++17 arcade cycling game. Reach Sixth Teaching Building in 55 seconds to unlock the harder 65-second ride to Zijing Canteen. Three distinct collisions end the ride. The main menu includes a six-page illustrated guide and separate high scores and best times for both missions.
+A silent C++17 arcade cycling game. Reach Sixth Teaching Building in 55 seconds to unlock the harder 65-second ride to Zijing Canteen. Three ordinary collisions end the ride. In Lunch Frenzy, a car or shuttle impact ends it immediately. The main menu includes a six-page illustrated guide and separate high scores and best times for both missions.
 
 ## Before you build
 
@@ -82,14 +82,15 @@ Two missions are playable. Late for Linear Algebra is available immediately. Fin
 
 - Mission and endless rides read a shared 32-block campus definition. Algebra and Lunch each use an authored list of blocks and an arrival position. Lunch compresses the return trip into a forward ride with a descending block sequence and a final canteen connection. The main riding corridor is a compressed circuit. Side roads carry simulated cyclists at three junctions, and the player rides along the main corridor. See the [Tsinghua campus map](https://www.tuiir.tsinghua.edu.cn/lxwm.htm) and [Great Auditorium reference](https://www.arts.tsinghua.edu.cn/en/info/1124/1623.htm).
 - Countdown and pause hold the simulation still. Once a ride is active, movement, traffic, countdown, and camera follow use the 120 Hz simulation. A long frame contributes at most 250 ms of gameplay. Arrival stops the timer before the dismount sequence.
-- Lunch traffic repeats on retry. Steer around slow cyclists and parked bikes, leave room for walkers and merging delivery e-bikes, and brake before the striped rubber bumps. Roll over at up to 18 km/h to minimize the bounce. A fast hit lifts and slows the bicycle while preserving hearts.
-- The first side street and Canteen Chaos start their cycles when you approach. At Canteen Chaos, a shuttle and cyclists cross, then cars and e-bikes, then mixed traffic with a pedestrian. Brake at the stop line and check both ways on green. Safe gaps recur while the clock keeps counting down.
-- A valid collision reduces speed by 32% and grants 1.1 seconds of protection. The impact wobbles the rider, breaks a pixel heart, and resets the score combo. Hold accelerate to recover speed.
+- Lunch traffic repeats on retry. Steer around slow cyclists, leave room for walkers and overtaking delivery e-bikes, and brake before the striped rubber bumps. Parked bicycles sit behind a curb on rider-left. Roll over at up to 18 km/h to minimize the bounce. A fast hit lifts and slows the bicycle while preserving hearts.
+- Lunch has a left-side T-junction at 84 m, a right-side T-junction at 172 m, and the four-way Canteen Chaos junction at 205 m. Continue straight through each and look for natural gaps. Vehicles can honk and cyclists can ring their bells through silent, temporary comic overlays.
+- A valid collision reduces speed by 32% and grants 1.1 seconds of protection. The impact wobbles the rider, breaks a pixel heart, and resets the score combo. Lunch restores control automatically after a surviving impact. A car or shuttle impact starts the ambulance sequence while the rest of the traffic continues moving.
 - Teaching Six is on the right at the end of the route. Follow the road to the marked entrance frontage. The game parks the bicycle and runs Mochi–Pebble to the door after time stops.
-- Records lead with high score and its associated rank. A faster finish can improve best time independently. Results briefly show NEW RECORD when the score improves or NEW BEST TIME when only time improves.
+- Records lead with high score and its associated rank. A faster finish can improve best time independently. Results briefly show NEW RECORD when the score improves or NEW BEST TIME when only time improves. RESET RECORDS requires confirmation and clears both missions’ records and relocks Lunch Frenzy.
 - `bike-rush-algebra-v07.txt` in the launch directory stores records. `BIKERUSH 2` keeps the four mission times and two endless values, followed by four score/rank pairs. `BIKERUSH 1` saves keep their times and unlock status and start with empty high scores. A successful improvement writes a temporary file before replacing the previous record. Missing or malformed files start with empty records.
-- Geometry uses procedural shapes and cached dorm meshes. The gate retains stroke-built Chinese lettering. Other location captions use English or Romanized names. Reference photographs are research material. The game loads no external art or audio.
+- Geometry uses procedural shapes and cached dorm meshes. The gate and Zijing Canteen use stroke-built Chinese lettering. Reference photographs are research material. The game loads no external art or audio.
 - The records file needs a writable launch directory. Launch from the project root as shown above to keep using the same records file. A failed save is displayed on the results screen.
+- The [approved design and verification notes](docs/design/CONSOLIDATED_SPECIFICATION.md) describe Lunch Frenzy’s Relentless Challenge.
 - The [course materials](ACADEMIC_STATUS.md) document the architecture, test cases, demonstration evidence, and contribution review.
 
 ## V0.6 campus connections

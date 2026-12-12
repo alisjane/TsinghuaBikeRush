@@ -11,7 +11,7 @@
 #include <string_view>
 
 namespace {
-enum class Screen { Title, Missions, Brief, Ride, Controls, Records };
+enum class Screen { Title, Missions, Brief, Ride, Controls, Records, ResetRecords };
 constexpr Color ink = arcadeInk;
 constexpr Color paper = arcadePaper;
 constexpr Color accent = arcadeViolet;
@@ -75,47 +75,83 @@ void routeDetails(const Route& route, Rectangle box, int offset, bool brief = fa
     DrawText(TextFormat("%d seconds",route.seconds),int(box.x+41),int(box.y+offset+27),18,ink);
     if (brief) {
         pixelHeart(int(box.x+19),int(box.y+offset+57),2,{201,75,103,255});
-        DrawText("Three collisions end the ride.",int(box.x+41),int(box.y+offset+54),18,ink);
+        DrawText(route.destination == Zone::Zijing ? "Three hits or a vehicle crash end the ride." :
+                                                     "Three collisions end the ride.",
+                 int(box.x+41),int(box.y+offset+54),17,ink);
     }
 }
 
-void drawCards(const Renderer& renderer, const Records& records, int selected, bool recordScreen) {
+Rectangle recordAction(int index) {
+    return {GetScreenWidth()*.5f - 205 + index*214,582,196,40};
+}
+
+void drawRecords(const Renderer& renderer, const Records& records, int selected, bool resetFailed) {
+    const float center = GetScreenWidth()*.5f;
+    arcadePanel({center-236,78,472,58},paper);
+    centered("RECORDS",94,30);
+    for (int i = 0; i < 2; ++i) {
+        const RideMode mode = i == 0 ? RideMode::Class : RideMode::Lunch;
+        const float y = 161.f+i*198.f;
+        const float left = center-415;
+        arcadePanel({left,y,830,174},i == 0 ? Color{248,231,255,255} : Color{220,246,228,255});
+        renderer.drawDestination(mode,{left+22,y+22,264,131});
+        const float details = left+310;
+        DrawText(campusRoute(mode).title,int(details),int(y+28),24,ink);
+        DrawText("HIGH SCORE",int(details),int(y+68),17,accent);
+        DrawText(records.missionScores[i] ? TextFormat("%06d",records.missionScores[i]) : "--",
+                 int(details),int(y+91),35,ink);
+        DrawText(records.missionSeconds[i] > 0 ? TextFormat("BEST TIME   %.2f s",records.missionSeconds[i])
+                                               : "BEST TIME   --",int(details),int(y+137),16,accent);
+        const char rank[]{records.missionGrades[i],'\0'};
+        arcadeWord(rank,int(left+694),int(y+49),83,accent);
+    }
+    arcadeButton(recordAction(0),"MENU",selected==0,UiIcon::Home);
+    arcadeButton(recordAction(1),"RESET RECORDS",selected==1);
+    if (resetFailed) centered("Could not save. Your records are still available.",638,18);
+}
+
+Rectangle resetChoice(int index) {
+    return {GetScreenWidth()*.5f - 205 + index*214,399,196,40};
+}
+
+void drawResetConfirmation(int selected) {
+    const float x = GetScreenWidth()*.5f;
+    arcadePanel({x-316,201,632,281},paper);
+    centered("RESET RECORDS?",229,32);
+    centered("Clear both missions' high scores and best times?",305,20);
+    centered("Lunch Frenzy will be locked again.",341,21,accent);
+    arcadeButton(resetChoice(0),"CANCEL",selected==0,UiIcon::Back);
+    arcadeButton(resetChoice(1),"RESET RECORDS",selected==1);
+}
+
+void drawCards(const Renderer& renderer, const Records& records, int selected) {
     const float center = GetScreenWidth() * .5f;
     arcadePanel({center-248,91,496,61},paper);
-    centered(recordScreen ? "RECORDS" : "SELECT YOUR DIFFICULTY",109,30);
+    centered("SELECT YOUR DIFFICULTY",109,30);
     for (int i=0;i<2;++i) {
         const RideMode mode = i == 0 ? RideMode::Class : RideMode::Lunch;
         const Route& route = campusRoute(mode);
         const Rectangle card = missionCard(i);
-        const bool locked = !recordScreen && i == 1 && !records.lunchUnlocked();
-        const bool hover = !locked && !recordScreen && CheckCollisionPointRec(GetMousePosition(),card);
+        const bool locked = i == 1 && !records.lunchUnlocked();
+        const bool hover = !locked && CheckCollisionPointRec(GetMousePosition(),card);
         const Color fill = locked ? Color{224,221,235,255} :
                            hover && arcadeHeld(card) ? Color{195,181,225,255} :
                            i == 0 ? Color{248,231,255,255} : Color{220,246,228,255};
         arcadePanel(card,fill);
-        if ((!recordScreen && selected == i) || hover)
+        if ((selected == i) || hover)
             DrawRectangleRoundedLinesEx(card,.26f,12,hover ? 4.f : 3.f,accent);
         renderer.drawDestination(mode,{card.x+19,card.y+67,373,169},locked);
         cardText(route.title,card,26,24);
-        if (recordScreen) {
-            const int score = records.missionScores[i];
-            cardText("HIGH SCORE",card,250,17,accent);
-            cardText(score ? TextFormat("%06d   /   %c",score,records.missionGrades[i]) : "--",card,273,29);
-            cardText(records.missionSeconds[i] > 0 ? TextFormat("Best time   %.2f s",records.missionSeconds[i])
-                                                   : "Best time   --",card,317,17);
-        } else {
-            routeDetails(route,card,252);
-            const Rectangle badge{card.x+286,card.y+272,103,35};
-            DrawRectangleRounded(badge,.3f,8,locked ? Fade(accent,.17f) : i == 0 ? arcadeMint : arcadeGold);
-            cardText(i == 0 ? "NORMAL" : "HARD",badge,9,16);
-            if (locked) {
-                arcadeIcon(UiIcon::Lock,{card.x+28,card.y+329},accent);
-                DrawText("Finish Algebra to unlock",int(card.x+43),int(card.y+321),16,accent);
-            }
+        routeDetails(route,card,252);
+        const Rectangle badge{card.x+286,card.y+272,103,35};
+        DrawRectangleRounded(badge,.3f,8,locked ? Fade(accent,.17f) : i == 0 ? arcadeMint : arcadeGold);
+        cardText(i == 0 ? "NORMAL" : "HARD",badge,9,16);
+        if (locked) {
+            arcadeIcon(UiIcon::Lock,{card.x+28,card.y+329},accent);
+            DrawText("Finish Algebra to unlock",int(card.x+43),int(card.y+321),16,accent);
         }
     }
-    arcadeButton(missionChoice(2),recordScreen ? "MENU" : "BACK",recordScreen || selected==2,
-                 recordScreen ? UiIcon::Home : UiIcon::Back);
+    arcadeButton(missionChoice(2),"BACK",selected==2,UiIcon::Back);
 }
 
 void drawBrief(RideMode mode, int selected) {
@@ -126,7 +162,7 @@ void drawBrief(RideMode mode, int selected) {
     const Rectangle details{GetScreenWidth()*.5f-171,400,342,91};
     routeDetails(route,details,0,true);
     centered(mode == RideMode::Class ? "Zijing Student Dormitory to the Teaching Buildings"
-                                   : "Teaching Buildings to Zijing Canteen via the sports field",510,16);
+                                   : "RELENTLESS CHALLENGE",510,16);
 }
 
 constexpr int tutorialCount = 6;
@@ -178,7 +214,7 @@ void drawTutorial(int page,const Renderer& renderer,float time) {
             const int cx=int(x)+(i-2)*112;
             DrawText(labels[i],cx-MeasureText(labels[i],15)/2,280,15,accent);
         }
-        centered("Delivery e-bikes merge diagonally. Fast cyclists commit to passes.",315,16);
+        centered("Delivery e-bikes overtake with speed streaks and dust.",315,16);
         centered("Distracted riders drift. Leisure riders keep a steady pace.",345,16);
         centered("Controllers raise a red paddle while crossing traffic moves.",375,16);
         centered("Watch for social riders traveling together.",405,16);
@@ -186,27 +222,21 @@ void drawTutorial(int page,const Renderer& renderer,float time) {
         renderer.drawTrafficGuide(x-280,182,time,true);
         DrawText("Campus shuttle",int(x-196),291,18,accent);
         DrawText("Car",int(x+129),291,18,accent);
-        centered("Shuttles take longer to clear the crossing.",343,18);
+        centered("A hit from a car or shuttle ends Lunch Frenzy.",343,18);
         centered("Cars can enter from either side. Look both ways.",377,18);
-        centered("Give turning e-bikes and crossing walkers room.",411,18);
+        centered("Watch for turns, walkers, and comic honks and bells.",411,18);
     } else if (page == 4) {
         centered("NICE OVERTAKE!    CLOSE CALL!    x3",221,25,accent);
         centered("Safe overtakes and clean crossings build a combo.",316,19);
         centered("Close passes earn more points.",353,19);
         centered("A collision breaks your combo.",390,19);
     } else {
-        constexpr Color tones[]{Color{201,75,103,255},arcadeGold,arcadeMint};
-        constexpr const char* signals[]{"STOP","WAIT","GO"};
-        for (int i=0;i<3;++i) {
-            const int cx=int(x)-108+i*108;
-            DrawCircle(cx,229,19,tones[i]);
-            DrawText(signals[i],cx-MeasureText(signals[i],17)/2,256,17,ink);
-        }
-        centered("Brake before the stop line. A safe gap comes around again.",313,17);
-        centered("Check both directions before you enter on green.",343,17);
-        for (int i=0;i<12;++i) DrawRectangle(int(x)-126+i*21,378,20,9,i%2 ? arcadeGold : ink);
-        centered("Slow to 18 km/h for the gentlest ride over a speed bump.",403,17);
-        centered("At speed, the bike jumps, wobbles and slows. You keep your hearts.",431,16);
+        renderer.drawBumpGuide(x-280,187,time);
+        DrawText("18 km/h",int(x-184),289,18,accent);
+        DrawText("36 km/h",int(x+111),289,18,accent);
+        centered("Speed bumps lift and slow the bike. Your hearts stay intact.",331,17);
+        centered("Brake for a gentler landing or before crossing traffic.",369,17);
+        centered("Look both ways and read the natural gaps.",404,17);
     }
     centered(TextFormat("%d / %d",page+1,tutorialCount),462,18);
     if (page>0) arcadeButton(tutorialButton(0),"BACK",false,UiIcon::Back);
@@ -253,6 +283,7 @@ int main(int argc, char** argv) {
     float failureTime = 0;
     float time = 0, backdrop = 0, goBanner = 0, arrival = -1;
     float perspective = 0.4f;
+    bool resetFailed = false;
 
     const auto navigate = [&](Screen next) {
         screen = next;
@@ -289,7 +320,7 @@ int main(int argc, char** argv) {
             if (IsKeyPressed(KEY_THREE)) perspective = 1;
             const bool riding = simulation.result() == RouteResult::Riding;
             const bool unlocking = pendingUnlock && arrival >= 2.9f;
-            const bool results = !riding && !unlocking && !clock.paused &&
+            const bool results = !riding && !simulation.rescuing() && !unlocking && !clock.paused &&
                 (simulation.result() == RouteResult::Arrived || failureTime >= failureReactionSeconds) &&
                 !(collision.event.final && !collision.finished()) &&
                 (simulation.result() != RouteResult::Arrived || arrival >= 2.9f);
@@ -298,6 +329,8 @@ int main(int argc, char** argv) {
                 unlockTime += dt;
                 if (unlockTime >= 4 || back || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) ||
                     arcadeClicked(arrivalSkip())) pendingUnlock = false;
+            } else if (simulation.rescuing()) {
+                // The crash presentation owns the scene until the ambulance leaves.
             } else if (!riding && simulation.result() != RouteResult::Arrived && failureTime < failureReactionSeconds &&
                        (back || IsKeyPressed(KEY_ENTER) || arcadeClicked(arrivalSkip()))) {
                 failureTime = failureReactionSeconds;
@@ -392,24 +425,44 @@ int main(int argc, char** argv) {
                 if (tutorialPage + 1 == tutorialCount) navigate(Screen::Title);
                 else ++tutorialPage;
             }
-        } else if (screen == Screen::Records &&
-                   (back || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) || arcadeClicked(missionChoice(2)))) {
-            navigate(Screen::Title);
+        } else if (screen == Screen::Records) {
+            if (back) navigate(Screen::Title);
+            else if (choose(2,selected,recordAction)) {
+                if (selected == 0) navigate(Screen::Title);
+                else navigate(Screen::ResetRecords);
+            }
+        } else if (screen == Screen::ResetRecords) {
+            if (back) navigate(Screen::Records);
+            else if (choose(2,selected,resetChoice)) {
+                if (selected == 1) {
+                    Records cleared = records;
+                    for (int i = 0; i < 2; ++i) {
+                        cleared.missionSeconds[i] = 0;
+                        cleared.missionScores[i] = 0;
+                        cleared.missionGrades[i] = '-';
+                    }
+                    resetFailed = !cleared.save(recordPath);
+                    if (!resetFailed) records = cleared;
+                }
+                navigate(Screen::Records);
+            }
         }
 
         if (screen != Screen::Ride) {
             backdrop += dt;
-            background.update(dt, {0, false, false});
+            background.update(dt*.3f, {0, false, false});
             if (background.result() != RouteResult::Riding || background.player.z > 29) background.startRoute();
         }
         BeginDrawing();
         if (screen == Screen::Ride) {
-            if (drawIn3D || arrival >= 0) renderer.draw3D(simulation, simulation.cameraX(), time, perspective, collision, arrival);
+            if (drawIn3D || arrival >= 0 || simulation.impact().kind == ImpactKind::MotorVehicle) renderer.draw3D(simulation, simulation.cameraX(), time, perspective, collision, arrival);
             else renderer.draw2D(simulation, simulation.cameraX(), time);
             const bool unlocking = pendingUnlock && arrival >= 2.9f;
-            const bool reacting = simulation.result() != RouteResult::Riding &&
+            const bool reacting = !simulation.rescuing() && simulation.impact().kind != ImpactKind::MotorVehicle &&
+                                  simulation.result() != RouteResult::Riding &&
                                   simulation.result() != RouteResult::Arrived && failureTime < failureReactionSeconds;
-            renderer.drawHud(simulation,collision,recordUpdate,saveFailed,arrival,resultTime,!unlocking && !reacting,selected);
+            renderer.drawHud(simulation,collision,recordUpdate,saveFailed,arrival,resultTime,!unlocking && !reacting && !simulation.rescuing(),selected);
+            if (!clock.paused) renderer.drawTrafficCalls(simulation,perspective,!drawIn3D);
             if (unlocking || reacting) {
                 const float x = GetScreenWidth()*.5f;
                 arcadePanel({x-306,245,612,162},unlocking ? arcadeMint : paper);
@@ -441,12 +494,20 @@ int main(int argc, char** argv) {
                          288, 60, accent);
             }
         } else {
-            renderer.draw3D(background,0,backdrop,perspective,{},-1,nullptr,screen!=Screen::Title);
+            const float drift = screen == Screen::Title ? .65f*std::sin(backdrop*.42f) : 0.f;
+            renderer.draw3D(background,drift,backdrop,perspective,{},-1,nullptr,true);
             if (screen == Screen::Title) {
                 const char* items[]{"Start Game", "How to Play", "Records", "Exit"};
                 menu("TSINGHUA BIKE RUSH", items, 4, selected, "You're probably late.");
-            } else if (screen == Screen::Missions || screen == Screen::Records)
-                drawCards(renderer,records,selected,screen==Screen::Records);
+            } else if (screen == Screen::Missions)
+                drawCards(renderer,records,selected);
+            else if (screen == Screen::Records || screen == Screen::ResetRecords) {
+                drawRecords(renderer,records,selected,resetFailed);
+                if (screen == Screen::ResetRecords) {
+                    DrawRectangle(0,0,GetScreenWidth(),GetScreenHeight(),Fade(ink,.53f));
+                    drawResetConfirmation(selected);
+                }
+            }
             else if (screen == Screen::Brief) drawBrief(mode, selected);
             else if (screen == Screen::Controls) drawTutorial(tutorialPage,renderer,backdrop);
         }
