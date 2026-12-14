@@ -2,7 +2,7 @@
 
 ## Revision 2.0 addendum
 
-The current executable has two missions, distinct failures, persistent high scores with ranks, and independent best times. The earlier sections record the project checkpoints. For current requirements, procedures, captures and verification coverage, use the [design package](docs/design/TBR-DR-01_Final/README.md), [manual](README.md), and [runtime register](docs/design/TBR-DR-01_Runtime.md).
+The current executable has two missions, distinct failures, persistent high scores with ranks, and independent best times. The earlier sections record the project checkpoints. For current requirements, procedures, captures and verification coverage, use the [design package](../design/TBR-DR-01_Final/README.md), [manual](../../README.md), and [runtime register](../design/TBR-DR-01_Runtime.md).
 
 The implementation keeps the existing C++17 simulation, renderer and file-backed records modules. The renderer caches vertex-colored canopy geometry and fixed destination images. It draws tutorial and result character poses from the same procedural models as gameplay. The delivery pass retains a leader ID while the rider uses a checked adjacent lane. Visual effects emit on fixed steps and age independently of the wheel positions. Ordinary falls use the recorded contact location for their initial pose, then blend back to the simulated bicycle. Record migration reads version 1 times and writes version 2 scores, ranks and times.
 
@@ -56,9 +56,9 @@ Wheel phase comes from travel distance. Each pedal and shoe shares one crank-pha
 
 ## User manual and test record
 
-[README.md](README.md) contains setup, launch, controls, route and file locations. [GAME_RULES.md](GAME_RULES.md) describes timing and failure. Play is on the main corridor. Steering is continuous, Space stops forward travel while the mission timer continues, and pause freezes gameplay.
+[README.md](../../README.md) contains setup, launch, controls, route and file locations. [GAME_RULES.md](../specifications/GAME_RULES.md) describes timing and failure. Play is on the main corridor. Steering is continuous, Space stops forward travel while the mission timer continues, and pause freezes gameplay.
 
-CTest covers movement and braking, timer and pause, traffic, collision protection and failure, arrival and retry, and records. See the [submission screenshots](submission/evidence/), [scripted screen recording](submission/evidence/software-demo.gif), and [verification record](PROGRESS.md). The local build also contains the [full-resolution captures and replay logs](build/macos-v07-release/evidence/submission/verified/). Team review and individual defenses remain pending.
+CTest covers movement and braking, timer and pause, traffic, collision protection and failure, arrival and retry, and records. See the [submission screenshots](../../submission/evidence/), [scripted screen recording](../../submission/evidence/software-demo.gif), and [verification record](../specifications/PROGRESS.md). The local build also contains the [full-resolution captures and replay logs](../../build/macos-v07-release/evidence/submission/verified/). Team review and individual defenses remain pending.
 
 ## Summary and AI contributions
 
@@ -72,7 +72,7 @@ The completion passes restored the Space input path, joined procedural streets i
 | Ride, emergency stop and arrival | CTest exercises the simulation. The demo enters the ride through the actual menu loop and captures braking, the entrance approach, the dismount, results, retry and pause. It writes the best time to an initially empty record file in the evidence directory. |
 | Failure branches and records | CTest passed timeout, third-impact, temporary-protection and record round-trip checks. The demo captures the broken-heart animation on retry. |
 | Architecture and presentation | The final views show a planted residential street and avenue, sports and Teaching Six. The C1 inspection stills show the full field, four courts and building massing. |
-| Performance | The seed-42 render benchmark reports ordinary and congested frame times at 1280×720 logical and 2560×1440 framebuffer resolution. See the current run in the [verification record](PROGRESS.md). |
+| Performance | The seed-42 render benchmark reports ordinary and congested frame times at 1280×720 logical and 2560×1440 framebuffer resolution. See the current run in the [verification record](../specifications/PROGRESS.md). |
 
 Each teammate can use one of these defense prompts aligned to their actual contribution.
 
@@ -109,4 +109,4 @@ AI assistance covered traffic diagnosis and implementation, render and UI edits,
 
 The approved Lunch design adds two one-sided junctions and a final four-way junction. Deterministic approach timers and authored turning paths keep traffic reproducible. The existing simulation owns collision state and the mission clock. A separate rescue tick count advances traffic while preserving the impact location and the recorded result. Delivery overtaking chooses a clear lane and remains committed until the rider passes its leader. Each comic effect holds a rider ID and lifetime, and the renderer projects it after the HUD.
 
-AI assistance covered the route and traffic changes, procedural landmark and rescue art, Records confirmation, test coverage, and verification. During the individual defense, a teammate can explain the turning-path tangent and collision heading, the rescue clock, or how canceled and committed record resets affect the save. Detailed results and architectural sources are in the [verification record](docs/design/VERIFICATION.md).
+AI assistance covered the route and traffic changes, procedural landmark and rescue art, Records confirmation, test coverage, and verification. During the individual defense, a teammate can explain the turning-path tangent and collision heading, the rescue clock, or how canceled and committed record resets affect the save. Detailed results and architectural sources are in the [verification record](../design/VERIFICATION.md).

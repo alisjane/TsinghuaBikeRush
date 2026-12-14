@@ -71,7 +71,7 @@ On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts i
 
 ## Routes, traffic, and timing
 
-Two missions are playable. Choose **Start Game**, browse the destination carousel, and choose **Select Mission** to read the briefing. Late for Linear Algebra is available immediately. Finish Algebra once to unlock Lunch Frenzy. Existing valid Algebra records unlock it on startup. Other route rows describe legacy modes kept in the simulation. See [the vertical slice audit](V07_AUDIT.md) and pass `--traffic-log PATH` when launching to record traffic events.
+Two missions are playable. Choose **Start Game**, browse the destination carousel, and choose **Select Mission** to read the briefing. Late for Linear Algebra is available immediately. Finish Algebra once to unlock Lunch Frenzy. Existing valid Algebra records unlock it on startup. Other route rows describe legacy modes kept in the simulation. See [the vertical slice audit](docs/specifications/V07_AUDIT.md) and pass `--traffic-log PATH` when launching to record traffic events.
 
 | Mission | Destination | Distance | Deadline |
 | --- | --- | ---: | ---: |
@@ -92,7 +92,7 @@ Two missions are playable. Choose **Start Game**, browse the destination carouse
 - Geometry uses procedural shapes and cached dorm meshes. The gate and Zijing Canteen use stroke-built Chinese lettering. Reference photographs are research material. The game loads no external art or audio.
 - The records file needs a writable launch directory. Launch from the project root as shown above to keep using the same records file. A failed save is displayed on the results screen.
 - The [approved design](docs/design/TBR-DR-01_Final/DESIGN_REFERENCE.md) governs both missions. The [runtime register](docs/design/TBR-DR-01_Runtime.md) links the current captures and reads the evidence against the acceptance checklist.
-- The [course materials](ACADEMIC_STATUS.md) document the architecture, test cases, demonstration evidence, and contribution review.
+- The [course materials](docs/academic/ACADEMIC_STATUS.md) document the architecture, test cases, demonstration evidence, and contribution review.
 
 ## V0.6 campus connections
 

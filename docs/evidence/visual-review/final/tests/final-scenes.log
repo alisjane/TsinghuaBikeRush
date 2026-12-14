@@ -1,0 +1,502 @@
+INFO: Initializing raylib 5.5
+INFO: Platform backend: DESKTOP (GLFW)
+INFO: Supported raylib modules:
+INFO:     > rcore:..... loaded (mandatory)
+INFO:     > rlgl:...... loaded (mandatory)
+INFO:     > rshapes:... loaded (optional)
+INFO:     > rtextures:. loaded (optional)
+INFO:     > rtext:..... loaded (optional)
+INFO:     > rmodels:... loaded (optional)
+INFO:     > raudio:.... loaded (optional)
+INFO: DISPLAY: Device initialized successfully
+INFO:     > Display size: 1440 x 900
+INFO:     > Screen size:  1280 x 720
+INFO:     > Render size:  1280 x 720
+INFO:     > Viewport offsets: 0, 0
+INFO: GLAD: OpenGL extensions loaded successfully
+INFO: GL: Supported extensions count: 45
+INFO: GL: OpenGL device information:
+INFO:     > Vendor:   Intel Inc.
+INFO:     > Renderer: Intel(R) UHD Graphics 617
+INFO:     > Version:  4.1 INTEL-22.5.15
+INFO:     > GLSL:     4.10
+INFO: GL: VAO extension detected, VAO functions loaded successfully
+INFO: GL: NPOT textures extension detected, full NPOT textures supported
+INFO: GL: DXT compressed textures supported
+INFO: PLATFORM: DESKTOP (GLFW - Cocoa): Initialized successfully
+INFO: TEXTURE: [ID 1] Texture loaded successfully (1x1 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 1] Default texture loaded successfully
+INFO: SHADER: [ID 1] Vertex shader compiled successfully
+INFO: SHADER: [ID 2] Fragment shader compiled successfully
+INFO: SHADER: [ID 3] Program shader loaded successfully
+INFO: SHADER: [ID 3] Default shader loaded successfully
+INFO: RLGL: Render batch vertex buffers loaded successfully in RAM (CPU)
+INFO: RLGL: Render batch vertex buffers loaded successfully in VRAM (GPU)
+INFO: RLGL: Default OpenGL state initialized successfully
+INFO: TEXTURE: [ID 2] Texture loaded successfully (128x128 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Default font loaded successfully (224 glyphs)
+INFO: SYSTEM: Working Directory: /Users/alisa/Downloads/TsinghuaBikeRush/build/tbr-v2-final/scenes
+INFO: TIMER: Target time per frame: 0.000 milliseconds
+Logical 1280x720 framebuffer 2560x1440
+INFO: VAO: [ID 2] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 3] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 4] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 5] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 6] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 7] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 8] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 9] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 10] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 11] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 12] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 13] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 14] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 15] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 16] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 17] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 18] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 19] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 20] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 21] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 22] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 23] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 24] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 25] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 26] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 27] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 28] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 29] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 30] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 31] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 32] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 33] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 34] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 35] Mesh uploaded successfully to VRAM (GPU)
+INFO: TEXTURE: [ID 3] Texture loaded successfully (1280x720 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 1] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 1] Framebuffer object created successfully
+INFO: TEXTURE: [ID 4] Texture loaded successfully (800x142 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 2] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 2] Framebuffer object created successfully
+INFO: TEXTURE: [ID 5] Texture loaded successfully (460x400 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 3] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 3] Framebuffer object created successfully
+INFO: TEXTURE: [ID 6] Texture loaded successfully (768x480 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 4] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 4] Framebuffer object created successfully
+INFO: TEXTURE: [ID 7] Texture loaded successfully (768x480 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 5] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 5] Framebuffer object created successfully
+INFO: FILEIO: [screens/S09b-algebra-timeout.png] File saved successfully
+INFO: FILEIO: [screens/S09b-algebra-timeout.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit1-00.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit1-00.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit1-08.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit1-08.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit1-16.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit1-16.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit1-24.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit1-24.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit1-32.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit1-32.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit1-40.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit1-40.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit1-48.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit1-48.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit1-56.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit1-56.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit1-78.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit1-78.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit2-00.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit2-00.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit2-08.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit2-08.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit2-16.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit2-16.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit2-24.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit2-24.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit2-32.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit2-32.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit2-40.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit2-40.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit2-48.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit2-48.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit2-56.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit2-56.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit2-78.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit2-78.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit3-00.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit3-00.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit3-08.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit3-08.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit3-16.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit3-16.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit3-24.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit3-24.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit3-32.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit3-32.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit3-40.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit3-40.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit3-48.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit3-48.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit3-56.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit3-56.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-hit3-78.png] File saved successfully
+INFO: FILEIO: [clips/algebra-hit3-78.png] Image exported successfully
+algebra isolated contacts 3, outcome 3
+INFO: FILEIO: [screens/S09a-algebra-third-hit.png] File saved successfully
+INFO: FILEIO: [screens/S09a-algebra-third-hit.png] Image exported successfully
+INFO: FILEIO: [screens/S09b-lunch-timeout.png] File saved successfully
+INFO: FILEIO: [screens/S09b-lunch-timeout.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit1-00.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit1-00.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit1-08.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit1-08.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit1-16.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit1-16.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit1-24.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit1-24.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit1-32.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit1-32.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit1-40.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit1-40.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit1-48.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit1-48.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit1-56.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit1-56.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit1-78.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit1-78.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit2-00.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit2-00.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit2-08.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit2-08.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit2-16.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit2-16.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit2-24.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit2-24.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit2-32.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit2-32.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit2-40.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit2-40.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit2-48.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit2-48.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit2-56.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit2-56.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit2-78.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit2-78.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit3-00.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit3-00.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit3-08.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit3-08.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit3-16.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit3-16.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit3-24.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit3-24.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit3-32.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit3-32.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit3-40.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit3-40.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit3-48.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit3-48.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit3-56.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit3-56.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-hit3-78.png] File saved successfully
+INFO: FILEIO: [clips/lunch-hit3-78.png] Image exported successfully
+lunch isolated contacts 3, outcome 3
+INFO: FILEIO: [screens/S09a-lunch-third-hit.png] File saved successfully
+INFO: FILEIO: [screens/S09a-lunch-third-hit.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-000.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-000.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-010.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-010.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-020.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-020.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-030.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-030.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-040.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-040.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-050.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-050.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-060.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-060.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-070.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-070.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-080.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-080.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-090.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-090.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-100.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-100.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-110.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-110.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-120.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-120.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-130.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-130.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-140.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-140.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-150.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-150.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-160.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-160.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-170.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-170.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-180.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-180.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-190.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-190.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-200.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-200.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-210.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-210.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-220.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-220.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-230.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-230.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-240.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-240.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-250.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-250.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-260.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-260.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-270.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-270.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-280.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-280.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-290.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-290.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-300.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-300.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-car-310.png] File saved successfully
+INFO: FILEIO: [clips/rescue-car-310.png] Image exported successfully
+INFO: FILEIO: [screens/S09c-car.png] File saved successfully
+INFO: FILEIO: [screens/S09c-car.png] Image exported successfully
+car impact 85.00 m rescue 5.00 s, elapsed 26.392, reason 6
+INFO: FILEIO: [clips/rescue-shuttle-000.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-000.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-010.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-010.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-020.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-020.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-030.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-030.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-040.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-040.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-050.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-050.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-060.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-060.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-070.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-070.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-080.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-080.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-090.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-090.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-100.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-100.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-110.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-110.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-120.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-120.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-130.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-130.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-140.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-140.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-150.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-150.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-160.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-160.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-170.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-170.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-180.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-180.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-190.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-190.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-200.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-200.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-210.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-210.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-220.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-220.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-230.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-230.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-240.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-240.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-250.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-250.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-260.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-260.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-270.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-270.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-280.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-280.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-290.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-290.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-300.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-300.png] Image exported successfully
+INFO: FILEIO: [clips/rescue-shuttle-310.png] File saved successfully
+INFO: FILEIO: [clips/rescue-shuttle-310.png] Image exported successfully
+INFO: FILEIO: [screens/S09c-shuttle.png] File saved successfully
+INFO: FILEIO: [screens/S09c-shuttle.png] Image exported successfully
+shuttle impact 205.00 m rescue 5.00 s, elapsed 2.042, reason 6
+INFO: FILEIO: [clips/bump-156-slow-00.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-slow-00.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-slow-05.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-slow-05.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-slow-10.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-slow-10.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-slow-15.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-slow-15.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-slow-20.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-slow-20.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-slow-25.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-slow-25.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-slow-30.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-slow-30.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-slow-35.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-slow-35.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-slow-40.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-slow-40.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-slow-45.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-slow-45.png] Image exported successfully
+Bump 156 slow peak 0.065 m min speed 5.000 m/s hits 0
+INFO: FILEIO: [clips/bump-156-fast-00.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-fast-00.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-fast-05.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-fast-05.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-fast-10.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-fast-10.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-fast-15.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-fast-15.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-fast-20.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-fast-20.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-fast-25.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-fast-25.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-fast-30.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-fast-30.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-fast-35.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-fast-35.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-fast-40.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-fast-40.png] Image exported successfully
+INFO: FILEIO: [clips/bump-156-fast-45.png] File saved successfully
+INFO: FILEIO: [clips/bump-156-fast-45.png] Image exported successfully
+Bump 156 fast peak 0.694 m min speed 6.500 m/s hits 0
+INFO: FILEIO: [clips/bump-190-slow-00.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-slow-00.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-slow-05.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-slow-05.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-slow-10.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-slow-10.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-slow-15.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-slow-15.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-slow-20.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-slow-20.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-slow-25.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-slow-25.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-slow-30.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-slow-30.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-slow-35.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-slow-35.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-slow-40.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-slow-40.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-slow-45.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-slow-45.png] Image exported successfully
+Bump 190 slow peak 0.065 m min speed 5.000 m/s hits 0
+INFO: FILEIO: [clips/bump-190-fast-00.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-fast-00.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-fast-05.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-fast-05.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-fast-10.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-fast-10.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-fast-15.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-fast-15.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-fast-20.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-fast-20.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-fast-25.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-fast-25.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-fast-30.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-fast-30.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-fast-35.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-fast-35.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-fast-40.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-fast-40.png] Image exported successfully
+INFO: FILEIO: [clips/bump-190-fast-45.png] File saved successfully
+INFO: FILEIO: [clips/bump-190-fast-45.png] Image exported successfully
+Bump 190 fast peak 0.694 m min speed 6.500 m/s hits 0
+INFO: VAO: [ID 2] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 3] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 4] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 5] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 6] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 7] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 8] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 9] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 10] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 11] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 12] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 13] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 19] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 20] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 21] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 22] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 23] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 24] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 25] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 26] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 27] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 28] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 29] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 30] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 14] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 15] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 16] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 17] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 18] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 31] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 32] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 33] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 34] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 35] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: FBO: [ID 1] Unloaded framebuffer from VRAM (GPU)
+INFO: FBO: [ID 2] Unloaded framebuffer from VRAM (GPU)
+INFO: FBO: [ID 3] Unloaded framebuffer from VRAM (GPU)
+INFO: FBO: [ID 4] Unloaded framebuffer from VRAM (GPU)
+INFO: FBO: [ID 5] Unloaded framebuffer from VRAM (GPU)
+INFO: TEXTURE: [ID 2] Unloaded texture data from VRAM (GPU)
+INFO: SHADER: [ID 3] Default shader unloaded successfully
+INFO: TEXTURE: [ID 1] Default texture unloaded successfully
+INFO: Window closed successfully

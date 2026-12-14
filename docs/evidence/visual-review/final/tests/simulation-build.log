@@ -1,0 +1,6 @@
+[ 20%] Building CXX object CMakeFiles/simulation.dir/src/Simulation.cpp.o
+[ 40%] Linking CXX static library libsimulation.a
+[ 60%] Built target simulation
+[ 80%] Building CXX object CMakeFiles/simulation_test.dir/tests/simulation_test.cpp.o
+[100%] Linking CXX executable simulation_test
+[100%] Built target simulation_test

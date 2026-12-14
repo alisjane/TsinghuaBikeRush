@@ -1,0 +1,2 @@
+d807640809c70af0e4955ae72b5a22279b8defd7b49abb6afae3f1d86c8de06f  build/macos-v07-release/TsinghuaBikeRush
+2162059bd11430ac58364ed84b9595928cd309143af917995c6ac7522c29686d  build/macos-v07-release/visual_review
