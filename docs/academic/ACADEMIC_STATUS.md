@@ -1,5 +1,7 @@
 # Course project materials · V0.7 final completion pass
 
+The [Revision 3.4 defense handoff](REVISION_3.4_HANDOFF.md) and [native evidence](../evidence/revision-3.4/MANIFEST.md) describe the current implementation and verification. The entries below preserve the project history.
+
 ## Revision 2.0 addendum
 
 The current executable has two missions, distinct failures, persistent high scores with ranks, and independent best times. The earlier sections record the project checkpoints. For current requirements, procedures, captures and verification coverage, use the [design package](../design/TBR-DR-01_Final/README.md), [manual](../../README.md), and [runtime register](../design/TBR-DR-01_Runtime.md).

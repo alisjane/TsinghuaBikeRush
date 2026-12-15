@@ -1,5 +1,9 @@
 # Project documentation
 
+- [Revision 3.4 implementation checklist](../IMPLEMENTATION_CHECKLIST.md)
+- [Revision 3.4 native evidence and comparisons](evidence/revision-3.4/MANIFEST.md)
+- [Revision 3.4 defense handoff](academic/REVISION_3.4_HANDOFF.md)
+
 - [Academic materials](academic/ACADEMIC_STATUS.md)
 - [Approved specifications](specifications/DESIGN_LOCK.md)
 - [Game rules](specifications/GAME_RULES.md)

@@ -104,3 +104,7 @@ The approved [final package](../design/TBR-DR-01_Final/README.md) governs the cu
 Implementation and acceptance evidence are tracked in the [Revision 2.0 register](../design/TBR-DR-01_Runtime.md). Earlier completion notes apply to their own revisions.
 
 The Revision 2.0 implementation and evidence are available locally. Both missions finished in deterministic Raylib replays, and both authored vehicle collisions ran through rescue. All full-replay Release medians met the target. A capture-free diagnostic met both thresholds in Algebra. Lunch’s p95 and congested median remain open, along with Windows, Apple Silicon and physical-input playtesting. The [capture manifest](../evidence/visual-review/final/MANIFEST.md) links the screen families, route and effect clips, and logs.
+
+## Revision 3.4
+
+The working tree implements the confirmed interface, handbook, arrivals and results, signals, bell, motor and ordinary impact differences, and the photo-based canteen remodel. The owner selected 60° with combined pullback and charge zoom, and Canteen B on December 16, 2026. The [implementation checklist](../../IMPLEMENTATION_CHECKLIST.md) and [evidence register](../evidence/revision-3.4/MANIFEST.md) track the current build, tests, native captures, candidate choices and remaining review items.

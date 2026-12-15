@@ -27,7 +27,7 @@ if(BUILD_GRAPHICS)
         FetchContent_MakeAvailable(raylib)
     endblock()
 
-    add_executable(TsinghuaBikeRush src/main.cpp src/Renderer.cpp)
+    add_executable(TsinghuaBikeRush src/main.cpp src/Renderer.cpp src/Presentation.cpp src/Handbook.cpp)
     target_link_libraries(TsinghuaBikeRush PRIVATE simulation raylib)
 
     option(BUILD_VISUAL_REVIEW "Build the optional scripted Raylib evidence runner" OFF)

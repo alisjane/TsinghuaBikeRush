@@ -10,7 +10,7 @@ enum class TrafficState { Cruise, Following, Passing, Drifting, Waiting, Crossin
 enum class Encounter { Blocked, Distracted, Social, Crossing, Delivery, Mixed, Chain,
                        Race, CrossingControl, Parked, Narrow, Dining, Academic, Destination };
 enum class JunctionMotion { Road, Crossing, Turning };
-enum class ImpactKind { Rear, Side, Oncoming, Walker, Delivery, Static, MotorVehicle };
+enum class ImpactKind { Rear, Side, Oncoming, Walker, Delivery, Static, RecoverableMotor, MotorVehicle };
 
 inline bool onFoot(Personality type) {
     return type == Personality::Pedestrian || type == Personality::WalkGroup ||
@@ -40,6 +40,10 @@ struct DeliveryDust {
     float x = 0, z = 0;
     float remaining = 0;
 };
+
+inline constexpr float brakeDustSeconds = .30f;
+inline constexpr float playerBellSeconds = 2.f;
+inline constexpr float playerBellRange = 9.f;
 
 struct Rider {
     float x = 0;
@@ -77,6 +81,9 @@ struct Rider {
     float bellCooldown = 0;
     float dustCooldown = 0;
     std::array<DeliveryDust, 5> dust{};
+    float yieldX = 0;
+    float yieldTime = 0;
+    bool flashingHeadlights = false;
     const char* removal = "";
 };
 
@@ -107,6 +114,7 @@ struct Input {
     bool accelerate = false;
     bool brake = false;
     bool emergencyBrake = false;
+    bool bell = false;
 };
 
 struct MissionResult {
@@ -124,6 +132,16 @@ class Simulation {
     float emergencyDeceleration_ = 0;
     bool emergencyHeld_ = false;
     bool resumeCruise_ = false;
+    bool bellHeld_ = false;
+    bool braking_ = false;
+    bool charging_ = false;
+    float chargeIntensity_ = 0;
+    float gaugeSpeed_ = 0;
+    float bellRemaining_ = 0;
+    float brakePuffDelay_ = 0;
+    std::array<DeliveryDust, 8> brakeDust_{};
+    void updatePlayerEffects(float dt, Input input, float previousSpeed);
+    bool safeBellStep(const Rider& rider, float target) const;
 
     bool activeRoute_ = false;
     RideMode mode_ = RideMode::Preview;
@@ -136,6 +154,7 @@ class Simulation {
     std::array<int, campusJunctions.size()> junctionCycles_{};
     void placeJunction(int index, int cycle);
     void updateJunctions(float dt);
+    void updateAlgebraJunction();
     int lunchEarlyTick_ = -1;
     int lunchSecondTick_ = -1;
     int lunchFinalTick_ = -1;
@@ -193,6 +212,12 @@ public:
     Encounter encounterAt(int section) const;
     void startRide(RideMode mode, std::uint32_t seed = 2026);
     float protection() const { return protection_; }
+    bool braking() const { return braking_; }
+    bool charging() const { return charging_; }
+    float chargeIntensity() const { return chargeIntensity_; }
+    float gaugeSpeed() const { return gaugeSpeed_; }
+    float bellRemaining() const { return bellRemaining_; }
+    const auto& brakeDust() const { return brakeDust_; }
     float rescueTime() const { return rescueTicks_ / 120.f; }
     RescuePosition rescuePosition() const;
     bool rescuing() const { return impact_.kind == ImpactKind::MotorVehicle && rescueTime() < rescueSeconds; }

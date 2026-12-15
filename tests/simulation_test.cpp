@@ -422,9 +422,11 @@ void lunchDeltaChecks() {
     s.player.z = lunchJunction-6.f;
     s.player.speed = 0;
     int shuttles = 0, cars = 0, consecutiveGreen = 0, longestGreen = 0, greenWindows = 0;
+    int amberFrames = 0;
     for (int frame = 0; frame < 49 * 60; ++frame) {
         s.update(1.f/60,{0,false,false,true});
         const Signal signal = s.junctionSignal(lunchJunction);
+        if (signal == Signal::Prepare) ++amberFrames;
         for (const Rider& rider : s.traffic) {
             if (rider.active && rider.spawnZ == lunchJunction && rider.id >= 10000 && rider.id < 19500) {
                 const float halfWidth = rider.vehicle == Vehicle::None ? .36f : vehicleWidth/2;
@@ -454,7 +456,8 @@ void lunchDeltaChecks() {
             longestGreen = std::max(longestGreen,++consecutiveGreen);
         } else consecutiveGreen = 0;
     }
-    check(shuttles > 0 && cars > 0 && greenWindows == 4 && longestGreen > 240 && s.collisions() == 0,
+    check(shuttles > 0 && cars > 0 && greenWindows == 4 && longestGreen >= 221 && longestGreen <= 223 &&
+          std::abs(amberFrames-360)<=2 && s.collisions() == 0,
           "Waiting must reveal the three waves and recurring multi-second gaps without losing hearts");
 
     s.startRide(RideMode::Lunch);
@@ -510,7 +513,8 @@ void lunchDeltaChecks() {
 
     for (float junction : {lunchEarlyCrossing,lunchSecondCrossing}) {
         s.startRide(RideMode::Lunch);
-        s.player.z = junction-4.5f;
+        // Wait before the newly marked near-side zebra, clear of walking traffic.
+        s.player.z = junction-6.25f;
         s.player.speed = 0;
         run(s,60,420,{0,false,false,true});
         check(s.junctionSignal(junction) == Signal::Go, "Both side junctions must offer a recurring opening");
@@ -635,6 +639,95 @@ void trafficCallChecks() {
     }
 }
 
+void revision34Checks() {
+    Simulation ride;
+    const auto clearRoad = [&] {
+        ride.startRide(RideMode::Class);
+        for (Rider& r : ride.traffic) r.active = false;
+    };
+    clearRoad();
+    ride.traffic[0] = Rider{0,8.6f,3.f};
+    ride.traffic[1] = Rider{.1f,14.f,3.f};
+    ride.traffic[2] = Rider{0,6.3f,4.f};
+    ride.traffic[2].personality = Personality::Distracted;
+    const Input bell{0,false,false,false,true};
+    run(ride,60,1,bell);
+    check(ride.bellRemaining() > 1.95f && ride.traffic[0].yieldTime > 0 &&
+          ride.traffic[1].yieldTime == 0 && ride.traffic[2].yieldTime == 0 &&
+          ride.score().points == 0 && ride.protection() == 0,
+          "The bell must yield only eligible nearby traffic without affecting score or protection");
+    run(ride,60,126,bell);
+    check(ride.bellRemaining() == 0, "Holding the bell past its cooldown must not ring again");
+    run(ride,60,1);
+    run(ride,60,1,bell);
+    check(ride.bellRemaining() > 1.95f, "A fresh press should ring again after two seconds");
+    clearRoad();
+    ride.traffic[0] = Rider{0,6,3};
+    ride.traffic[1] = Rider{1.35f,6,3};
+    ride.traffic[2] = Rider{-1.35f,6,3};
+    run(ride,60,1,bell);
+    check(ride.traffic[0].yieldTime == 0, "A bell cannot send a rider into an occupied gap");
+    clearRoad();
+    ride.traffic[0] = Rider{.27f,8,1.f};
+    ride.traffic[0].personality = Personality::Pedestrian;
+    run(ride,60,1,bell);
+    check(ride.traffic[0].yieldTime > 0, "A nearby walker can sidestep into a clear gap");
+    check(ride.bellRemaining() > 0, "Bell cooldown should start freshly");
+    clearRoad();
+    check(ride.bellRemaining() == 0 && !ride.braking(), "Retry must clear the bell and brake state");
+    run(ride,60,12,{0,false,false,true});
+    check(ride.braking() && std::any_of(ride.brakeDust().begin(),ride.brakeDust().end(),
+                                       [](const DeliveryDust& p) { return p.remaining > 0; }),
+          "Real deceleration should emit short-lived brake particles");
+    run(ride,60,60,{0,false,false,true});
+    check(!ride.braking() && std::none_of(ride.brakeDust().begin(),ride.brakeDust().end(),
+                                        [](const DeliveryDust& p) { return p.remaining > 0; }),
+          "Stationary braking must stop producing particles");
+    clearRoad();
+    run(ride,60,45,{0,true});
+    const float rush=ride.chargeIntensity();
+    check(rush>.40f && rush<1.f,"Acceleration should build the presentation zoom gradually");
+    run(ride,60,1);
+    check(ride.chargeIntensity()>0 && ride.chargeIntensity()<rush,"Releasing acceleration should ease the zoom out");
+    clearRoad();
+    check(ride.chargeIntensity()==0,"Retry must clear charging presentation state");
+
+    for (Vehicle vehicle : {Vehicle::Car, Vehicle::Shuttle}) {
+        clearRoad();
+        ride.traffic[0] = Rider{0,1.0f,0};
+        ride.traffic[0].vehicle = vehicle;
+        run(ride,60,1);
+        check(ride.impact().kind == ImpactKind::RecoverableMotor && ride.collisions() == 1 &&
+              ride.result() == RouteResult::Riding && !ride.rescuing() && ride.player.speed < 4.f,
+              "Normal must apply stronger but recoverable motor recoil");
+        run(ride,60,160);
+        check(ride.player.speed > 5.f && ride.collisions() == 1 && !ride.rescuing(),
+              "Normal motor recovery should be automatic and continuous overlap counts only once");
+    }
+    clearRoad();
+    const float junction = firstJunctionPosition(RideMode::Class,campusJunctions[0]);
+    ride.player.z = junction-9;
+    ride.player.speed = 0;
+    int amber = 0;
+    bool sawCar = false, sawShuttle = false, crossedNear = false, crossedFar = false;
+    for (int i=0;i<26*60;++i) {
+        run(ride,60,1,{0,false,false,true});
+        const Signal signal = ride.junctionSignal(junction);
+        if (signal == Signal::Prepare) ++amber;
+        for (const Rider& rider : ride.traffic) {
+            if (!rider.active || rider.junctionMotion != JunctionMotion::Crossing ||
+                std::abs(rider.x) > 1.2f || std::abs(rider.z-junction) > 6.f) continue;
+            sawCar |= rider.vehicle == Vehicle::Car;
+            sawShuttle |= rider.vehicle == Vehicle::Shuttle;
+            crossedNear |= onFoot(rider.personality) && rider.z < junction;
+            crossedFar |= onFoot(rider.personality) && rider.z > junction;
+            check(signal == Signal::Stop,"Normal red must own the active crossing paths");
+        }
+    }
+    check(std::abs(amber-300)<=2 && sawCar && sawShuttle && crossedNear && crossedFar &&
+          ride.collisions()==0,"Normal must cycle 2.5-second amber and deliver both crossing lanes safely");
+}
+
 void recordsChecks() {
     namespace fs = std::filesystem;
     const auto id = std::chrono::steady_clock::now().time_since_epoch().count();
@@ -740,6 +833,7 @@ int main() {
     lunchDeltaChecks();
     emergencyBrakeChecks();
     trafficCallChecks();
+    revision34Checks();
     recordsChecks();
     std::cout << "Controls, speed, replay, hitch, traffic, collision and route checks passed.\n";
 }

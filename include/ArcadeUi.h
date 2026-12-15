@@ -1,9 +1,11 @@
 #pragma once
 
 #include "raylib.h"
+#include "rlgl.h"
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <string_view>
 
 inline constexpr Color arcadeInk{54, 44, 89, 255};
@@ -11,6 +13,96 @@ inline constexpr Color arcadePaper{255, 248, 228, 255};
 inline constexpr Color arcadeViolet{104, 78, 173, 255};
 inline constexpr Color arcadeMint{159, 224, 193, 255};
 inline constexpr Color arcadeGold{255, 214, 113, 255};
+inline constexpr Color arcadeLilac{222, 198, 239, 255};
+inline constexpr Color arcadePink{239, 149, 179, 255};
+inline constexpr Color bookBlue{201, 216, 239, 255};
+inline constexpr Color recordsMint{200, 228, 213, 255};
+inline constexpr int arcadeWidth = 1280;
+inline constexpr int arcadeHeight = 720;
+
+// Use a logical canvas for letterboxed windows. Preview textures temporarily
+// suspend this target and restore it after rendering the 3D model.
+inline RenderTexture2D arcadeCanvas{};
+inline bool arcadeCanvasActive = false;
+inline Rectangle arcadeViewport() {
+    const float scale = std::max(.001f,std::min(float(GetScreenWidth()) / arcadeWidth,
+                                               float(GetScreenHeight()) / arcadeHeight));
+    return {(GetScreenWidth()-arcadeWidth*scale)/2, (GetScreenHeight()-arcadeHeight*scale)/2,
+            arcadeWidth*scale, arcadeHeight*scale};
+}
+
+inline void beginArcadeCanvas() {
+    if (GetScreenWidth() == arcadeWidth && GetScreenHeight() == arcadeHeight) return;
+    if (!arcadeCanvas.id) {
+        arcadeCanvas = LoadRenderTexture(arcadeWidth, arcadeHeight);
+        SetTextureFilter(arcadeCanvas.texture,TEXTURE_FILTER_BILINEAR);
+    }
+    arcadeCanvasActive = arcadeCanvas.id != 0;
+    if (arcadeCanvasActive) BeginTextureMode(arcadeCanvas);
+}
+
+inline void endArcadeCanvas() {
+    if (!arcadeCanvasActive) return;
+    EndTextureMode();
+    ClearBackground(arcadeInk);
+    DrawTexturePro(arcadeCanvas.texture,{0,0,arcadeWidth,-arcadeHeight},arcadeViewport(),{},0,WHITE);
+    arcadeCanvasActive = false;
+}
+
+inline void beginArcadePreview(RenderTexture2D target) {
+    if (arcadeCanvasActive) EndTextureMode();
+    BeginTextureMode(target);
+}
+
+inline void endArcadePreview() {
+    EndTextureMode();
+    if (arcadeCanvasActive) BeginTextureMode(arcadeCanvas);
+}
+
+inline Vector2 arcadePointer() {
+    const Vector2 p = GetMousePosition();
+    const Rectangle view = arcadeViewport();
+    return {(p.x-view.x)*arcadeWidth/view.width, (p.y-view.y)*arcadeHeight/view.height};
+}
+
+inline Vector2 arcadeProject(Vector3 position, Camera3D camera) {
+    return GetWorldToScreenEx(position,camera,arcadeWidth,arcadeHeight);
+}
+
+inline void arcadeQuad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color color) {
+    DrawTriangle(a,c,b,color);
+    DrawTriangle(a,d,c,color);
+}
+
+inline void arcadeAngled(Rectangle box, float slant, Color color) {
+    arcadeQuad({box.x+slant,box.y},{box.x+box.width+slant,box.y},
+               {box.x+box.width-slant,box.y+box.height},{box.x-slant,box.y+box.height},color);
+}
+
+inline void arcadeBicycle(Vector2 center, float unit, Color color) {
+    const Vector2 back{center.x-unit,center.y}, front{center.x+unit,center.y};
+    const Vector2 pedal{center.x-.20f*unit,center.y+.08f*unit};
+    const Vector2 seat{center.x-.56f*unit,center.y-.76f*unit};
+    const Vector2 bars{center.x+.63f*unit,center.y-1.02f*unit};
+    const float stroke=std::max(1.f,unit*.13f);
+    DrawRing(back,unit*.49f,unit*.61f,0,360,14,color);
+    DrawRing(front,unit*.49f,unit*.61f,0,360,14,color);
+    DrawLineEx(back,seat,stroke,color);
+    DrawLineEx(back,pedal,stroke,color);
+    DrawLineEx(pedal,seat,stroke,color);
+    DrawLineEx(pedal,{center.x+.72f*unit,center.y-.49f*unit},stroke,color);
+    DrawLineEx(seat,{center.x+.72f*unit,center.y-.49f*unit},stroke,color);
+    DrawLineEx(front,bars,stroke,color);
+    DrawLineEx({seat.x-.28f*unit,seat.y},{seat.x+.20f*unit,seat.y},stroke,color);
+    DrawLineEx(bars,{bars.x+.35f*unit,bars.y},stroke,color);
+}
+
+inline void arcadePattern(float opacity = .13f) {
+    constexpr int tile = 118;
+    for (int y=32;y<arcadeHeight+tile;y+=tile)
+        for (int x=32-(y/tile%2)*tile/2;x<arcadeWidth+tile;x+=tile)
+            arcadeBicycle({float(x),float(y)},22,Fade(arcadeViolet,opacity));
+}
 
 inline void arcadePanel(Rectangle box, Color fill = arcadePaper) {
     DrawRectangleRounded({box.x + 4, box.y + 8, box.width, box.height}, 0.26f, 12,
@@ -46,19 +138,30 @@ inline void arcadeRibbon(Rectangle box, const char* label, Color fill, int size 
 }
 
 inline Rectangle pauseButton() {
-    return {GetScreenWidth() - 72.0f, 122, 50, 33};
+    return {arcadeWidth - 76.f, 165, 54, 34};
 }
 
-inline Rectangle resultButton(int index) {
-    return {GetScreenWidth() * .5f - 188 + index * 193, GetScreenHeight() - 106.f, 181, 48};
+inline Rectangle resultButton(int index, bool rescue = false, bool withContinue = false) {
+    const float left = rescue ? arcadeWidth*.5f+82 : arcadeWidth*.5f-(withContinue ? 294 : 195);
+    return {left + index*198,
+            rescue ? arcadeHeight-106.f : arcadeHeight-170.f, 182, 48};
 }
 
 inline Vector2 arcadePressPosition{};
 inline bool arcadePointerArmed = false;
+inline bool arcadePointerMoved = false;
 
 inline void arcadeReadPointer() {
+    static Vector2 previous{-1,-1};
+    const Vector2 p = arcadePointer();
+    arcadePointerMoved = std::abs(p.x-previous.x) > .2f || std::abs(p.y-previous.y) > .2f;
+    previous = p;
+    if (!IsWindowFocused()) {
+        arcadePointerArmed=false;
+        return;
+    }
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-        arcadePressPosition = GetMousePosition();
+        arcadePressPosition = p;
         arcadePointerArmed = true;
     }
 }
@@ -66,7 +169,7 @@ inline void arcadeReadPointer() {
 inline bool arcadeClicked(Rectangle bounds) {
     return arcadePointerArmed && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) &&
            CheckCollisionPointRec(arcadePressPosition, bounds) &&
-           CheckCollisionPointRec(GetMousePosition(), bounds);
+           CheckCollisionPointRec(arcadePointer(), bounds);
 }
 
 inline bool arcadeHeld(Rectangle bounds) {
@@ -157,33 +260,38 @@ inline float arcadeHover(Rectangle box, std::string_view label, bool hovered) {
     return entry->amount;
 }
 
+inline void arcadeKeyPrompt(Vector2 center,const char* key,int size = 13) {
+    const float radius = std::max(13.f,MeasureText(key,size)*.5f+3);
+    DrawCircleV(center,radius,arcadeInk);
+    DrawText(key,int(center.x-MeasureText(key,size)*.5f),int(center.y-size*.5f),size,arcadePaper);
+}
+
 inline void arcadeButton(Rectangle bounds, const char* label, bool selected = false,
-                         UiIcon icon = UiIcon::None, bool enabled = true, bool primary = false) {
-    const bool hover = enabled && CheckCollisionPointRec(GetMousePosition(), bounds);
+                         UiIcon icon = UiIcon::None, bool enabled = true, bool primary = false,
+                         const char* key = nullptr, Color primaryTone = arcadeMint) {
+    const bool hover = enabled && CheckCollisionPointRec(arcadePointer(), bounds);
     const bool pressed = (hover && arcadeHeld(bounds)) ||
                          (selected && enabled && (IsKeyDown(KEY_ENTER) || IsKeyDown(KEY_SPACE)));
     const float highlight = arcadeHover(bounds,label,hover);
-    const Color base = primary ? arcadeGold : arcadePaper;
-    const Color fill = !enabled ? Color{219,215,230,255} :
-                       pressed ? ColorLerp(base,arcadeViolet,.26f) : ColorLerp(base,WHITE,highlight*.24f);
+    const Color base = primary ? primaryTone : arcadePaper;
+    const Color focused = selected ? ColorLerp(base,arcadeLilac,.42f) : base;
+    const Color fill = !enabled ? Color{219,215,230,255} : pressed ? ColorLerp(base,arcadeViolet,.22f) :
+                       ColorLerp(focused,WHITE,highlight*.24f);
     const Color text = !enabled ? Color{100,89,121,255} : arcadeInk;
-    constexpr float rounding = .30f;
-    DrawRectangleRounded({bounds.x,bounds.y+5,bounds.width,bounds.height},rounding,8,Fade(arcadeInk,.62f));
+    constexpr float rounding = 1.f;
+    DrawRectangleRounded({bounds.x,bounds.y+5,bounds.width,bounds.height},rounding,12,Fade(arcadeInk,.35f));
     bounds.y += pressed ? 3.f : -2.f*highlight;
-    DrawRectangleRounded(bounds,rounding,8,fill);
-    DrawRectangleRoundedLinesEx(bounds,rounding,8,selected ? 3.f : 1.6f,arcadeViolet);
-    if (selected && !pressed) {
-        DrawRectangleRoundedLinesEx({bounds.x+5,bounds.y+4,bounds.width-10,bounds.height-8},
-                                    rounding,8,1.f,arcadeViolet);
-        DrawCircle(int(bounds.x+12),int(bounds.y+bounds.height/2),2.5f,arcadeViolet);
-    }
+    DrawRectangleRounded(bounds,rounding,12,fill);
+    if (selected && enabled) DrawRectangleRoundedLinesEx(bounds,rounding,12,2.2f,arcadeViolet);
     const int textWidth = MeasureText(label,20);
     const bool hasIcon = icon != UiIcon::None;
-    const float start = bounds.x + (bounds.width - textWidth - (hasIcon && textWidth ? 22 : 0)) / 2;
+    const float leading = key ? 38.f : hasIcon && textWidth ? 22.f : 0.f;
+    const float start = bounds.x + (bounds.width - textWidth - leading) / 2;
     const float y = bounds.y + bounds.height / 2;
-    if (hasIcon) arcadeIcon(icon,{icon == UiIcon::Next ? start+textWidth+12 :
+    if (key) arcadeKeyPrompt({start+15,y},key);
+    else if (hasIcon) arcadeIcon(icon,{icon == UiIcon::Next ? start+textWidth+12 :
                                 textWidth ? start+7 : bounds.x+bounds.width/2,y},text);
-    DrawText(label,int(start+(hasIcon && icon != UiIcon::Next ? 22 : 0)),int(y-10),20,text);
+    DrawText(label,int(start+(icon == UiIcon::Next && !key ? 0 : leading)),int(y-10),20,text);
 }
 
 inline void keycap(Rectangle box, const char* text, int size = 17) {
@@ -194,7 +302,8 @@ inline void keycap(Rectangle box, const char* text, int size = 17) {
              int(box.y+(box.height-size)/2),size,arcadeInk);
 }
 
-inline void pixelHeart(int x, int y, int scale, Color color, bool broken = false, int spread = 0) {
+inline void pixelHeart(int x, int y, int scale, Color color, bool broken = false, int spread = 0,
+                       int drop = 0) {
     constexpr const char* rows[]{"0110110", "1111111", "1111111",
                                  "0111110", "0011100", "0001000"};
     for (int row = 0; row < 6; ++row)
@@ -204,7 +313,8 @@ inline void pixelHeart(int x, int y, int scale, Color color, bool broken = false
                 const int crack = row % 2 == 0 ? 3 : 4;
                 if (broken && column == crack) continue;
                 const int fragment = column < crack ? -spread : spread;
-                DrawRectangle(x + column * scale + fragment, y + row * scale,
+                const int offsetY = !broken ? 0 : column < crack ? drop : drop/2;
+                DrawRectangle(x + column * scale + fragment, y + row * scale + offsetY,
                               scale, scale, color);
             }
 }
