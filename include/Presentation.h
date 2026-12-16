@@ -3,6 +3,7 @@
 #include "Renderer.h"
 
 namespace Presentation {
+inline constexpr float unlockContinueTime=3.55f;
 Rectangle titleChoice(int index);
 Rectangle pauseChoice(int index);
 Rectangle carouselChoice(int index);

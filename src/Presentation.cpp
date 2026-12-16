@@ -64,17 +64,9 @@ void brandWord(const char* word,Vector2 center,int size,Color color,float angle)
     rlPopMatrix();
 }
 
-void ticket(Rectangle box,Color tone) {
-    constexpr float corner=13.f;
-    DrawRectangleRec({box.x+corner,box.y,box.width-corner*2,box.height},tone);
-    const float right=box.x+box.width;
-    const float lower=box.y+box.height;
-    DrawTriangle({box.x+corner,box.y},{box.x,(box.y+lower)/2},{box.x+corner,lower},tone);
-    DrawTriangle({right-corner,box.y},{right-corner,lower},{right,(box.y+lower)/2},tone);
-}
 }
 
-Rectangle titleChoice(int index) { return {middle-224,305.f+index*67,448,48}; }
+Rectangle titleChoice(int index) { return {middle-142,305.f+index*67,284,44}; }
 Rectangle pauseChoice(int index) { return {middle-123,259.f+index*65,246,49}; }
 Rectangle continueChoice() { return {middle-104,613,208,49}; }
 Rectangle recordAction(int index) { return index==0 ? Rectangle{73,604,155,49} : Rectangle{middle-122,604,244,49}; }
@@ -97,7 +89,6 @@ Rectangle briefChoice(int index) { return index==0 ? Rectangle{middle+150,593,24
 void drawTitle(int selected,float marker,float age) {
     DrawRectangleGradientV(0,0,arcadeWidth,arcadeHeight,Fade(Color{232,218,243,255},.47f),
                            Fade(Color{255,238,213,255},.18f));
-    arcadePattern(.10f);
     const float shift=24*(1-settle(age/.34f));
     brandWord("TSINGHUA",{middle,85+shift},78,logoPurple,0);
     brandWord("BIKE RUSH",{middle+6,163+shift},108,logoYellow,-7);
@@ -109,24 +100,14 @@ void drawTitle(int selected,float marker,float age) {
     arcadeBicycle({middle,248+shift*.5f},17,logoEdge);
     constexpr const char* labels[]{"Start Game","How to Play","Records","Exit"};
     for (int i=0;i<4;++i) {
-        Rectangle box=titleChoice(i);
-        const bool hover=CheckCollisionPointRec(arcadePointer(),box);
-        const bool press=(hover && arcadeHeld(box)) || (i==selected && IsKeyDown(KEY_ENTER));
-        const float highlight=arcadeHover(box,labels[i],hover);
         const float lift=(1-settle((age-i*.055f)/.38f))*18;
-        ticket({box.x+3,box.y+7+lift,box.width,box.height},Fade(logoEdge,.55f));
-        box.y+=press ? 4.f+lift : lift-2*highlight;
-        const Color fill=i==selected ? logoYellow : arcadePaper;
-        ticket(box,press ? ColorLerp(fill,logoPurple,.25f) : ColorLerp(fill,WHITE,.22f*highlight));
-        centerText(labels[i],middle,box.y+13,24);
+        arcadeTicket(titleChoice(i),labels[i],i==selected,lift);
     }
-    const float x=middle-246+4*std::sin(age*5);
-    const float y=329+marker*67+shift*.35f;
-    DrawTriangle({x-9,y-10},{x-9,y+10},{x+8,y},logoEdge);
+    arcadeSelection({middle-163+3*std::sin(age*5),327+marker*67+shift*.35f},arcadePaper);
+
     arcadeWord("You're probably late.",int(middle-MeasureText("You're probably late.",21)/2),
                625,21,arcadePaper);
-    arcadeKeyPrompt({arcadeWidth-138.f,660},"Enter",12);
-    DrawText("Select",arcadeWidth-109,650,20,arcadeInk);
+    arcadeIconPrompt({arcadeWidth-138.f,660},UiIcon::Return,"Select");
 }
 
 void drawPause(int selected) {
@@ -326,12 +307,12 @@ void drawUnlock(const Renderer& renderer,float time) {
         DrawLineEx({x,622},{x-side*163,526},7,Fade(arcadePaper,streaks*.88f));
     }
     renderer.drawUnlockCrowd(time);
-    const float beat=std::clamp((time-.61f)/.50f,0.f,1.f);
+    const float beat=std::clamp((time-2.70f)/.60f,0.f,1.f);
     if (beat==0) return;
     const Vector2 center{middle,271};
     rays(center,1.65f,Fade(arcadePaper,.85f));
     dimensionalWord("LUNCH FRENZY",center,int(69+28*std::sin(beat*pi)),logoYellow);
     dimensionalWord("UNLOCKED!",{middle,351},52,arcadePaper);
-    if (time>.97f) arcadeButton(continueChoice(),"Continue",true,UiIcon::None,true,true,"Enter");
+    if (time>=unlockContinueTime) arcadeButton(continueChoice(),"Continue",true,UiIcon::None,true,true,"Enter");
 }
 }

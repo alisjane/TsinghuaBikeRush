@@ -112,3 +112,18 @@ AI assistance covered traffic diagnosis and implementation, render and UI edits,
 The approved Lunch design adds two one-sided junctions and a final four-way junction. Deterministic approach timers and authored turning paths keep traffic reproducible. The existing simulation owns collision state and the mission clock. A separate rescue tick count advances traffic while preserving the impact location and the recorded result. Delivery overtaking chooses a clear lane and remains committed until the rider passes its leader. Each comic effect holds a rider ID and lifetime, and the renderer projects it after the HUD.
 
 AI assistance covered the route and traffic changes, procedural landmark and rescue art, Records confirmation, test coverage, and verification. During the individual defense, a teammate can explain the turning-path tangent and collision heading, the rescue clock, or how canceled and committed record resets affect the save. Detailed results and architectural sources are in the [verification record](../design/VERIFICATION.md).
+
+
+## Visual Milestone 4
+
+AI assistance covered the procedural handbook illustrations, shared interface drawing,
+crank and contact-shadow adjustments, district geometry, candidate rendering and
+scripted evidence. Team members should be able to explain the separation between the
+fixed-step simulation, elapsed presentation timelines, renderer and records. For the
+demo, show how game-state values drive the speed readout and the handbook's pass
+awards, how the opposing crank angles are computed, and how the reveal shares a
+single native rider atlas while positioning each rider independently. Existing
+team assignments and the earlier submission recording are in the
+[Revision 3.4 defense handoff](REVISION_3.4_HANDOFF.md). The
+[Milestone 4 review](../evidence/milestone-4/README.md) documents the revised build and
+scripted Intel Mac evidence.

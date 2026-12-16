@@ -108,3 +108,10 @@ The Revision 2.0 implementation and evidence are available locally. Both mission
 ## Revision 3.4
 
 The working tree implements the confirmed interface, handbook, arrivals and results, signals, bell, motor and ordinary impact differences, and the photo-based canteen remodel. The owner selected 60° with combined pullback and charge zoom, and Canteen B on December 16, 2026. The [implementation checklist](../../IMPLEMENTATION_CHECKLIST.md) and [evidence register](../evidence/revision-3.4/MANIFEST.md) track the current build, tests, native captures, candidate choices and remaining review items.
+
+## Visual Milestone 4
+
+- The Intel Mac Release, graphical Debug and Raylib-free Debug passes each passed CTest. The native runner exercised both routes, both success presentations, timeout, ordinary failure, motor recovery and the two fatal vehicle rescue scenes.
+- The handbook uses eight automatic demonstrations and keyboard page and example selection. Its clean-pass lesson runs the existing scoring logic on staged riders. The live HUD uses a floating gauge, seven fractional warm-color segments and the existing heart-loss sequence. Lunch reveal riders move independently using cached native cyclist frames.
+- The two title landmarks, A/B/C mascot profiles, lengthened bicycle and Teaching Six courtyard are isolated for native review. Production includes the revised crank and contact shadows, plus denser Zijing surroundings. Lunch congestion remains above the locked frame-time targets.
+- [Implementation status](../design/MILESTONE_4_IMPLEMENTATION_CHECKLIST.md) · [Native evidence and review](../evidence/milestone-4/README.md)

@@ -11,9 +11,12 @@
 namespace {
 int menuFrame = 0;
 bool menuUnlocked = false;
+int handbookKey = KEY_NULL;
+bool handbookLoop = false;
 const char* const reviewSave = "bike-rush-algebra-v07.txt";
 
 int scriptedKey() {
+    if (handbookLoop) return handbookKey;
     if (menuUnlocked) {
         switch (menuFrame) {
         case 13: case 133: case 151: return KEY_RIGHT;
@@ -26,43 +29,31 @@ int scriptedKey() {
     }
     switch (menuFrame) {
     case 12: return KEY_RIGHT;
-    case 15: case 22: case 28: case 59: case 92: case 106: case 126: case 145:
-    case 160: case 174: case 195: case 244: return KEY_ENTER;
+    case 15: case 22: case 28: case 59: case 244: return KEY_ENTER;
     case 19: return KEY_LEFT;
     case 33: case 45: return KEY_R;
-    case 37: case 48: case 99: case 233: return KEY_ESCAPE;
+    case 37: case 48: case 233: return KEY_ESCAPE;
     case 50: return KEY_M;
     case 42: case 56: case 239: case 241: return KEY_DOWN;
+    case 92: case 111: case 128: case 145: case 160: case 174: case 195: case 217: return KEY_E;
+    case 151: case 168: return KEY_RIGHT;
+    case 187: return KEY_LEFT;
+    case 213: return KEY_Q;
+    case 224: case 229: return KEY_TAB;
     default: return KEY_NULL;
     }
 }
 bool scriptedPressed(int key) { return key!=KEY_NULL && key==scriptedKey(); }
 bool scriptedFocused() { return true; }
 bool scriptedDown(int key) {
-    return (key==KEY_W && menuFrame>=73 && menuFrame<84) ||
-           (key==KEY_E && menuFrame>=204 && menuFrame<208) ||
+    return (!menuUnlocked && key==KEY_E && menuFrame>=92 && menuFrame<=101) ||
+           (key==KEY_W && menuFrame>=73 && menuFrame<84) ||
            (key==KEY_ENTER && (menuFrame==22 || menuFrame==28));
 }
-bool scriptedMousePressed(int button) {
-    return button==MOUSE_BUTTON_LEFT &&
-           (menuFrame==7 || (!menuUnlocked && (menuFrame==133 || menuFrame==149 ||
-                                               menuFrame==166 || menuFrame==199 || menuFrame==209)));
-}
-bool scriptedMouseReleased(int button) {
-    return button==MOUSE_BUTTON_LEFT &&
-           (menuFrame==8 || (!menuUnlocked && (menuFrame==134 || menuFrame==150 ||
-                                               menuFrame==167 || menuFrame==200 || menuFrame==210)));
-}
+bool scriptedMousePressed(int button) { return button==MOUSE_BUTTON_LEFT && menuFrame==7; }
+bool scriptedMouseReleased(int button) { return button==MOUSE_BUTTON_LEFT && menuFrame==8; }
 Vector2 scriptedMouse() {
-    if (menuFrame>=3 && menuFrame<=8) return {635,325};
-    if (!menuUnlocked) {
-        if (menuFrame>=132 && menuFrame<=134) return {790,462};
-        if (menuFrame>=148 && menuFrame<=150) return {393,393};
-        if (menuFrame>=165 && menuFrame<=167) return {520,385};
-        if (menuFrame>=198 && menuFrame<=200) return {884,462};
-        if (menuFrame>=208 && menuFrame<=210) return {1035,462};
-    }
-    return {-20,-20};
+    return menuFrame>=3 && menuFrame<=8 ? Vector2{635,325} : Vector2{-20,-20};
 }
 float scriptedDt() { return !menuUnlocked && menuFrame>=174 && menuFrame<195 ? .14f : 1.f/50; }
 bool scriptedClose() { return menuFrame >= (menuUnlocked ? 157 : 253); }
@@ -89,21 +80,20 @@ void scriptedEnd() {
         case 40: shot="UI-06-algebra-pause"; break;
         case 46: shot="UI-06-retry-countdown"; break;
         case 69: shot="UI-04-page-1"; break;
-        case 80: shot="UI-04-keyboard-acceleration"; break;
+        case 80: shot="UI-04-gameplay-input-isolated"; break;
         case 95: shot="UI-04-page-2"; break;
-        case 103: shot="UI-04-pause-demo"; break;
+        case 103: shot="UI-04-hello-held-E"; break;
         case 113: shot="UI-04-page-3"; break;
         case 130: shot="UI-04-page-4"; break;
-        case 139: shot="UI-04-heart-split"; break;
+
         case 146: shot="UI-04-page-5"; break;
         case 157: shot="UI-04-role-selected"; break;
         case 163: shot="UI-04-page-6"; break;
-        case 172: shot="UI-04-shuttle-selected"; break;
+        case 172: shot="UI-04-walkers-selected"; break;
         case 193: shot="UI-04-page-7"; break;
         case 227: shot="UI-04-small-window"; break;
         case 196: shot="UI-04-page-8"; break;
-        case 206: shot="UI-04-bell-demo"; break;
-        case 215: shot="UI-04-bump-demo"; break;
+        case 215: shot="UI-04-previous-page-Q"; break;
         case 181: shot="UI-04-pass-in-motion"; break;
         case 251: shot="UI-05-empty"; break;
         }
@@ -586,13 +576,13 @@ void recordedFinish(Renderer& renderer,Simulation& ride) {
     EndDrawing();
     if (flow.pendingUnlock) {
         flow.unlockStarted=true;
-        for (int frame=0;frame<95;++frame) {
+        for (int frame=0;frame<240;++frame) {
             flow.advance(ride,records,{},reviewStep);
             if (frame%4!=0) continue;
             BeginDrawing();
             Presentation::drawUnlock(renderer,flow.unlock);
             capture(TextFormat("clips/UI-11-unlock-%03d.png",frame));
-            if (frame==80) capture("screens/UI-11-unlock.png");
+            if (frame==224) capture("screens/UI-11-unlock.png");
             EndDrawing();
         }
     }
@@ -815,6 +805,143 @@ void approvedCameraReview(Renderer& renderer) {
         }
     }
 }
+void milestoneHandbook(Renderer& renderer) {
+    handbookLoop=true;
+    Handbook guide;
+    guide.open();
+    constexpr float step=1.f/12.f;
+    for (int page=0;page<Handbook::pageCount;++page) {
+        if (page) {
+            handbookKey=KEY_E;
+            guide.update(0);
+            handbookKey=KEY_NULL;
+        }
+        const int frames=int(std::ceil(lessonLengths[page]/step));
+        for (int frame=0;frame<frames;++frame) {
+            if (frame) guide.update(step);
+            BeginDrawing();
+            guide.draw(renderer);
+            if (frame==10) capture(TextFormat("screens/handbook-%d.png",page+1));
+            if ((page==1 && frame==30) || (page==2 && (frame==40 || frame==60 || frame==75)) ||
+                (page==3 && (frame==18 || frame==65)) || (page==6 && (frame==23 || frame==44 || frame==54)))
+                capture(TextFormat("screens/handbook-%d-beat-%02d.png",page+1,frame));
+            capture(TextFormat("clips/handbook-%d-%03d.png",page+1,frame));
+            EndDrawing();
+        }
+        if (page==4 || page==5) {
+            const int count=page==4 ? 6 : 4;
+            for (int i=0;i<count;++i) {
+                if (i) {
+                    handbookKey=KEY_RIGHT;
+                    guide.update(0);
+                    handbookKey=KEY_NULL;
+                }
+                guide.update(.24f);
+                BeginDrawing();
+                guide.draw(renderer);
+                capture(TextFormat("screens/handbook-%d-example-%d.png",page+1,i+1));
+                EndDrawing();
+            }
+        }
+    }
+    handbookKey=KEY_ESCAPE;
+    const bool exits=guide.update(0);
+    handbookKey=KEY_NULL;
+    handbookLoop=false;
+    std::printf("Handbook: Q/E navigation in menu run, all example states via Right, Escape exits=%d\n",exits);
+}
+
+void milestoneComparisons(Renderer& renderer) {
+    for (int landmark=0;landmark<2;++landmark) {
+        for (int selection=0;selection<4;++selection) {
+            BeginDrawing();
+            renderer.drawTitleLandmark(landmark==0 ? TitleLandmark::SecondGate : TitleLandmark::Auditorium);
+            Presentation::drawTitle(selection,float(selection),2.f);
+            capture(TextFormat("screens/title-%c-%d.png",'A'+landmark,selection+1));
+            EndDrawing();
+        }
+    }
+    constexpr Camera3D cyclistViews[]{
+        {{0,1.57f,5},{0,.70f,0},{0,1,0},2.3f,CAMERA_ORTHOGRAPHIC},
+        {{5,1.63f,0},{0,.70f,0},{0,1,0},2.3f,CAMERA_ORTHOGRAPHIC},
+        {{3.8f,2.6f,4.4f},{0,.72f,0},{0,1,0},2.3f,CAMERA_ORTHOGRAPHIC},
+        {{0,6,0},{0,0,0},{0,0,1},2.3f,CAMERA_ORTHOGRAPHIC},
+        {{0,5.2f,-3},{0,.35f,.65f},{0,1,0},31.f,CAMERA_PERSPECTIVE}
+    };
+    constexpr const char* views[]{"front","side","three-quarter","overhead","gameplay"};
+    constexpr const char* candidates[]{"baseline","current","A","B","C","B-longer"};
+    for (int i=0;i<6;++i) {
+        WorldPreview options;
+        options.baselineCycling=i==0;
+        options.mascot=i==2 ? MascotShape::CompactPebble : i==3 || i==5 ? MascotShape::PlumpOval :
+                       i==4 ? MascotShape::RoundMini : MascotShape::Production;
+        options.longerBike=i==5;
+        for (bool player : {true,false}) {
+            Rider rider{0,0,5};
+            rider.wheel=.37f;
+            rider.personality=player ? Personality::Leisure : Personality::Delivery;
+            for (int view=0;view<5;++view) {
+                BeginDrawing();
+                renderer.drawCyclistReview(cyclistViews[view],rider,player,options);
+                capture(TextFormat("screens/cyclist-%s-%s-%s.png",candidates[i],player ? "bike" : "ebike",views[view]));
+                EndDrawing();
+            }
+        }
+    }
+    for (int view : {1,2}) {
+        Rider rider{0,0,5};
+        for (int frame=0;frame<42;++frame) {
+            rider.wheel=frame*tau/(42.f*pedalGear);
+            BeginDrawing();
+            renderer.drawCyclistReview(cyclistViews[view],rider,true,{});
+            capture(TextFormat("clips/pedal-%s-%02d.png",views[view],frame));
+            EndDrawing();
+        }
+    }
+
+    constexpr Camera3D architectureViews[]{
+        {{3,3.25f,-.4f},{-12.4f,2.45f,0},{0,1,0},22.f,CAMERA_ORTHOGRAPHIC},
+        {{5,11,-15},{-13,2.f,0},{0,1,0},23.f,CAMERA_ORTHOGRAPHIC},
+        {{-12,31,0},{-12,0,0},{0,0,1},26.f,CAMERA_ORTHOGRAPHIC},
+        {{1,6.7f,-14.7f},{-12.4f,2.f,0},{0,1,0},14.f,CAMERA_ORTHOGRAPHIC}
+    };
+    constexpr const char* architectureLabels[]{"front","oblique","overhead","postcard"};
+    for (int candidate=0;candidate<2;++candidate) {
+        for (int view=0;view<4;++view) {
+            BeginDrawing();
+            renderer.drawTeachingReview(architectureViews[view],candidate!=0);
+            capture(TextFormat("screens/teaching-%s-%s.png",candidate ? "courtyard" : "baseline",architectureLabels[view]));
+            EndDrawing();
+        }
+        WorldPreview options;
+        options.teachingCourtyard=candidate!=0;
+        Simulation algebra;
+        algebra.startRide(RideMode::Class);
+        algebra.player.z=268.f;
+        reviewFrame(renderer,algebra,{},-1,false,TextFormat("screens/teaching-%s-approach.png",
+                    candidate ? "courtyard" : "baseline"),{},nullptr,options);
+        const Camera3D canteenView{{10.7f,8.2f,-24.f},{0,3.1f,4.7f},{0,1,0},24.f,CAMERA_ORTHOGRAPHIC};
+        BeginDrawing();
+        renderer.drawCanteenReview(canteenView,true,candidate==0);
+        capture(TextFormat("screens/canteen-%s-district.png",candidate ? "dense" : "baseline"));
+        EndDrawing();
+        Simulation lunch;
+        lunch.startRide(RideMode::Lunch);
+        lunch.player.z=223.f;
+        options.baselineScenery=candidate==0;
+        reviewFrame(renderer,lunch,{},-1,false,TextFormat("screens/canteen-%s-approach.png",
+                    candidate ? "dense" : "baseline"),{},nullptr,options);
+    }
+
+    Simulation ride;
+    ride.startRide(RideMode::Class);
+    isolate(ride);
+    for (int i=0;i<151;++i) {
+        ride.update(reviewStep,{i>35 && i<70 ? -1 : i>75 && i<110 ? 1 : 0,i>=26 && i<106,false,i>=106});
+        if (i%3==0) reviewFrame(renderer,ride,{},-1,false,TextFormat("clips/gameplay-pedal-%03d.png",i));
+    }
+}
+
 }
 
 int main(int argc,char** argv) {
@@ -854,12 +981,15 @@ int main(int argc,char** argv) {
     const bool comparisons=task=="--comparisons";
     const bool mechanics=task=="--mechanics";
     const bool approved=task=="--approved-camera";
+    const bool m4=task=="--milestone-4";
+    if (m4) milestoneComparisons(renderer);
+    if (task=="--handbook") milestoneHandbook(renderer);
     if (comparisons) reviewComparisons(renderer);
     if (mechanics) reviewMechanics(renderer);
     if (approved) approvedCameraReview(renderer);
     if (benchmark) benchmarkReview(renderer);
     const bool supplemental=extras && supplementalReview(renderer);
-    if (!recordBoth && !recordAlgebra && !recordLunch && !extras && !benchmark && !comparisons && !mechanics && !approved)
+    if (!recordBoth && !recordAlgebra && !recordLunch && !extras && !benchmark && !comparisons && !mechanics && !approved && !m4 && task!="--handbook")
         specialScenes(renderer);
     if (recordBoth || recordAlgebra) successes+=(replay(renderer,RideMode::Class,true)>0);
     if (recordBoth || recordLunch) successes+=(replay(renderer,RideMode::Lunch,true)>0);

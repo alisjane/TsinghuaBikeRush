@@ -178,7 +178,7 @@ int main(int argc,char** argv) {
                 ride.postcardSeen=true;
                 selected=ride.pendingUnlock ? 2 : 0;
                 arcadePointerArmed=false;
-            } else if (ride.unlocking() && ride.unlock>.97f && (enter || arcadeClicked(continueChoice()))) {
+            } else if (ride.unlocking() && ride.unlock>=unlockContinueTime && (enter || arcadeClicked(continueChoice()))) {
                 mission=1;
                 carouselFocus=2;
                 navigate(Screen::Missions);

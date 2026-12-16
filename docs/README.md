@@ -1,5 +1,8 @@
 # Project documentation
 
+- [Milestone 4 checklist](design/MILESTONE_4_IMPLEMENTATION_CHECKLIST.md)
+- [Milestone 4 native review](evidence/milestone-4/README.md)
+
 - [Revision 3.4 implementation checklist](../IMPLEMENTATION_CHECKLIST.md)
 - [Revision 3.4 native evidence and comparisons](evidence/revision-3.4/MANIFEST.md)
 - [Revision 3.4 defense handoff](academic/REVISION_3.4_HANDOFF.md)

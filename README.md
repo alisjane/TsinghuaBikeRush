@@ -1,4 +1,4 @@
-# Tsinghua Bike Rush · Revision 3.4
+# Tsinghua Bike Rush · Visual Milestone 4
 
 A silent C++17 arcade cycling game. Reach Sixth Teaching Building in 55 seconds to unlock the harder 65-second ride to Zijing Canteen. Three ordinary collisions end the ride. A car or shuttle costs one heart in Algebra and ends Lunch Frenzy immediately. The main menu includes an eight-lesson interactive handbook and independent high-score and best-time records for both missions.
 
@@ -65,7 +65,7 @@ ctest --preset simulation
 | Esc / M | Esc pauses or resumes. M returns to the main menu from an active ride, Pause or Results. Pause is also clickable. |
 | Up / Down and Enter | Move focus and activate a menu option. Menus also support the mouse. |
 | Left / Right, then Enter | Browse destinations and open the selected mission briefing. Choose **Start Ride** there to begin. |
-| Handbook | Click the tabs or choose Back and Next. Use the arrow keys on Ride Your Bike to try steering and speed. On the rider and traffic lessons, A / D changes the example. |
+| Handbook | Q / E turns pages, Left / Right selects rider and traffic examples, Tab moves button focus, Enter activates the focused button, and Esc returns to the title. The illustrations play automatically. Mouse tabs and navigation are also available. |
 | Enter | Continue from the postcard after parking. On your first Algebra success, Continue on the result opens the Lunch Frenzy reveal. |
 
 On Macs with media keys enabled, press **Fn+F1** or **Fn+F2**. The game starts in 3D at approximately 60° elevation and 29.2° vertical FOV. The camera pulls back near a major junction and can zoom slightly while you charge. The three lenses preserve target-plane scale while changing perspective. The 2.5D view shares the route and HUD.
@@ -95,6 +95,8 @@ Two missions are playable. Choose **Start Game**, browse the destination carouse
 - The records file needs a writable launch directory. Launch from the project root as shown above to keep using the same records file. A failed save is displayed on the results screen.
 - The [Revision 3.4 checklist](IMPLEMENTATION_CHECKLIST.md) tracks implementation against the approved workshop and historical requirements. The [evidence register](docs/evidence/revision-3.4/MANIFEST.md) links build logs, captures, replays and owner-review candidates.
 - The [defense handoff](docs/academic/REVISION_3.4_HANDOFF.md) describes the current architecture, algorithms, AI assistance and submission materials. The [academic status log](docs/academic/ACADEMIC_STATUS.md) records the earlier checkpoints.
+
+See the [Milestone 4 review](docs/evidence/milestone-4/README.md) for the interactive native comparisons, test results and outstanding approvals.
 
 ## V0.6 campus connections
 
