@@ -1,6 +1,42 @@
-# Course project materials · V0.7 final completion pass
+# Course project materials
 
-The [Revision 3.4 defense handoff](REVISION_3.4_HANDOFF.md) and [native evidence](../evidence/revision-3.4/MANIFEST.md) describe the current implementation and verification. The entries below preserve the project history.
+## Milestone 5.2 submission and defense
+
+The supplied `Project2026C+++.pdf` confirms that classes, File I/O and corresponding headers and source files are mandatory. The grading split is 30 points for design, 20 for the manual and 50 for implementation. Test cases, a complete screen recording, the summary and detailed AI use are required. Submission is December 29 and individual demonstrations are December 31. Team member names, contributions and individual demonstrations require confirmation by the team.
+
+The revised requirements analysis covers the timed 275 m Algebra mission from Zijing to Teaching Six and the unlockable 228 m Lunch return to Zijing Canteen. The player manages gaps with continuous steering, automatic cruise, acceleration, two braking controls and a silent bell. The game persists independent best times and scored ranks. A pair of authored routes and several reused campus landmarks provide the two playable missions. [User manual](../../README.md) · [Game rules](../specifications/GAME_RULES.md) · [Native test and recording index](../evidence/milestone-5.2/README.md)
+
+```mermaid
+classDiagram
+    RidePresentation *-- RideClock
+    RidePresentation *-- CollisionAnimation
+    RidePresentation ..> Records
+    RidePresentation ..> Simulation
+    Simulation *-- Rider : player and fixed traffic array
+    Simulation *-- CollisionEvent
+    Simulation *-- ArcadeScore
+    Simulation ..> Route
+    Handbook *-- Simulation : isolated scoring lesson
+    Renderer ..> Simulation : const state and signal readings
+    Renderer ..> CollisionAnimation
+    Renderer ..> Records
+```
+
+| Module | Members to explain | Functions to demonstrate |
+| --- | --- | --- |
+| `Simulation` and `Rider` | Fixed arrays of riders and effects, stable rider IDs, approach and rescue ticks, collision protection, `wheel`, independent `crank` and a pass target that can name the player or another rider | `void startRide(RideMode, std::uint32_t)` initializes the route. `float update(float, Input)` advances 120 Hz steps with a 250 ms cap. `SignalReading signalReading(float) const` reads the phase and transition time from the traffic clock. `Rider::roll(float)` advances both phases from distance. |
+| `Renderer` and `CollisionAnimation` | Shared procedural meshes and render targets, display-side collision age and the contact snapshot | `prepareCampus()` builds the static geometry. `draw3D()` and `draw2D()` present simulation state. `drawHud()` reads current pace and charge. `releaseCampus()` frees the GPU resources. |
+| `Handbook` | Active spread, example, focus, loop age and an isolated `Simulation` for real scoring examples | `open()` resets the spread. `update(float)` handles navigation and runs the loop. `draw(const Renderer&) const` presents illustrations on the logical canvas. |
+| `Records` | Four legacy-compatible time, score and grade slots plus endless statistics | `RecordUpdate update(RideMode, bool, float, float, int, char)` accepts a successful performance. `load(const std::string&)` validates v1 and v2. `save(const std::string&) const` writes a temporary file and replaces the save. |
+| `RidePresentation` and `RideClock` | Countdown, pause, impact animation, arrival timing, presentation and one-time record update flags | `RideClock::advance(float)` returns the active time after countdown. `RidePresentation::advance()` runs the ride, freezes the game clock at the ending, and offers the postcard or failure screen. |
+
+The crank advances by `distance / wheelRadius * pedalGear` before its own wrap. Both shoes use their pedal endpoints, with half a revolution between pedals. Delivery scooters keep both shoes on the deck. The passing algorithm follows the nearest leader and checks the adjacent lane before committing. It tracks the same target until rear clearance and checks the original lane before returning. The signal capsule shares the approach and rescue clocks with the traffic. Score and mission time come from the simulation. The final score adds the success award, time bonus and conditional heart bonus to skill points.
+
+Codex inspected the handoff and pinned branch, reproduced the player-targeting defect, implemented and iterated the C++ changes, verified native rendering and file I/O, drove scripted input, and drafted the acceptance and storage reports. The team can demonstrate its own contributions by tracing a fixed simulation step and safe pass, explaining the authored route and cached landmark geometry, and reproducing an independent high-score or best-time update and reload. Owners still need to confirm each teammate’s responsibilities and run the individual defense.
+
+## Earlier checkpoints
+
+The [Revision 3.4 defense handoff](REVISION_3.4_HANDOFF.md) and [native evidence](../evidence/revision-3.4/MANIFEST.md) accompany the historical entries below.
 
 ## Revision 2.0 addendum
 

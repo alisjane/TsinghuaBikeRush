@@ -20,6 +20,15 @@ inline constexpr Color bookBlue{201, 216, 239, 255};
 inline constexpr Color recordsMint{200, 228, 213, 255};
 inline constexpr int arcadeWidth = 1280;
 inline constexpr int arcadeHeight = 720;
+inline constexpr int arcadeBodySize = 22;
+
+inline void arcadeBody(const char* text, int x, int y, Color color = arcadeInk) {
+    drawSoftText(text, x, y, arcadeBodySize, color);
+}
+
+inline void arcadeBodyCentered(const char* text, float x, int y, Color color = arcadeInk) {
+    arcadeBody(text, int(x - softTextWidth(text, arcadeBodySize) * .5f), y, color);
+}
 
 // Use a logical canvas for letterboxed windows. Preview textures temporarily
 // suspend this target and restore it after rendering the 3D model.
@@ -114,10 +123,6 @@ inline void arcadePanel(Rectangle box, Color fill = arcadePaper) {
     arcadeFloatingBox(box,fill,.26f);
 }
 
-inline void arcadeSelection(Vector2 at, Color color = arcadeViolet) {
-    DrawCircleV(at,5,color);
-}
-
 inline void arcadeWord(const char* text, int x, int y, int size, Color fill = arcadeInk) {
     DrawText(text, x + 1, y + 2, size, Fade(arcadeInk, 0.28f));
     DrawText(text, x, y, size, fill);
@@ -157,17 +162,37 @@ inline Rectangle resultButton(int index, bool rescue = false, bool withContinue 
 inline Vector2 arcadePressPosition{};
 inline bool arcadePointerArmed = false;
 inline bool arcadePointerMoved = false;
+inline int arcadePressedKey = KEY_NULL;
+inline bool arcadeKeyCommitted = false;
+
+inline void arcadeCancelPress() {
+    arcadePointerArmed = false;
+    arcadePressedKey = KEY_NULL;
+    arcadeKeyCommitted = false;
+}
 
 inline void arcadeReadPointer() {
     static Vector2 previous{-1,-1};
     const Vector2 p = arcadePointer();
-    arcadePointerMoved = std::abs(p.x-previous.x) > .2f || std::abs(p.y-previous.y) > .2f;
+    const bool pointerPress = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    arcadePointerMoved = pointerPress || std::abs(p.x-previous.x) > .2f || std::abs(p.y-previous.y) > .2f;
     previous = p;
+    arcadeKeyCommitted = false;
     if (!IsWindowFocused()) {
-        arcadePointerArmed=false;
+        arcadeCancelPress();
         return;
     }
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+    const bool enter = IsKeyPressed(KEY_ENTER);
+    const bool space = IsKeyPressed(KEY_SPACE);
+    if (arcadePressedKey == KEY_NULL && (enter || space)) {
+        arcadePointerArmed = false;
+        arcadePressedKey = enter ? KEY_ENTER : KEY_SPACE;
+    } else if (arcadePressedKey != KEY_NULL && !IsKeyDown(arcadePressedKey)) {
+        arcadePressedKey = KEY_NULL;
+        arcadeKeyCommitted = true;
+    }
+    if (pointerPress) {
+        arcadeCancelPress();
         arcadePressPosition = p;
         arcadePointerArmed = true;
     }
@@ -248,29 +273,31 @@ inline void arcadeIcon(UiIcon icon, Vector2 c, Color color) {
     }
 }
 
-inline float arcadeHover(Rectangle box, std::string_view label, bool hovered) {
-    struct Hover {
+inline float arcadeFocusAmount(Rectangle box, bool focused) {
+    struct Focus {
         Rectangle box{};
-        std::string_view label;
         double seen = -1;
         float amount = 0;
     };
-    static std::array<Hover, 28> buttons{};
+    static std::array<Focus, 40> buttons{};
     const double now = GetTime();
-    auto entry = std::find_if(buttons.begin(),buttons.end(),[&](const Hover& button) {
-        return button.label == label && button.box.x == box.x && button.box.y == box.y &&
+    auto entry = std::find_if(buttons.begin(),buttons.end(),[&](const Focus& button) {
+        return button.box.x == box.x && button.box.y == box.y &&
                button.box.width == box.width && button.box.height == box.height;
     });
     if (entry == buttons.end()) {
-        entry = std::min_element(buttons.begin(),buttons.end(),[](const Hover& a, const Hover& b) {
+        entry = std::min_element(buttons.begin(),buttons.end(),[](const Focus& a, const Focus& b) {
             return a.seen < b.seen;
         });
-        *entry = {box,label,now,0};
+        *entry = {box,now,0};
     }
-    const float dt = float(std::clamp(now-entry->seen,0.0,.12));
-    entry->amount = std::clamp(entry->amount+(hovered ? dt : -dt)/.12f,0.f,1.f);
+    const double elapsed = now-entry->seen;
+    if (elapsed > .25) entry->amount = 0;
+    const float dt = float(std::min(elapsed,.12));
+    entry->amount = std::clamp(entry->amount+(focused ? dt : -dt)/.12f,0.f,1.f);
     entry->seen = now;
-    return entry->amount;
+    const float t = entry->amount;
+    return t*t*(3.f-2.f*t);
 }
 
 inline void arcadeKeyPrompt(Vector2 center,const char* key,int size = 13) {
@@ -281,28 +308,10 @@ inline void arcadeKeyPrompt(Vector2 center,const char* key,int size = 13) {
     else DrawText(key,int(center.x-MeasureText(key,size)*.5f),int(center.y-size*.5f),size,arcadePaper);
 }
 
-struct ArcadeButtonStyle {
-    float shift;
-    Color fill;
-};
-
-inline ArcadeButtonStyle arcadeButtonStyle(Rectangle bounds,const char* label, bool selected,
-                                           bool enabled, Color base, Color focus) {
-    const bool hover = enabled && CheckCollisionPointRec(arcadePointer(),bounds);
-    const bool pressed = (hover && arcadeHeld(bounds)) ||
-                         (selected && enabled && (IsKeyDown(KEY_ENTER) || IsKeyDown(KEY_SPACE)));
-    const float highlight = arcadeHover(bounds,label,hover);
-    return {pressed ? 3.f : -2.f*highlight,
-            !enabled ? Color{219,215,230,255} : pressed ? ColorLerp(base,arcadeViolet,.16f) :
-            ColorLerp(selected ? focus : base,WHITE,highlight*.24f)};
-}
-
-inline void arcadeTicket(Rectangle box,const char* label,bool selected,float lift) {
-    const auto style=arcadeButtonStyle(box,label,selected,true,arcadePaper,{255,230,151,255});
-    box.y+=lift+style.shift;
-    arcadeAngled({box.x+1,box.y+4,box.width,box.height},7,Fade(arcadeInk,.21f));
-    arcadeAngled(box,7,style.fill);
-    drawSoftText(label,int(box.x+(box.width-softTextWidth(label,24))/2),int(box.y+11),24,arcadeInk);
+template <typename Bounds>
+float arcadeReflow(int index, int focus, Bounds bounds, float distance) {
+    if (focus < 0 || index == focus) return 0;
+    return (index < focus ? -distance : distance) * arcadeFocusAmount(bounds(focus), true);
 }
 
 inline void arcadeIconPrompt(Vector2 center,UiIcon icon,const char* label) {
@@ -314,15 +323,37 @@ inline void arcadeIconPrompt(Vector2 center,UiIcon icon,const char* label) {
 
 inline void arcadeButton(Rectangle bounds, const char* label, bool selected = false,
                          UiIcon icon = UiIcon::None, bool enabled = true, bool primary = false,
-                         const char* key = nullptr, Color primaryTone = arcadeMint) {
-    const Color base = primary ? primaryTone : arcadePaper;
-    const auto style=arcadeButtonStyle(bounds,label,selected,enabled,base,
-                                      ColorLerp(base,arcadeLilac,.56f));
-    const Color text = !enabled ? Color{100,89,121,255} : arcadeInk;
-    bounds.y+=style.shift;
-    arcadeFloatingBox(bounds,style.fill,1.f);
-    if (selected && enabled) arcadeSelection({bounds.x+13,bounds.y+bounds.height/2});
-    const int textWidth = softTextWidth(label,21);
+                         const char* key = nullptr, Color primaryTone = arcadeMint,
+                         bool ticket = false, Vector2 offset = {}) {
+    const bool focused = enabled && (selected || (!*label && icon == UiIcon::Pause &&
+                         IsWindowFocused() && CheckCollisionPointRec(arcadePointer(),bounds)));
+    const bool held = enabled && ((arcadeHeld(bounds) && CheckCollisionPointRec(arcadePointer(),bounds)) ||
+                      (selected && arcadePressedKey != KEY_NULL));
+    const float expansion = arcadeFocusAmount(bounds,focused);
+    const float width = std::min(40.f,bounds.width*.20f)*expansion - (held ? 5.f : 0.f);
+    const float height = 12.f*expansion - (held ? 4.f : 0.f);
+    bounds.x += offset.x - width*.5f;
+    bounds.y += offset.y - height*.5f + (held ? 2.f : 0.f);
+    bounds.width += width;
+    bounds.height += height;
+
+    const Color fill = !enabled ? Color{223,217,232,255} : primary ? primaryTone : arcadePaper;
+    const Color text = held ? arcadePaper : !enabled ? Color{100,89,121,255} : arcadeInk;
+    const auto face = [&](float inset, float down, Color color) {
+        const Rectangle shape{bounds.x+inset,bounds.y+inset+down,bounds.width-2*inset,bounds.height-2*inset};
+        if (ticket) arcadeAngled(shape,7,color);
+        else DrawRectangleRounded(shape,1.f,12,color);
+    };
+    if (held) {
+        face(0,0,arcadeViolet);
+        face(3,0,arcadePaper);
+        face(5,0,arcadeViolet);
+    } else {
+        face(0,4,Fade(arcadeInk,.19f));
+        if (focused) face(0,0,arcadeViolet);
+        face(focused ? 2 : 0,0,fill);
+    }
+    const int textWidth = softTextWidth(label,arcadeBodySize);
     const bool hasIcon = icon != UiIcon::None;
     const float leading = key ? 38.f : hasIcon && textWidth ? 22.f : 0.f;
     const float start = bounds.x + (bounds.width - textWidth - leading) / 2;
@@ -330,7 +361,7 @@ inline void arcadeButton(Rectangle bounds, const char* label, bool selected = fa
     if (key) arcadeKeyPrompt({start+15,y},key);
     else if (hasIcon) arcadeIcon(icon,{icon == UiIcon::Next ? start+textWidth+12 :
                                 textWidth ? start+7 : bounds.x+bounds.width/2,y},text);
-    drawSoftText(label,int(start+(icon == UiIcon::Next && !key ? 0 : leading)),int(y-9),21,text);
+    arcadeBody(label,int(start+(icon == UiIcon::Next && !key ? 0 : leading)),int(y-10),text);
 }
 
 inline void keycap(Rectangle box, const char* text, int size = 17) {

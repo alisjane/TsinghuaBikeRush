@@ -13,7 +13,7 @@ Rectangle recordAction(int index);
 Rectangle resetChoice(int index);
 Rectangle continueChoice();
 
-void drawTitle(int selected, float marker, float age);
+void drawTitle(int selected, float age);
 void drawPause(int selected);
 void drawCarousel(const Renderer& renderer, const Records& records, int mission, int focus, float age);
 void drawBrief(const Renderer& renderer, RideMode mode, int selected, float time);

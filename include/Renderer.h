@@ -25,7 +25,7 @@ struct WorldPreview {
     MascotShape mascot = MascotShape::Production;
     bool longerBike = false;
     bool baselineCycling = false;
-    bool teachingCourtyard = false;
+    bool teachingCourtyard = true;
     bool baselineScenery = false;
 };
 

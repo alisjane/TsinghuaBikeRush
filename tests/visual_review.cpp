@@ -48,7 +48,7 @@ bool scriptedFocused() { return true; }
 bool scriptedDown(int key) {
     return (!menuUnlocked && key==KEY_E && menuFrame>=92 && menuFrame<=101) ||
            (key==KEY_W && menuFrame>=73 && menuFrame<84) ||
-           (key==KEY_ENTER && (menuFrame==22 || menuFrame==28));
+           ((key==KEY_ENTER || key==KEY_SPACE) && scriptedPressed(key));
 }
 bool scriptedMousePressed(int button) { return button==MOUSE_BUTTON_LEFT && menuFrame==7; }
 bool scriptedMouseReleased(int button) { return button==MOUSE_BUTTON_LEFT && menuFrame==8; }
@@ -856,7 +856,7 @@ void milestoneComparisons(Renderer& renderer) {
         for (int selection=0;selection<4;++selection) {
             BeginDrawing();
             renderer.drawTitleLandmark(landmark==0 ? TitleLandmark::SecondGate : TitleLandmark::Auditorium);
-            Presentation::drawTitle(selection,float(selection),2.f);
+            Presentation::drawTitle(selection,2.f);
             capture(TextFormat("screens/title-%c-%d.png",'A'+landmark,selection+1));
             EndDrawing();
         }
@@ -878,7 +878,7 @@ void milestoneComparisons(Renderer& renderer) {
         options.longerBike=i==5;
         for (bool player : {true,false}) {
             Rider rider{0,0,5};
-            rider.wheel=.37f;
+            rider.setTravel(.37f*wheelRadius);
             rider.personality=player ? Personality::Leisure : Personality::Delivery;
             for (int view=0;view<5;++view) {
                 BeginDrawing();
@@ -891,7 +891,7 @@ void milestoneComparisons(Renderer& renderer) {
     for (int view : {1,2}) {
         Rider rider{0,0,5};
         for (int frame=0;frame<42;++frame) {
-            rider.wheel=frame*tau/(42.f*pedalGear);
+            rider.setTravel(frame*tau*wheelRadius/(42.f*pedalGear));
             BeginDrawing();
             renderer.drawCyclistReview(cyclistViews[view],rider,true,{});
             capture(TextFormat("clips/pedal-%s-%02d.png",views[view],frame));
@@ -942,6 +942,90 @@ void milestoneComparisons(Renderer& renderer) {
     }
 }
 
+void milestone52Models(Renderer& renderer) {
+    constexpr Camera3D riderViews[]{
+        {{0,1.58f,5},{0,.73f,0},{0,1,0},2.3f,CAMERA_ORTHOGRAPHIC},
+        {{5,1.64f,0},{0,.73f,0},{0,1,0},2.3f,CAMERA_ORTHOGRAPHIC},
+        {{3.6f,2.6f,4.4f},{0,.73f,0},{0,1,0},2.3f,CAMERA_ORTHOGRAPHIC},
+        {{0,1.58f,-5},{0,.73f,0},{0,1,0},2.3f,CAMERA_ORTHOGRAPHIC},
+        {{0,6,0},{0,0,0},{0,0,1},2.3f,CAMERA_ORTHOGRAPHIC},
+        {{.25f,5.2f,-3},{0,.35f,.65f},{0,1,0},31.f,CAMERA_PERSPECTIVE}
+    };
+    constexpr const char* riderAngles[]{"front","side","quarter","rear","top","ride"};
+    constexpr Personality actors[]{Personality::Leisure,Personality::Delivery,Personality::Racer,
+        Personality::Late,Personality::Distracted,Personality::Leisure,Personality::Social,
+        Personality::Controller,Personality::WalkGroup};
+    constexpr const char* roles[]{"mochi","delivery","speed","late","distracted","leisure","social","controller","walker"};
+    for (int role=0;role<9;++role) {
+        Rider rider{0,0,4};
+        rider.personality=actors[role];
+        rider.state=role==7 ? TrafficState::Waiting : TrafficState::Cruise;
+        rider.junctionMotion=JunctionMotion::Turning;
+        rider.setTravel(.27f);
+        for (int view=0;view<6;++view) {
+            BeginDrawing();
+            renderer.drawCyclistReview(riderViews[view],rider,role==0,{});
+            capture(TextFormat("screens/%s-%s.png",roles[role],riderAngles[view]));
+            EndDrawing();
+        }
+    }
+    constexpr Camera3D teachingViews[]{
+        {{3,3.25f,0},{-12.4f,2.45f,0},{0,1,0},22.f,CAMERA_ORTHOGRAPHIC},
+        {{5,11,-15},{-13,2.f,0},{0,1,0},23.f,CAMERA_ORTHOGRAPHIC},
+        {{-12,31,0},{-12,0,0},{0,0,1},26.f,CAMERA_ORTHOGRAPHIC}
+    };
+    constexpr Camera3D canteenViews[]{
+        {{0,4.75f,-31},{0,3.65f,5},{0,1,0},21.f,CAMERA_ORTHOGRAPHIC},
+        {{10.7f,9.2f,-24},{0,3.1f,5},{0,1,0},24.f,CAMERA_ORTHOGRAPHIC},
+        {{0,33,8},{0,0,8},{0,0,1},43.f,CAMERA_ORTHOGRAPHIC}
+    };
+    constexpr const char* buildingViews[]{"front","quarter","top"};
+    for (int view=0;view<3;++view) {
+        BeginDrawing();
+        renderer.drawTeachingReview(teachingViews[view],true);
+        capture(TextFormat("screens/teaching-%s.png",buildingViews[view]));
+        EndDrawing();
+        BeginDrawing();
+        renderer.drawCanteenReview(canteenViews[view],true);
+        capture(TextFormat("screens/canteen-%s.png",buildingViews[view]));
+        EndDrawing();
+    }
+    for (RideMode mode : {RideMode::Class,RideMode::Lunch}) {
+        const char* route=mode==RideMode::Class ? "algebra" : "lunch";
+        const float junction=mode==RideMode::Lunch ? lunchJunction : firstJunctionPosition(mode,campusJunctions[0]);
+        Simulation ride;
+        ride.startRide(mode);
+        ride.player.z=junction-23.f;
+        for (int frame=0;frame<54;++frame) ride.update(reviewStep,{0,true});
+        for (float angle : {65.f,60.f,55.f}) {
+            float lift=0;
+            const Camera3D camera=renderer.reviewRideCamera(ride,angle,JunctionZoom::Combine,true,&lift);
+            const Vector2 wheel=arcadeProject({ride.player.x,.33f,-.55f},camera);
+            const Vector2 basket=arcadeProject({ride.player.x,.88f,.59f},camera);
+            std::printf("%s z %.2f nominal %.0f measured %.2f lift %.2f FOV %.2f wheel/basket span %.1f px\n",
+                        route,ride.player.z,angle,elevationOf(camera),lift,camera.fovy,std::abs(wheel.y-basket.y));
+            reviewFrame(renderer,ride,{},-1,false,TextFormat("screens/camera-%s-%.0f.png",route,angle),{},&camera);
+        }
+        const Camera3D priority=renderer.reviewRideCamera(ride,60,JunctionZoom::PullbackPriority,true);
+        reviewFrame(renderer,ride,{},-1,false,TextFormat("screens/camera-%s-pullback-priority.png",route),{},&priority);
+    }
+    BeginDrawing();
+    ClearBackground(arcadePaper);
+    DrawText("VALIDATED ALGEBRA RANK EXAMPLES",66,65,35,arcadeInk);
+    constexpr int totals[]{9500,6800,3500,1600};
+    constexpr char expected[]{'S','A','B','C'};
+    for (int i=0;i<4;++i) {
+        const MissionResult fixture{1000,0,600,totals[i]-1600};
+        const char rank=fixture.grade(3,RideMode::Class);
+        const int x=190+299*i;
+        gradientRank(rank,{float(x),324},144);
+        DrawText(TextFormat("%d points",fixture.total()),x-80,474,27,arcadeInk);
+        std::printf("Rank fixture %d with 3 hearts: expected %c, observed %c\n",fixture.total(),expected[i],rank);
+    }
+    capture("screens/validated-rank-fixtures.png");
+    EndDrawing();
+}
+
 }
 
 int main(int argc,char** argv) {
@@ -982,14 +1066,16 @@ int main(int argc,char** argv) {
     const bool mechanics=task=="--mechanics";
     const bool approved=task=="--approved-camera";
     const bool m4=task=="--milestone-4";
+    const bool models52=task=="--milestone-5.2";
     if (m4) milestoneComparisons(renderer);
+    if (models52) milestone52Models(renderer);
     if (task=="--handbook") milestoneHandbook(renderer);
     if (comparisons) reviewComparisons(renderer);
     if (mechanics) reviewMechanics(renderer);
     if (approved) approvedCameraReview(renderer);
     if (benchmark) benchmarkReview(renderer);
     const bool supplemental=extras && supplementalReview(renderer);
-    if (!recordBoth && !recordAlgebra && !recordLunch && !extras && !benchmark && !comparisons && !mechanics && !approved && !m4 && task!="--handbook")
+    if (!recordBoth && !recordAlgebra && !recordLunch && !extras && !benchmark && !comparisons && !mechanics && !approved && !m4 && !models52 && task!="--handbook")
         specialScenes(renderer);
     if (recordBoth || recordAlgebra) successes+=(replay(renderer,RideMode::Class,true)>0);
     if (recordBoth || recordLunch) successes+=(replay(renderer,RideMode::Lunch,true)>0);

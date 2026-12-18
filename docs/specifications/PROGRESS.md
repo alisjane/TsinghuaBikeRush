@@ -1,5 +1,9 @@
 # V0.7 recovery status
 
+## Milestone 5.2
+
+The consolidated December 17 handoff authorizes the two-mission corrective revision. The current verification register records native evidence, individual gates, Intel performance, and the remaining physical, platform and visual approval work. The course PDF also arrived with this handoff. [Native review](../evidence/milestone-5.2/README.md) · [Acceptance register](../evidence/milestone-5.2/ACCEPTANCE.md)
+
 ## Checkpoints
 
 - V0.6 reference is local commit `eedddb8`. The interrupted V0.7 state is saved in local commit `aa4ab1a`.

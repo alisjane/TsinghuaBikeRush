@@ -8,6 +8,7 @@
 namespace Presentation {
 namespace {
 constexpr float middle = arcadeWidth*.5f;
+constexpr float titleX = arcadeWidth*.39f;
 constexpr float pi = 3.14159265f;
 constexpr Color logoPurple{134,102,183,255};
 constexpr Color logoYellow{255,227,155,255};
@@ -66,10 +67,10 @@ void brandWord(const char* word,Vector2 center,int size,Color color,float angle)
 
 }
 
-Rectangle titleChoice(int index) { return {middle-142,305.f+index*67,284,44}; }
+Rectangle titleChoice(int index) { return {titleX-142,305.f+index*67,284,44}; }
 Rectangle pauseChoice(int index) { return {middle-123,259.f+index*65,246,49}; }
 Rectangle continueChoice() { return {middle-104,613,208,49}; }
-Rectangle recordAction(int index) { return index==0 ? Rectangle{73,604,155,49} : Rectangle{middle-122,604,244,49}; }
+Rectangle recordAction(int index) { return {index==0 ? 73.f : middle-110,604,220,49}; }
 Rectangle resetChoice(int index) { return {middle-210+index*220,398,200,47}; }
 
 Rectangle carouselChoice(int index) {
@@ -84,38 +85,39 @@ Rectangle carouselChoice(int index) {
 
 Rectangle carouselDot(int index) { return {middle-29+index*34,559,24,23}; }
 
-Rectangle briefChoice(int index) { return index==0 ? Rectangle{middle+150,593,240,49} : Rectangle{middle-390,593,151,49}; }
+Rectangle briefChoice(int index) { return {index==0 ? middle+170 : middle-390,593,220,49}; }
 
-void drawTitle(int selected,float marker,float age) {
-    DrawRectangleGradientV(0,0,arcadeWidth,arcadeHeight,Fade(Color{232,218,243,255},.47f),
-                           Fade(Color{255,238,213,255},.18f));
+void drawTitle(int selected,float age) {
+    DrawRectangleGradientV(0,0,arcadeWidth,arcadeHeight,Fade(Color{232,218,243,255},.26f),
+                           Fade(Color{255,238,213,255},.12f));
     const float shift=24*(1-settle(age/.34f));
-    brandWord("TSINGHUA",{middle,85+shift},78,logoPurple,0);
-    brandWord("BIKE RUSH",{middle+6,163+shift},108,logoYellow,-7);
+    brandWord("TSINGHUA",{titleX,85+shift},78,logoPurple,0);
+    brandWord("BIKE RUSH",{titleX+6,163+shift},108,logoYellow,-7);
     for (int i=0;i<3;++i) {
-        const float x=middle-418+i*15.f;
+        const float x=titleX-418+i*15.f;
         const float y=150+i*15.f+shift;
         DrawLineEx({x,y},{x+48-i*7.f,y-4},4,logoYellow);
     }
-    arcadeBicycle({middle,248+shift*.5f},17,logoEdge);
+    arcadeBicycle({titleX,248+shift*.5f},17,logoEdge);
     constexpr const char* labels[]{"Start Game","How to Play","Records","Exit"};
     for (int i=0;i<4;++i) {
         const float lift=(1-settle((age-i*.055f)/.38f))*18;
-        arcadeTicket(titleChoice(i),labels[i],i==selected,lift);
+        const float reflow = arcadeReflow(i,selected,titleChoice,11.f);
+        arcadeButton(titleChoice(i),labels[i],i==selected,UiIcon::None,true,false,nullptr,arcadePaper,
+                     true,{0,lift+reflow});
     }
-    arcadeSelection({middle-163+3*std::sin(age*5),327+marker*67+shift*.35f},arcadePaper);
-
-    arcadeWord("You're probably late.",int(middle-MeasureText("You're probably late.",21)/2),
-               625,21,arcadePaper);
+    arcadeBodyCentered("You're probably late.",titleX,625,arcadeInk);
     arcadeIconPrompt({arcadeWidth-138.f,660},UiIcon::Return,"Select");
 }
 
 void drawPause(int selected) {
     DrawRectangle(0,0,arcadeWidth,arcadeHeight,Fade(arcadeInk,.38f));
-    dimensionalWord("PAUSED",{middle,204},46,arcadePaper);
-    arcadeButton(pauseChoice(0),"Resume",selected==0,UiIcon::None,true,true,"Esc",arcadeLilac);
-    arcadeButton(pauseChoice(1),"Retry",selected==1,UiIcon::None,true,false,"R");
-    arcadeButton(pauseChoice(2),"Main Menu",selected==2,UiIcon::None,true,false,"M");
+    centerText("PAUSED",middle,182,43,arcadePaper);
+    constexpr const char* labels[]{"Resume","Retry","Main Menu"};
+    constexpr const char* keys[]{"Esc","R","M"};
+    for (int i=0;i<3;++i)
+        arcadeButton(pauseChoice(i),labels[i],selected==i,UiIcon::None,true,false,keys[i],arcadePaper,
+                     true,{0,arcadeReflow(i,selected,pauseChoice,10.f)});
 }
 
 void drawCarousel(const Renderer& renderer,const Records& records,int mission,int focus,float age) {
@@ -138,19 +140,19 @@ void drawCarousel(const Renderer& renderer,const Records& records,int mission,in
     centerText(campusRoute(other).title,neighbor.x+neighbor.width/2,neighbor.y+133,lunch ? 15 : 19);
     if (neighborLocked) {
         arcadeIcon(UiIcon::Lock,{neighbor.x+69,neighbor.y+163},arcadeInk);
-        DrawText("Locked",int(neighbor.x+85),int(neighbor.y+155),16,arcadeInk);
+        arcadeBody("Locked",int(neighbor.x+85),int(neighbor.y+152));
     }
     if (locked) {
         arcadePanel({middle-232,439,464,42},arcadePaper);
         arcadeIcon(UiIcon::Lock,{middle-199,460},arcadeViolet);
-        centerText("Finish Algebra to unlock Lunch Frenzy",middle+11,450,21);
+        arcadeBodyCentered("Finish Algebra to unlock Lunch Frenzy",middle+13,449);
     }
     arcadeButton(carouselChoice(0),"",focus==0,UiIcon::Back);
     arcadeButton(carouselChoice(1),"",focus==1,UiIcon::Next);
     const Rectangle facts{middle-314,491,628,56};
     arcadePanel(facts);
     DrawText("DESTINATION",int(facts.x+20),int(facts.y+7),13,arcadeViolet);
-    DrawText(zoneName(route.destination),int(facts.x+20),int(facts.y+26),23,arcadeInk);
+    arcadeBody(zoneName(route.destination),int(facts.x+20),int(facts.y+26));
     arcadeIcon(UiIcon::Clock,{middle+91,520},arcadeViolet);
     DrawText(TextFormat("%d s",route.seconds),int(middle+109),508,23,arcadeInk);
     DrawRectangleRounded({middle+182,502,111,33},1.f,12,accent);
@@ -161,7 +163,7 @@ void drawCarousel(const Renderer& renderer,const Records& records,int mission,in
         DrawCircleV(position,10,arcadePaper);
         DrawCircleV(position,i==mission ? 6.7f : 3.5f,arcadeViolet);
     }
-    arcadeButton(carouselChoice(2),"Select Mission",focus==2,UiIcon::None,!locked,true,
+    arcadeButton(carouselChoice(2),locked ? "Locked" : "Select Mission",focus==2,locked ? UiIcon::Lock : UiIcon::None,!locked,true,
                  locked ? nullptr : "Enter",accent);
     arcadeButton(carouselChoice(3),"Back",focus==3,UiIcon::Back);
 }
@@ -193,14 +195,14 @@ void drawBrief(const Renderer& renderer,RideMode mode,int selected,float time) {
     renderer.drawStory(mode,{middle-427,179,419,344},time);
     const int x=int(middle+33);
     DrawText(lunch ? "Your friends are waiting!" : "Oh no, you overslept!",x,205,27,arcadeInk);
-    DrawText(lunch ? "They saved you a seat." : "Class is about to start.",x,249,22,arcadeInk);
+    arcadeBody(lunch ? "They saved you a seat." : "Class is about to start.",x,249);
     arcadeIcon(UiIcon::Pin,{float(x+8),310},arcadeViolet);
-    DrawText(zoneName(route.destination),x+28,298,23,arcadeInk);
+    arcadeBody(zoneName(route.destination),x+28,298);
     drawClock({float(x+23),365},20,.65f);
     DrawText(TextFormat("%d seconds",route.seconds),x+55,348,32,arcadeInk);
     for (int i=0;i<3;++i) pixelHeart(x+i*45,411,4,Color{218,67,118,255});
-    DrawText(lunch ? "Three hits end the ride. A car or\nshuttle crash ends it immediately."
-                   : "Three collisions or a timeout\nend the ride.",x,465,19,arcadeInk);
+    arcadeBody(lunch ? "Three hits end the ride. A car or\nshuttle crash ends it immediately."
+                    : "Three collisions or a timeout\nend the ride.",x,465);
     arcadeButton(briefChoice(0),"Start Ride",selected==0,UiIcon::None,true,true,"Enter",missionTint(lunch));
     arcadeButton(briefChoice(1),"Back",selected==1,UiIcon::Back);
 }
@@ -218,9 +220,9 @@ void drawRecords(const Renderer& renderer,const Records& records,int focus,bool 
             for (int col=0;col<6;++col)
                 DrawRectangle(227+col*11,265+row*10,11,10,(col+row)%2 ? arcadeInk : arcadePaper);
         DrawText("The starting line",609,243,41,arcadeInk);
-        DrawText("Finish a ride to set your first record.",609,301,22,arcadeInk);
-        DrawText("Linear Algebra   /   No successful ride",609,377,19,arcadeViolet);
-        DrawText("Lunch Frenzy     /   Locked",609,411,19,arcadeViolet);
+        arcadeBody("Finish a ride to set your first record.",609,301);
+        arcadeBody("Linear Algebra   /   No successful ride",609,377,arcadeViolet);
+        arcadeBody("Lunch Frenzy     /   Locked",609,411,arcadeViolet);
     } else for (int i=0;i<2;++i) {
         const float t=std::max(0.f,age-.12f*i);
         const float shift=(i==0 ? -168.f : 168.f)*(1-settle(t/.44f));
@@ -238,8 +240,8 @@ void drawRecords(const Renderer& renderer,const Records& records,int focus,bool 
         const int points=int(records.missionScores[i]*settle(t/.70f));
         DrawText(records.missionScores[i] ? TextFormat("%06d",points) : "--",int(x),int(y+94),43,arcadeInk);
         const bool timed=records.missionSeconds[i]>0;
-        DrawText(timed ? TextFormat("Best time  %.2f s",records.missionSeconds[i]) :
-                 locked ? "Locked" : "No successful ride",int(x+229),int(y+119),21,arcadeViolet);
+        arcadeBody(timed ? TextFormat("Best time  %.2f s",records.missionSeconds[i]) :
+                   locked ? "Locked" : "No successful ride",int(x+229),int(y+119),arcadeViolet);
         if (records.missionGrades[i] != '-' && t >= .31f) {
             const float slam=std::clamp((t-.31f)/.52f,0.f,1.f);
             const int size=int(104+48*(1-settle(slam)) - 11*std::sin(slam*pi));
@@ -254,17 +256,19 @@ void drawRecords(const Renderer& renderer,const Records& records,int focus,bool 
     }
     arcadeButton(recordAction(0),"Menu",focus==0,UiIcon::None,true,false,"Esc");
     arcadeButton(recordAction(1),"Reset Records",focus==1);
-    if (resetFailed) centerText("Could not save. Your records are still available.",middle,671,18);
+    if (resetFailed) arcadeBodyCentered("Could not save. Your records are still available.",middle,671);
 }
 
 void drawResetConfirmation(int selected) {
     DrawRectangle(0,0,arcadeWidth,arcadeHeight,Fade(arcadeInk,.53f));
     arcadePanel({middle-316,215,632,270});
     centerText("Reset Records?",middle,250,34);
-    centerText("Clear both missions' high scores and best times?",middle,319,21);
-    centerText("Lunch Frenzy will be locked again.",middle,351,20,arcadeViolet);
-    arcadeButton(resetChoice(0),"Cancel",selected==0);
-    arcadeButton(resetChoice(1),"Reset Records",selected==1,UiIcon::None,true,true,nullptr,arcadePink);
+    arcadeBodyCentered("Clear both missions' high scores and best times?",middle,319);
+    arcadeBodyCentered("Lunch Frenzy will be locked again.",middle,351,arcadeViolet);
+    arcadeButton(resetChoice(0),"Cancel",selected==0,UiIcon::None,true,false,nullptr,arcadePaper,
+                 false,{arcadeReflow(0,selected,resetChoice,10.f),0});
+    arcadeButton(resetChoice(1),"Reset Records",selected==1,UiIcon::None,true,true,nullptr,arcadePink,
+                 false,{arcadeReflow(1,selected,resetChoice,10.f),0});
 }
 
 void drawCountdown(float waiting,float goBanner) {
@@ -272,9 +276,23 @@ void drawCountdown(float waiting,float goBanner) {
     const float t=std::clamp(beat/.45f,0.f,1.f);
     const float pop=std::max(0.f,std::sin(t*pi))*(1-t);
     const Vector2 center{middle,337+15*(1-settle(t))};
-    rays(center,.5f+pop*2,Fade(arcadePaper,.65f-.27f*t));
+    const float opacity = waiting>0 ? 1.f : std::clamp(goBanner/.18f,0.f,1.f);
+    rlPushMatrix();
+    rlTranslatef(center.x,center.y,0);
+    rlRotatef(-12,0,0,1);
+    arcadeAngled({-249,-69,498,142},36,Fade(waiting>0 ? arcadeLilac : arcadeMint,.89f*opacity));
+    arcadeAngled({-282,-73,562,8},5,Fade(arcadePaper,.82f*opacity));
+    arcadeAngled({-272,71,530,7},5,Fade(arcadeGold,.88f*opacity));
+    for (int i=0;i<12;++i) {
+        const float side = i%2 ? 1.f : -1.f;
+        const float x = side*(193+(i%3)*64.f + 49*t);
+        const float y = (i/2-2.5f)*35.f;
+        DrawTriangle({x,y-3},{x,y+3},{x-side*(50 + 32*pop),y},Fade(i%3 ? arcadePaper : arcadeGold,opacity*(.87f-.49f*t)));
+    }
+    rays({0,0},.5f+pop*2,Fade(arcadePaper,opacity*(.64f-.25f*t)));
     const char* label=waiting>0 ? TextFormat("%d",int(std::ceil(waiting))) : "GO!";
-    dimensionalWord(label,center,int(143+85*pop),waiting>0 ? logoYellow : arcadeMint);
+    dimensionalWord(label,{0,0},int(143+85*pop),waiting>0 ? logoYellow : arcadePaper);
+    rlPopMatrix();
 }
 
 void drawPostcard(const Renderer& renderer,RideMode mode,float age) {
@@ -311,8 +329,21 @@ void drawUnlock(const Renderer& renderer,float time) {
     if (beat==0) return;
     const Vector2 center{middle,271};
     rays(center,1.65f,Fade(arcadePaper,.85f));
-    dimensionalWord("LUNCH FRENZY",center,int(69+28*std::sin(beat*pi)),logoYellow);
-    dimensionalWord("UNLOCKED!",{middle,351},52,arcadePaper);
+    rlPushMatrix();
+    rlTranslatef(middle,302+62*(1-settle(beat)),0);
+    rlRotatef(-8,0,0,1);
+    const float burst = std::sin(beat*pi);
+    arcadeAngled({-459,-84,920,174},47,Fade(arcadeViolet,.92f));
+    arcadeAngled({-486,-80,968,10},8,arcadeGold);
+    arcadeAngled({-487,74,967,8},8,arcadePaper);
+    for (int i=0;i<18;++i) {
+        const float angle = i*2.39996f;
+        const Vector2 point{std::cos(angle)*(388+i%5*34.f),std::sin(angle)*(111+i%4*28.f)};
+        star(point,8+burst*9,i%2 ? arcadePaper : arcadeGold);
+    }
+    dimensionalWord("LUNCH FRENZY",{0,-27},int(67+18*burst),logoYellow);
+    dimensionalWord("UNLOCKED!",{0,42},48,arcadePaper);
+    rlPopMatrix();
     if (time>=unlockContinueTime) arcadeButton(continueChoice(),"Continue",true,UiIcon::None,true,true,"Enter");
 }
 }

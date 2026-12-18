@@ -2,6 +2,7 @@
 
 #include "ArcadeUi.h"
 #include "Presentation.h"
+#include "RiderArt.h"
 
 #include <algorithm>
 #include <cmath>
@@ -10,9 +11,10 @@ namespace {
 constexpr Color bookCover{160,122,191,255};
 constexpr Color pageShade{233,220,192,255};
 constexpr Color roadTint{213,224,221,255};
-constexpr Color plum{176,151,215,255};
+constexpr Color plum=mochiLavender;
 constexpr Color amber{225,150,70,255};
 constexpr Color red{195,73,100,255};
+constexpr float bookPi=3.14159265f;
 constexpr const char* chapter[]{"Ride your bike","Take a break","Beat the clock","Keep your hearts",
                                 "Read the riders","Read the traffic","Earn your score","Master the junctions"};
 constexpr Color tabColors[]{arcadeLilac,{183,200,232,255},arcadeGold,arcadePink,
@@ -26,25 +28,31 @@ constexpr const char* advice[]{"Fast diagonal passes and dust.\nGive their e-bik
                                 "See the wobble? They might\ndrift into your lane.",
                                 "A steady pace leaves time\nto look for a gap.",
                                 "Friends sometimes ride side\nby side. Look around the\npair before passing."};
-constexpr const char* trafficNames[]{"Controller","Walkers","Car","Shuttle"};
-constexpr const char* trafficAdvice[]{"Watch for the paddle before\nyou approach the crossing.",
-                                       "People cross in singles\nand in little groups.",
+constexpr const char* trafficNames[]{"Controller","Walkers","Red car","Shuttle"};
+constexpr const char* trafficAdvice[]{"Watch the paddle. Stop when it's\nred and move when the road is clear.",
+                                       "Walkers cross at the zebra.\nLeave room for the whole group.",
                                        "Look along the side road\nbefore crossing.",
-                                       "Leave room for the long\nwheelbase as it crosses."};
+                                       "Wait for the rear of the shuttle\nto clear your path."};
 
 Rectangle bookNav(int index) {
     switch (index) {
-    case 0: return {77,644,147,47};
-    case 1: return {565,644,150,47};
-    default: return {988,644,147,47};
+    case 0: return {77,644,170,47};
+    case 1: return {555,644,170,47};
+    default: return {965,644,170,47};
     }
 }
 Rectangle bookTab(int index) { return {1133,74+65.f*index,78,53}; }
-void note(const char* copy,int x,int y,int size=24,Color color=arcadeInk) {
-    drawSoftText(copy,x,y,size,color);
+void note(const char* copy,int x,int y,Color color=arcadeInk) {
+    arcadeBody(copy,x,y,color);
 }
 
 struct Key { const char* label; int code=KEY_NULL; float width=1; };
+struct Action { const char* label; int key, alternative=KEY_NULL; };
+constexpr Action actions[]{
+    {"A / Left   Steer left",KEY_A,KEY_LEFT}, {"D / Right   Steer right",KEY_D,KEY_RIGHT},
+    {"W / Up   Accelerate",KEY_W,KEY_UP}, {"S / Down   Ease off",KEY_S,KEY_DOWN},
+    {"Space   Stop",KEY_SPACE}, {"E   Bell",KEY_E}, {"Esc   Pause",KEY_ESCAPE}
+};
 
 template <typename Visit>
 void visitKeyboard(Visit visit) {
@@ -78,9 +86,9 @@ void visitKeyboard(Visit visit) {
     visit({558,458,27,25},Key{"",KEY_RIGHT},1,0);
 }
 
-void physicalKey(Rectangle box,const Key& key,int dx,int dy,int animatedKey) {
-    const bool mapped=key.code!=KEY_NULL && key.code!=KEY_ESCAPE;
-    const bool held=key.code==animatedKey;
+void physicalKey(Rectangle box,const Key& key,int dx,int dy,const Action& action) {
+    const bool mapped=key.code!=KEY_NULL;
+    const bool held=mapped && (key.code==action.key || key.code==action.alternative);
     const Color treatment=key.code==KEY_E ? arcadeMint : key.code==KEY_SPACE ? Color{244,214,198,255} :
                           mapped ? Color{227,233,183,255} : Color{235,226,240,255};
     const Color fill=held ? arcadeGold : treatment;
@@ -96,7 +104,7 @@ void physicalKey(Rectangle box,const Key& key,int dx,int dy,int animatedKey) {
 }
 
 void centered(const char* copy,float x,float y,int size,Color tone=arcadeInk) {
-    note(copy,int(x-softTextWidth(copy,size)/2.f),int(y),size,tone);
+    DrawText(copy,int(x-MeasureText(copy,size)/2.f),int(y),size,tone);
 }
 
 float smooth(float value) {
@@ -112,33 +120,58 @@ void street(float y,float travel) {
     }
 }
 
+void drawnHead(Vector2 at,float radius,Color body,int role) {
+    DrawEllipse(at.x,at.y,radius*bunWidth,radius,body);
+    if (role==0 || role==6) {
+        const Color hat = role==6 ? controllerCap : arcadeGold;
+        DrawEllipse(at.x-2,at.y-radius*.85f,radius*.83f,radius*.33f,hat);
+    }
+    DrawCircleV({at.x+radius*.12f,at.y+radius*.01f},radius*.105f,riderEyes);
+    DrawCircleV({at.x+radius*.59f,at.y+radius*.06f},radius*.105f,riderEyes);
+}
+
 void drawnRider(Vector2 at,float size,Color body,float phase,float tilt=0,int role=-1) {
     rlPushMatrix();
     rlTranslatef(at.x,at.y,0);
     rlRotatef(tilt,0,0,1);
     rlScalef(size,size,1);
     DrawEllipse(0,15,44,5,Fade(arcadeInk,.12f));
-    arcadeBicycle({0,0},25,arcadeInk);
+    const bool scooter=role==0;
+    const Color frame=ColorLerp(body,arcadeInk,.30f);
+    if (scooter) {
+        for (float x : {-26.f,26.f}) {
+            DrawCircleV({x,2},12,arcadeInk);
+            DrawCircleV({x,2},6,arcadePaper);
+        }
+        DrawEllipse(-23,-4,16,9,scooterPaint);
+        DrawRectangleRounded({-17,-7,34,8},.65f,6,arcadeInk);
+        DrawLineEx({19,-3},{18,-21},10,scooterPaint);
+        DrawLineEx({18,-17},{14,-29},3,arcadeInk);
+        DrawRectangleRounded({-43,-34,17,18},.24f,5,scooterPaint);
+        DrawRectangle(-43,-32,17,3,arcadeGold);
+        DrawEllipse(-3,-8,5,3,body);
+        DrawEllipse(7,-8,5,3,body);
+    } else arcadeBicycle({0,0},25,frame);
     for (float x : {-25.f,25.f}) {
         const Vector2 hub{x,0};
         for (int i=0;i<3;++i) {
             const float angle=phase+i*2.0944f;
-            DrawLineEx(hub,{x+11*std::cos(angle),11*std::sin(angle)},.9f,Fade(arcadeInk,.48f));
+            const float radius=scooter ? 4.f : 11.f;
+            DrawLineEx(hub,{x+radius*std::cos(angle),radius*std::sin(angle)},.9f,Fade(arcadeInk,.48f));
         }
     }
-    const Vector2 pedal{-5+5*std::cos(phase*.68f),2+5*std::sin(phase*.68f)};
-    DrawLineEx({-5,2},pedal,2,arcadeInk);
-    DrawEllipse(int(pedal.x),int(pedal.y-2),5,4,body);
-    DrawEllipse(-8,-33,23,23,body);
-    DrawEllipse(7,-24,10,5,body);
-    DrawCircle(7,-37,2.5f,arcadeInk);
-    DrawCircle(13,-36,2.2f,arcadeInk);
-    if (role==0) arcadeFloatingBox({-36,-27,15,18},arcadeGold,.30f);
-    else if (role==1) DrawEllipse(-8,-52,20,5,arcadePaper);
-    else if (role==2) DrawEllipse(-27,-30,9,12,arcadeMint);
-    else if (role==3) DrawRectangleRounded({10,-31,9,13},.3f,6,arcadeViolet);
-    else if (role==5) DrawEllipse(-23,-22,8,7,arcadePink);
-    if (role<0 || role>=4) DrawRectangleRounded({23,-26,16,11},.26f,6,{211,169,116,255});
+    if (!scooter) for (float offset : {0.f,bookPi}) {
+        const float turn=phase*pedalGear+offset;
+        const Vector2 pedal{-5+5*std::cos(turn),2+5*std::sin(turn)};
+        DrawLineEx({-5,2},pedal,2,arcadeInk);
+        DrawEllipse(pedal.x,pedal.y-2,5,3,body);
+    }
+    if (role==2) DrawEllipse(-29,-29,9,12,arcadeMint);
+    const float shift=role==1 ? 7.f : 0.f;
+    drawnHead({-9+shift,-33},20,body,role);
+    DrawEllipse(11,-23,9,4,body);
+    if (role==3) DrawRectangleRounded({15,-31,8,12},.3f,6,arcadeViolet);
+    if (!scooter) DrawRectangleRounded({22,-26,16,11},.26f,6,{211,169,116,255});
     rlPopMatrix();
 }
 
@@ -147,14 +180,14 @@ void drawnPerson(float x,float y,Color body,bool paddle,float time) {
     DrawEllipse(int(x),int(y+3),16,4,Fade(arcadeInk,.14f));
     DrawEllipse(int(x-7+step),int(y),6,4,body);
     DrawEllipse(int(x+7-step),int(y),6,4,body);
-    DrawEllipse(int(x),int(y-17),19,18,body);
-    DrawCircle(int(x+4),int(y-22),2.3f,arcadeInk);
-    DrawCircle(int(x+11),int(y-21),2.3f,arcadeInk);
+    drawnHead({x,y-18},17,body,paddle ? 6 : -1);
     if (paddle) {
+        DrawEllipse(x,y-13,18,4,arcadeGold);
         const bool stop=std::fmod(time,4.f)<2.f;
         const float top=y+(stop ? -43.f : -11.f);
         DrawLineEx({x+15,y-15},{x+24,top},3,arcadeInk);
-        DrawCircleV({x+24,top},8,stop ? red : arcadeMint);
+        DrawCircleV({x+24,top},8,stop ? red : Color{81,150,118,255});
+        DrawLineEx({x+20,top},{x+28,top},2.1f,arcadePaper);
     }
 }
 
@@ -162,7 +195,7 @@ void drawnMotor(float x,float y,bool shuttle) {
     const float half=shuttle ? 58 : 37;
     const float top=y-(shuttle ? 45 : 27);
     DrawEllipse(int(x),int(y+4),half,5,Fade(arcadeInk,.15f));
-    DrawRectangleRounded({x-half,top,2*half,y-top},.30f,10,shuttle ? arcadeLilac : arcadePink);
+    DrawRectangleRounded({x-half,top,2*half,y-top},.30f,10,shuttle ? shuttlePaint : carPaint);
     for (int i=0;i<(shuttle ? 4 : 2);++i)
         DrawRectangleRounded({x-half+9+i*22,top+5,17,shuttle ? 18.f : 10.f},.25f,6,roadTint);
     for (float side : {-1.f,1.f}) {
@@ -179,19 +212,23 @@ void rings(Vector2 at,float t) {
 }
 
 Rectangle exampleChoice(int index,int count) {
-    const float step=count==6 ? 75.f : 108.f;
-    return {126+step*index,480,step-4,38};
+    if (count==6) return {126+154.f*(index%3),228+145.f*(index/3),128,117};
+    return {126+214.f*(index%2),426+59.f*(index/2),188,42};
 }
 
-void choices(const char* const* labels,int count,int active) {
-    for (int i=0;i<count;++i) {
-        const Rectangle box=exampleChoice(i,count);
-        const auto style=arcadeButtonStyle(box,labels[i],i==active,true,{242,230,204,255},arcadeLilac);
-        arcadeFloatingBox({box.x,box.y+style.shift,box.width,box.height},style.fill,1.f);
-        centered(labels[i],box.x+box.width/2,box.y+11+style.shift,count==6 ? 12 : 15);
-        if (i==active) arcadeSelection({box.x+box.width/2,box.y+box.height+8});
+void riderChoices(int active) {
+    for (int i=0;i<6;++i) {
+        const Rectangle box=exampleChoice(i,6);
+        const Vector2 center{box.x+box.width/2,box.y+50};
+        const bool held=arcadeHeld(box)&&CheckCollisionPointRec(arcadePointer(),box);
+        const bool hover=IsWindowFocused() && CheckCollisionPointRec(arcadePointer(),box);
+        const float radius=45.f+5.f*arcadeFocusAmount(box,i==active||hover);
+        DrawCircleV(center,radius,i==active||hover ? arcadeViolet : pageShade);
+        DrawCircleV(center,radius-2,held ? arcadeViolet : ColorLerp(arcadePaper,trafficColor(roles[i]),.19f));
+        if (held) DrawRing(center,radius-5,radius-3,0,360,36,arcadePaper);
+        drawnHead({center.x,center.y+3},25,trafficColor(roles[i]),i);
+        arcadeBodyCentered(names[i],center.x,int(box.y+106),arcadeInk);
     }
-    note("Left / Right   Choose an example",126,553,17,arcadeViolet);
 }
 
 void stagedPass(Simulation& demo,int slot,float x,float z) {
@@ -202,9 +239,9 @@ void stagedPass(Simulation& demo,int slot,float x,float z) {
     rider.personality=Personality::Leisure;
 }
 
-constexpr float lessonLengths[]{6.4f,5.8f,14.f,7.4f,5.f,5.f,5.6f,10.f};
-constexpr Color riderColors[]{{245,205,79,255},{133,183,201,255},{242,179,154,255},
-                             {177,191,229,255},{186,213,130,255},{247,221,152,255}};
+constexpr float lessonLengths[]{8.4f,5.8f,14.f,7.4f,5.4f,5.f,5.6f,13.f};
+constexpr Color riderColors[]{trafficColor(roles[0]),trafficColor(roles[1]),trafficColor(roles[2]),
+                             trafficColor(roles[3]),trafficColor(roles[4]),trafficColor(roles[5])};
 }
 
 void Handbook::open() {
@@ -213,6 +250,7 @@ void Handbook::open() {
 }
 
 void Handbook::select(Page next) {
+    arcadeCancelPress();
     page_=next;
     focus_=2;
     example_=0;
@@ -228,26 +266,30 @@ void Handbook::resetExample() {
         rider.id=7000;
     }
     stagedPass(passDemo_,0,1.74f,3.3f);
-    stagedPass(passDemo_,1,-1.74f,8.1f);
+    stagedPass(passDemo_,1,-.94f,8.1f);
 }
 
 bool Handbook::update(float dt) {
-    const bool enter=IsKeyPressed(KEY_ENTER);
+    const bool enter=arcadeKeyCommitted;
     if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_M) || arcadeClicked(bookNav(1)) ||
         (enter && focus_==1)) return true;
     if (arcadePointerMoved) {
         for (int i=page_==Controls ? 1 : 0;i<3;++i)
-            if (CheckCollisionPointRec(arcadePointer(),bookNav(i))) focus_=i;
+            if (i!=focus_ && CheckCollisionPointRec(arcadePointer(),bookNav(i))) {
+                if (arcadePressedKey != KEY_NULL) arcadeCancelPress();
+                focus_=i;
+            }
     }
     if (IsKeyPressed(KEY_TAB)) {
         focus_=(focus_+1)%3;
         if (page_==Controls && focus_==0) focus_=1;
+        arcadeCancelPress();
     }
-    if (page_>Controls && (IsKeyPressed(KEY_Q) || arcadeClicked(bookNav(0)) || (enter && focus_==0))) {
+    if (page_>Controls && (IsKeyPressed(KEY_Q) || arcadeClicked(bookNav(0)) || (arcadeKeyCommitted && focus_==0))) {
         select(Page(page_-1));
         return false;
     }
-    const bool next=arcadeClicked(bookNav(2)) || (enter && focus_==2);
+    const bool next=arcadeClicked(bookNav(2)) || (arcadeKeyCommitted && focus_==2);
     if (page_==Junction && next) return true;
     if (page_<Junction && (IsKeyPressed(KEY_E) || next)) {
         select(Page(page_+1));
@@ -278,34 +320,54 @@ bool Handbook::update(float dt) {
 }
 
 void Handbook::drawControls() const {
-    note("Steer around traffic and make\nroom before passing.",126,211,24);
+    note("Make room before passing.",126,219);
     DrawRectangleRounded({126,299,469,197},.13f,12,{218,201,232,255});
-    constexpr int keys[]{KEY_A,KEY_D,KEY_W,KEY_S,KEY_SPACE,KEY_E};
-    constexpr const char* actions[]{"Steer left","Steer right","Pedal faster","Ease off",
-                                     "Brake to a stop","Ring your bell"};
-    const int move=std::min(5,int(time_));
-    visitKeyboard([&](Rectangle box,const Key& key,int dx,int dy) { physicalKey(box,key,dx,dy,keys[move]); });
-    note("WASD / arrows  Ride",127,519,17);
-    note("Space  Stop",351,519,17);
-    note("E  Bell",505,519,17);
-    const float progress=time_-move;
-    const float sway=std::sin(progress*3.14159f);
-    const float x=884+(move==2 ? 64*progress : move==4 ? 28*smooth(progress*3) : 15*progress);
+    constexpr int count=sizeof(actions)/sizeof(actions[0]);
+    const int move=std::min(count-1,int(time_/1.2f));
+    visitKeyboard([&](Rectangle box,const Key& key,int dx,int dy) { physicalKey(box,key,dx,dy,actions[move]); });
+    for (int i=0;i<count;++i) {
+        const int x=126+i%2*234, y=499+(i/2)*23;
+        if (i==move) DrawRectangleRounded({x-4.f,y-1.f,221,22},.45f,8,arcadeGold);
+        note(actions[i].label,x,y);
+    }
+    const float progress=std::clamp(time_/1.2f-move,0.f,1.f);
+    const float sway=std::sin(progress*bookPi);
+    if (move==4) {
+        centered("BRAKE",884,186,31);
+        DrawRectangleRounded({660,245,445,185},.16f,14,roadTint);
+        const Vector2 pivot{790,328};
+        const float squeeze=smooth(progress*3.0f);
+        const Vector2 lever{993,299+squeeze*53};
+        DrawLineEx({755,362},{1013,362},24,Color{113,150,147,255});
+        DrawRectangleRounded({749,339,90,47},.30f,12,Color{95,127,136,255});
+        DrawLineEx(pivot,lever,14,arcadeInk);
+        DrawCircleV(lever,8,arcadeInk);
+        DrawEllipse(933,343+squeeze*21,35,32,plum);
+        DrawEllipse(913,323+squeeze*30,17,14,plum);
+        DrawCircleV(pivot,10,arcadeViolet);
+        const int speed=int(std::round(24.f*std::max(0.f,1-progress*3.f)));
+        centered(TextFormat("%d km/h",speed),884,458,40);
+        arcadeBodyCentered("Hold Space to stay stopped.",884,520);
+        return;
+    }
+    const float x=857+(move==2 ? 108*progress : move==3 ? 26*smooth(progress) : 28*progress);
     const float lane=move==0 ? -20*sway : move==1 ? 20*sway : 0;
-    const float tilt=move==0 ? -12*sway : move==1 ? 12*sway : move==4 ? -9*sway : 0;
-    street(325,move==4 ? 0 : time_*(move==2 ? 160 : 65));
+    const float tilt=move==0 ? -12*sway : move==1 ? 12*sway : 0;
+    street(325,move==6 ? 0 : time_*(move==2 ? 160 : 65));
     if (move==2) for (int i=0;i<3;++i)
         DrawLineEx({x-95.f-i*7.f,267+i*15.f},{x-69.f,267+i*15.f},2,Fade(arcadeViolet,progress*.55f));
-    drawnRider({x,324+lane},2.1f,plum,move==4 ? 0 : progress*(move==2 ? 17 : move==3 ? 3 : 8),tilt);
+    drawnRider({x,324+lane},2.1f,plum,move==6 ? 0 : progress*(move==2 ? 17 : move==3 ? 3 : 8),tilt);
     if (move==5) rings({910,252},progress);
-    centered(actions[move],884,401,29);
+    constexpr const char* labels[]{"STEER LEFT","STEER RIGHT","ACCELERATE","EASE OFF","BRAKE","BELL","PAUSE"};
+    centered(labels[move],884,401,29);
 }
 
-void Handbook::drawExample(const Renderer& renderer) const {
+void Handbook::drawExample(const Renderer&) const {
     const float t=time_;
     switch (page_) {
     case Pause: {
-        note("Press Esc during a ride to pause.\nResume when you're ready.",126,212,24);
+        note("Press Esc during a ride to pause.\nResume when you're ready.",126,212);
+        note("Esc   Resume the same ride\nR      Retry from the starting line\nM      Return to the main menu",126,355);
         const bool stopped=t>=1.6f && t<3.9f;
         const float moving=t-std::clamp(t-1.6f,0.f,2.3f);
         street(312,moving*78);
@@ -317,18 +379,19 @@ void Handbook::drawExample(const Renderer& renderer) const {
             constexpr const char* actions[]{"Resume","Retry","Main Menu"};
             for (int i=0;i<3;++i) {
                 const Rectangle button{819,245+i*36.f,130,29};
-                arcadeFloatingBox(button,i==0 ? arcadeLilac : arcadePaper,1.f);
-                if (i==0) arcadeSelection({button.x+14,button.y+15});
-                centered(actions[i],884,button.y+6,16);
+                arcadeAngled(button,5,i==0 ? arcadeViolet : arcadePaper);
+                if (i==0) arcadeAngled({button.x+2,button.y+2,button.width-4,button.height-4},5,arcadePaper);
+                arcadeBodyCentered(actions[i],884,int(button.y+4));
             }
         }
-        centered(stopped ? "Traffic and the clock stop" : t>=3.9f ? "Resume" : "Riding",884,431,25);
+        arcadeBodyCentered(stopped ? "Traffic and the clock stop" : t>=3.9f ? "Resume" : "Riding",884,431);
         break;
     }
     case Clock: {
-        note("Reach your destination before\nthe timer runs out.",126,212,24);
-        note("Late for Linear Algebra    55 seconds",126,349,21);
-        note("Lunch Frenzy                  65 seconds",126,393,21);
+        note("Reach your destination before\nthe timer runs out.",126,212);
+        note(TextFormat("Late for Linear Algebra    %d seconds",campusRoute(RideMode::Class).seconds),126,349);
+        note(TextFormat("Lunch Frenzy                  %d seconds",campusRoute(RideMode::Lunch).seconds),126,393);
+        note("The example clock runs faster.",126,516,arcadeViolet);
         const bool lunch=t>=7;
         const float beat=std::fmod(t,7.f);
         const int limit=campusRoute(lunch ? RideMode::Lunch : RideMode::Class).seconds;
@@ -347,8 +410,8 @@ void Handbook::drawExample(const Renderer& renderer) const {
         break;
     }
     case Hearts: {
-        note("A collision costs a heart.\nThree hits end the ride.",126,212,24);
-        note("In Lunch Frenzy, a car or shuttle\nimpact ends the ride immediately.",126,373,22);
+        note("A collision costs a heart.\nThree hits end the ride.",126,212);
+        note("In Lunch Frenzy, a car or shuttle\nimpact ends the ride immediately.",126,373);
         constexpr float impacts[]{1.2f,3.35f,5.2f};
         int hearts=3;
         for (float impact : impacts) if (t>=impact) --hearts;
@@ -356,57 +419,84 @@ void Handbook::drawExample(const Renderer& renderer) const {
         const float recoil=1-smooth(age/.62f);
         for (int i=0;i<3;++i) arcadeHeart(740+i*119,180,7,i<hearts,i==hearts ? age : -1.f);
         street(363,t*58);
-        drawnRider({832-(hearts<3 ? 22*recoil : 0),357},1.58f,plum,t*9,
-                   hearts==0 ? -26*smooth(age/.42f) : hearts<3 ? -19*recoil : 0);
+        const float wobble=hearts<3 ? 8*std::sin(age*23)*recoil : 0;
+        drawnRider({832-(hearts<3 ? 23*recoil : 0),357},1.58f,plum,t*9,
+                   hearts==0 ? -57*smooth(age/.46f) : -16*recoil+wobble);
         drawnRider({888+std::fmod(t+1.8f,2.f)*79,345},1.12f,riderColors[4],t*7);
         if (age>=0 && age<.32f) {
             DrawRing({866,317},23+age*50,28+age*50,0,360,18,Fade(red,1-age/.32f));
             centered("Ouch!",935,258,29,red);
+        }
+        if (age>=.12f && age<.83f) for (int i=0;i<3;++i) {
+            const float angle=age*13+i*2.0944f;
+            const Vector2 at{818+47*std::cos(angle),253+14*std::sin(angle)};
+            DrawPoly(at,4,9*recoil,0,arcadeGold);
+            DrawPoly(at,4,6*recoil,45,arcadeGold);
         }
         centered(hearts==0 ? "Ride failed" : age>=.32f && age<1.5f ? "Recovering" : "Keep some space",
                  884,441,27,hearts==0 ? red : arcadeInk);
         break;
     }
     case Riders: {
-        renderer.drawGuideActor({151,205,254,248},roles[example_],Vehicle::None,0,true);
-        note(names[example_],655,161,32);
-        note(advice[example_],655,212,22);
-        street(392,t*55);
-        const float progress=smooth(std::clamp((t-.3f)/3.5f,0.f,1.f));
-        const float x=722+315*(example_==0 || example_==1 ? smooth(progress*1.4f) : progress);
-        if (example_==0 && t>.4f && t<3.9f)
-            for (int i=0;i<4;++i) DrawCircleV({x-45-i*12.f,393+i%2*5.f},8-i,Fade(arcadeGold,.45f-i*.08f));
-        drawnRider({x,382},1.29f,riderColors[example_],t*(example_<3 ? 17 : 8),
-                   example_==3 ? 11*std::sin(t*4.f) : 0,example_);
-        if (example_==5) drawnRider({x-48,409},1.03f,riderColors[5],t*8,0,5);
-        choices(names,6,example_);
+        riderChoices(example_);
+        note("Left / Right   Choose a rider",126,553,arcadeViolet);
+        DrawText(names[example_],656,153,36,arcadeInk);
+        note(advice[example_],656,201);
+        DrawRectangleRounded({648,304,457,205},.16f,14,Color{205,221,179,255});
+        DrawRectangleRounded({650,335,453,147},.09f,12,roadTint);
+        for (int dash=0;dash<7;++dash)
+            DrawRectangle(660+dash*64,410,32,3,arcadePaper);
+        const float progress=smooth(t/5.2f);
+        const bool fast=example_<=2;
+        const float x=728+290*(fast ? smooth((t-.18f)/4.5f) : progress);
+        const float lead=783+174*progress;
+        const float move=smooth((t-.6f)/.72f)*(1-smooth((t-3.2f)/.75f));
+        if (fast) drawnRider({lead,441},1.17f,riderColors[4],t*8,0,4);
+        if (example_==0 && t>.7f && t<3.6f) {
+            for (int i=0;i<4;++i)
+                DrawCircleV({x-50-i*11.f,423-60*move+i%2*6.f},8-i,Fade(arcadePaper,.70f-i*.14f));
+            for (int i=0;i<3;++i)
+                DrawLineEx({x-92+i*8.f,396-60*move+i*11.f},{x-53,396-60*move+i*11.f},2,Fade(arcadeGold,.75f));
+        }
+        const float drift=example_==3 ? 31.f*std::sin(t*2.2f-.9f) : example_==5 ? 14.f*std::sin(t*1.7f) : 0;
+        drawnRider({x,438-56*move*fast+drift},1.35f,riderColors[example_],t*(fast ? 17 : 8),
+                   example_==3 ? 12*std::cos(t*2.2f-.9f) : example_==1 ? -5 : 0,example_);
+        if (example_==5) drawnRider({x-19,397+drift},1.18f,riderColors[5],t*8,0,5);
         break;
     }
     case Traffic: {
-        note("Watch the paths that cross yours.",126,212,24);
-        note(trafficAdvice[example_],126,334,23);
-        street(358,0);
-        for (int i=0;i<5;++i) DrawRectangle(850+i*11,330,6,59,Fade(arcadePaper,.86f));
-        const float x=711+342*smooth((t-.5f)/3.7f);
+        note(trafficAdvice[example_],126,238);
+        note("Left / Right   Choose an example",126,553,arcadeViolet);
+        DrawRectangleRounded({650,244,455,243},.14f,14,Color{205,221,179,255});
+        DrawRectangle(650,324,455,79,roadTint);
+        for (int i=0;i<6;++i) DrawRectangle(669+i*72,364,29,3,arcadePaper);
+        DrawRectangle(849,244,83,80,pageShade);
+        DrawRectangle(849,403,83,84,pageShade);
+        for (int i=0;i<6;++i) DrawRectangle(855,326+i*13,66,6,arcadePaper);
+        const float x=715+322*smooth((t-.45f)/3.9f);
         if (example_==0) {
-            drawnPerson(885,343,arcadeMint,true,t);
-            drawnRider({t<2 ? 756.f : 756+276*smooth((t-2)/2.6f),392},1.02f,plum,t<2 ? 0 : t*9);
-            centered(t<2 ? "Stop at the paddle" : "Proceed when clear",884,430,22);
+            drawnPerson(907,321,trafficColor(Personality::Controller),true,t);
+            drawnRider({t<2 ? 771.f : 771+246*smooth((t-2)/2.1f),387},1.10f,plum,t<2 ? 0 : t*9);
+            arcadeBodyCentered(t<2 ? "Stop at the paddle" : "Proceed when clear",884,515);
         } else if (example_==1) {
-            for (int i=0;i<3;++i) drawnPerson(859+i*20.f,263+135*smooth((t-.55f-i*.22f)/2.9f),
-                                                    i==1 ? arcadePink : arcadeLilac,false,t+i*.22f);
-            centered("Leave the crossing clear",884,430,22);
+            for (int i=0;i<3;++i) {
+                const float walking=smooth((t-.55f-i*.23f)/2.9f);
+                drawnPerson(859+i*24.f,295+151*walking,i==1 ? trafficColor(Personality::Pedestrian) :
+                           trafficColor(Personality::WalkGroup),false,walking*4);
+            }
+            arcadeBodyCentered("Leave the crossing clear",884,515);
         } else {
-            drawnMotor(x,357,example_==3);
-            centered(example_==3 ? "Wait for the whole shuttle" : "Check the side road",884,430,22);
+            drawnMotor(x,389,example_==3);
+            arcadeBodyCentered(example_==3 ? "Wait for the whole shuttle" : "Check the side road",884,515);
         }
-        centered(trafficNames[example_],884,191,32);
-        choices(trafficNames,4,example_);
+        centered(trafficNames[example_],884,169,34);
+        for (int i=0;i<4;++i)
+            arcadeButton(exampleChoice(i,4),trafficNames[i],i==example_,UiIcon::None,true,i==example_,nullptr,arcadeLilac);
         break;
     }
     case Passes: {
-        note("A clean overtake builds your combo.\nClose passes earn more points.",126,213,22);
-        note("A collision resets the combo.",126,366,22);
+        note("A clean overtake builds your combo.\nClose passes earn more points.",126,213);
+        note("A collision resets the combo.",126,366);
         street(334,t*66);
         const float playerX=735+54*t;
         drawnRider({playerX,355},1.36f,plum,t*10);
@@ -423,32 +513,44 @@ void Handbook::drawExample(const Renderer& renderer) const {
         break;
     }
     case Junction: {
-        note("Read the signal and look for a gap.\nBrake before a speed bump.",126,212,23);
-        note("Ring behind a slower rider when\nthere's room for them to yield.",126,383,23);
-        street(346,t>6 ? t*44 : 0);
-        if (t<5.7f) {
-            const Color signal=t<2 ? red : t<4.5f ? arcadeMint : arcadeGold;
-            DrawRectangleRounded({861,226,46,52},.32f,8,arcadeInk);
-            DrawCircle(884,252,12,signal);
-            for (int i=0;i<5;++i) DrawRectangle(858+i*11,319,6,53,arcadePaper);
-            if (t<2) drawnMotor(889,244+97*t,false);
-            drawnRider({t<2 ? 734.f : 734+324*smooth((t-2)/2.3f),345},1.29f,plum,t<2 ? 0 : t*10);
-            centered(t<2 ? "Red  /  Wait for crossing traffic" :
-                     t<4.5f ? "Green  /  Check the gap" : "Amber  /  Prepare to stop",884,427,23);
-        } else if (t<7.6f) {
-            DrawRectangleRounded({872,327,22,42},.25f,8,arcadeInk);
-            for (int i=0;i<4;++i) DrawRectangle(873,329+i*10,20,5,arcadeGold);
-            const float progress=smooth((t-5.7f)/1.7f);
-            drawnRider({756+252*progress,345-8*std::sin(progress*3.14159f)},1.30f,plum,t*5);
-            centered("Slow over the bump",884,427,24);
-        } else {
-            const float progress=smooth((t-7.6f)/2.1f);
-            const Vector2 player{733+267*progress,352};
-            drawnRider({894+108*progress,346-37*progress},1.15f,riderColors[4],t*5,0,4);
-            drawnRider(player,1.30f,plum,t*9);
-            rings({player.x+27,player.y-43},(t-8)/.7f);
-            centered("Ring  /  Wait for the rider to yield",884,427,23);
+        note("Read the signal and check both ways.\nWait until the entire lane is clear.",126,212);
+        note("Ease off before speed bumps.\nRing behind a slower rider when\nthere is room for them to yield.",126,383);
+        constexpr float redEnd=4.7f, greenEnd=10.5f;
+        const bool stop=t<redEnd, green=t>=redEnd&&t<greenEnd;
+        DrawRectangleRounded({652,157,454,344},.13f,12,Color{203,219,178,255});
+        DrawRectangle(652,277,454,105,roadTint);
+        DrawRectangle(823,157,120,344,roadTint);
+        for (float x : {660.f,719.f,778.f,957.f,1015.f,1070.f}) DrawRectangle(x,328,29,3,arcadePaper);
+        for (float y : {173.f,217.f,413.f,455.f}) DrawRectangle(883,y,3,25,arcadePaper);
+        for (int stripe=0;stripe<7;++stripe) {
+            DrawRectangle(826+stripe*16,388,8,21,arcadePaper);
+            DrawRectangle(954,281+stripe*14,21,7,arcadePaper);
         }
+        const float carX=682+373*smooth(t/3.84f);
+        if (t<4.15f) {
+            DrawRectangleRounded({carX-33,300,66,26},.57f,12,carPaint);
+            DrawRectangleRounded({carX-17,303,37,20},.36f,8,Color{188,210,223,255});
+            DrawRectangle(carX+27,303,5,4,arcadePaper);
+            DrawRectangle(carX+27,319,5,4,arcadePaper);
+        }
+        for (int i=0;i<3;++i) {
+            const float walking=smooth((t-.17f-i*.16f)/3.6f);
+            DrawCircleV({960+i*6.f,264+132*walking},7.f,trafficColor(i==1 ? Personality::Pedestrian : Personality::WalkGroup));
+        }
+        const float travel=smooth((t-redEnd-.17f)/4.3f);
+        const float lift=3.3f*std::max(0.f,1.f-std::abs(t-7.62f)*5.8f);
+        const Vector2 bike{871,473-293*travel-lift};
+        DrawLineEx({bike.x,bike.y-17},{bike.x,bike.y+20},6,arcadeInk);
+        DrawRectangleRounded({bike.x-8,bike.y-21,16,10},.4f,7,{205,181,141,255});
+        DrawCircleV(bike,13,plum);
+        for (int segment=0;segment<9;++segment)
+            DrawRectangle(829+segment*12,238,11,5,segment%2 ? arcadeGold : arcadeInk);
+        DrawRectangleRounded({971,391,31,69},.43f,8,arcadeInk);
+        DrawCircle(987,407,7,stop ? red : Fade(red,.31f));
+        DrawCircle(987,425,7,!stop&&!green&&std::fmod(t*5.4f,1.f)<.56f ? arcadeGold : Fade(arcadeGold,.32f));
+        DrawCircle(987,443,7,green ? Color{109,190,145,255} : Fade(arcadeMint,.34f));
+        centered(stop ? "RED  /  WAIT" : green ? "GREEN  /  CHECK THE GAP" : "AMBER  /  PREPARE TO STOP",
+                 884,525,24);
         break;
     }
     default: break;
@@ -461,11 +563,11 @@ void Handbook::draw(const Renderer& renderer) const {
     arcadeFloatingBox({61,54,1106,562},bookCover,.11f);
     for (int i=pageCount-1;i>=0;--i) {
         Rectangle tab=bookTab(i);
-        if (i==page_) tab.width+=17;
-        const auto style=arcadeButtonStyle(tab,"",i==page_,true,tabColors[i],arcadePaper);
-        arcadeFloatingBox({tab.x,tab.y+style.shift,tab.width,tab.height},style.fill,.42f);
-        centered(TextFormat("%d",i+1),tab.x+51,tab.y+15+style.shift,22);
-        if (i==page_) arcadeSelection({tab.x+32,tab.y+27});
+        if (i==page_) tab.width+=14;
+        const bool held=arcadeHeld(bookTab(i))&&CheckCollisionPointRec(arcadePointer(),bookTab(i));
+        arcadeFloatingBox(tab,held ? arcadeViolet : tabColors[i],.42f);
+        if (i==page_ || held) DrawRectangleRoundedLinesEx(tab,.42f,12,2.f,held ? arcadePaper : arcadeViolet);
+        centered(TextFormat("%d",i+1),tab.x+52,tab.y+14,23,held ? arcadePaper : arcadeInk);
     }
     DrawRectangleRounded({75,66,1076,542},.10f,16,{212,192,156,255});
     DrawRectangleRounded({75,64,1076,539},.10f,16,pageShade);

@@ -24,6 +24,7 @@ struct CollisionEvent {
     bool final = false;
     ImpactKind kind = ImpactKind::Rear;
     float x = 0, z = 0, wheel = 0;
+    float crank = 0;
 };
 
 enum class Vehicle { None, Car, Shuttle };
@@ -44,6 +45,20 @@ struct DeliveryDust {
 inline constexpr float brakeDustSeconds = .30f;
 inline constexpr float playerBellSeconds = 2.f;
 inline constexpr float playerBellRange = 9.f;
+inline constexpr float wheelRadius = .32f;
+inline constexpr float pedalGear = .36f;
+
+struct PassTarget {
+    unsigned riderId = 0;
+    bool player = false;
+    explicit operator bool() const { return player || riderId != 0; }
+};
+
+struct SignalReading {
+    Signal phase = Signal::Prepare;
+    // Negative until the approach starts. In red and amber, count to green.
+    float seconds = -1;
+};
 
 struct Rider {
     float x = 0;
@@ -74,7 +89,7 @@ struct Rider {
     bool touched = false;
     float nearDistance = 100;
     Vehicle vehicle = Vehicle::None;
-    unsigned passLeader = 0;
+    PassTarget passTarget;
     float passLane = 0;
     float deliveryBurst = 0;
     float deliveryHeading = 0;
@@ -85,6 +100,10 @@ struct Rider {
     float yieldTime = 0;
     bool flashingHeadlights = false;
     const char* removal = "";
+    float crank = 0;
+
+    void roll(float metres);
+    void setTravel(float metres);
 };
 
 struct RescuePosition {
@@ -159,7 +178,7 @@ class Simulation {
     int lunchSecondTick_ = -1;
     int lunchFinalTick_ = -1;
     void updateLunchTraffic();
-    Signal lunchSignal(int startTick) const;
+    float lunchPhase(int startTick) const;
     float bumpTime_ = 0;
     float bumpHeight_ = 0;
     float bumpSeverity_ = 0;
@@ -209,6 +228,7 @@ public:
     const CollisionEvent& impact() const { return impact_; }
     bool crossingStop(float localZ) const;
     Signal junctionSignal(float position) const;
+    SignalReading signalReading(float position) const;
     Encounter encounterAt(int section) const;
     void startRide(RideMode mode, std::uint32_t seed = 2026);
     float protection() const { return protection_; }

@@ -7,7 +7,7 @@
 // Each pair is an x/y point on a 5 by 8 grid. Spaces lift the pen.
 inline std::string_view softGlyph(char letter) {
     switch (letter) {
-    case 'A': return "08 24 47  16 36";
+    case 'A': return "08 21 48  15 35";
     case 'B': return "08 01 31 42 43 34 04 34 45 47 38 08";
     case 'C': return "41 11 02 07 18 48";
     case 'D': return "08 01 21 42 47 28 08";

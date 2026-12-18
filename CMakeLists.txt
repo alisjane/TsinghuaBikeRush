@@ -29,6 +29,10 @@ if(BUILD_GRAPHICS)
 
     add_executable(TsinghuaBikeRush src/main.cpp src/Renderer.cpp src/Presentation.cpp src/Handbook.cpp)
     target_link_libraries(TsinghuaBikeRush PRIVATE simulation raylib)
+    if(APPLE)
+        # Raylib is static. Keep only the library functions the Release game calls.
+        target_link_options(TsinghuaBikeRush PRIVATE "$<$<CONFIG:Release>:LINKER:-dead_strip>")
+    endif()
 
     option(BUILD_VISUAL_REVIEW "Build the optional scripted Raylib evidence runner" OFF)
     if(BUILD_VISUAL_REVIEW)

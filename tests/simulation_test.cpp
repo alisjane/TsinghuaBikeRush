@@ -50,9 +50,147 @@ void compare(const Simulation& actual, const Simulation& expected) {
     check(near(actual.player.speed, expected.player.speed), "Replay speed differs");
     check(near(actual.player.lean, expected.player.lean), "Replay lean differs");
     check(near(actual.player.wheel, expected.player.wheel), "Replay wheel angle differs");
+    check(near(actual.player.crank, expected.player.crank), "Replay crank angle differs");
     check(near(actual.cameraX(), expected.cameraX()), "Replay camera position differs");
     for (std::size_t i = 0; i < actual.traffic.size(); ++i) {
         check(near(actual.traffic[i].z, expected.traffic[i].z), "Replay traffic differs");
+    }
+}
+
+void playerOvertakeChecks() {
+    for (RideMode mode : {RideMode::Class, RideMode::Lunch}) {
+        for (bool blocked : {false, true}) {
+            Simulation ride;
+            ride.startRide(mode, 42);
+            ride.player.z = 14;
+            ride.player.speed = 0;
+            for (Rider& rider : ride.traffic) {
+                rider.active = false;
+                rider.id = 7000;
+            }
+            Rider& courier = ride.traffic[0];
+            courier = Rider{0, 5, 8.2f};
+            courier.id = 7001;
+            courier.personality = Personality::Delivery;
+            if (blocked) {
+                ride.traffic[1] = Rider{2.2f, 14, 0};
+                ride.traffic[1].id = 7002;
+            }
+            bool passedPlayer = false, emittedDust = false;
+            for (int frame = 0; frame < 240; ++frame) {
+                run(ride, 60, 1, {0, false, false, true});
+                passedPlayer |= courier.state == TrafficState::Passing && courier.z > ride.player.z;
+                for (const auto& puff : courier.dust) emittedDust |= puff.remaining > 0;
+            }
+            check(passedPlayer == !blocked && emittedDust == !blocked,
+                  "Delivery should pass the real player and emit dust only with a clear side lane");
+            check(ride.collisions() == 0, "A passing or following courier should clear the stopped player");
+            if (!blocked) check(std::abs(courier.x) < .45f, "Courier should return once clear");
+        }
+    }
+}
+
+void pedalAndSignalChecks() {
+    constexpr float turn = 6.2831853f;
+    Simulation ride;
+    float previousZ=0, previousWheel=0, previousCrank=0;
+    int wheelWraps=0, crankWraps=0;
+    for (int frame=0;frame<330;++frame) {
+        const Input input{0,frame>=45&&frame<165,false,frame>=165&&frame<234};
+        run(ride,60,1,input);
+        const Rider& rider=ride.player;
+        const float travel=rider.z-previousZ;
+        check(near(std::remainder(rider.wheel-previousWheel,turn),travel/wheelRadius) &&
+              near(std::remainder(rider.crank-previousCrank,turn),travel*pedalGear/wheelRadius),
+              "Wheel and crank should stay proportional to travel through both phase wraps and stops");
+        wheelWraps+=rider.wheel<previousWheel;
+        crankWraps+=rider.crank<previousCrank;
+        previousZ=rider.z;
+        previousWheel=rider.wheel;
+        previousCrank=rider.crank;
+    }
+    check(wheelWraps>=8&&crankWraps>=3,"Cadence regression should cover several independent wraps");
+
+    ride.startRide(RideMode::Class);
+    ride.player.speed=0;
+    const float junction=firstJunctionPosition(RideMode::Class,campusJunctions[0]);
+    const SignalReading green=ride.signalReading(junction);
+    check(green.phase==Signal::Go && near(green.seconds,5.8f-junction*.021f),"Class signal must count green to amber with its position offset");
+    run(ride,60,180,{0,false,false,true});
+    const SignalReading amber=ride.signalReading(junction);
+    check(amber.phase==Signal::Prepare&&near(amber.seconds,13.f-ride.elapsed()-junction*.021f),
+          "Class amber must count through the red interval");
+    run(ride,60,180,{0,false,false,true});
+    check(ride.signalReading(junction).phase==Signal::Stop,"Class must reach red on the same clock");
+
+    for (float crossing : {lunchEarlyCrossing,lunchSecondCrossing,lunchJunction}) {
+        ride.startRide(RideMode::Lunch);
+        check(ride.signalReading(crossing).seconds<0,"An unstarted Lunch signal has no visible time");
+        ride.player.z=crossing-16.4f;
+        ride.player.speed=0;
+        run(ride,120,1,{0,false,false,true});
+        check(near(ride.signalReading(crossing).seconds,6.8f-1.f/120),"Lunch red starts on approach");
+        run(ride,120,815,{0,false,false,true});
+        check(ride.signalReading(crossing).phase==Signal::Go&&near(ride.signalReading(crossing).seconds,3.7f),
+              "Lunch green must start on tick 816 and last 3.7 seconds");
+        run(ride,120,444,{0,false,false,true});
+        check(ride.signalReading(crossing).phase==Signal::Prepare&&near(ride.signalReading(crossing).seconds,8.3f),
+              "Lunch amber must include the next 6.8 second stop interval");
+        RideClock clock;
+        clock.paused=true;
+        ride.update(clock.advance(.2f),{});
+        check(near(ride.signalReading(crossing).seconds,8.3f),"Pause must hold the displayed countdown");
+    }
+}
+
+void exactTimeBonusCheck() {
+    Simulation ride;
+    ride.startRide(RideMode::Lunch);
+    ride.player.speed=0;
+    run(ride,120,6527,{0,false,false,true});
+    ride.player.z=lunchArrival-.01f;
+    ride.player.speed=24.f/3.6f;
+    run(ride,120,1);
+    check(ride.result()==RouteResult::Arrived && near(ride.elapsed(),54.4f) && ride.missionResult().time==212,
+          "Exactly 10.6 seconds remaining should award 212 points");
+}
+
+void riderFormationChecks() {
+    for (RideMode mode : {RideMode::Class,RideMode::Lunch}) {
+        Simulation ride;
+        ride.startRide(mode,42);
+        ride.player.speed=0;
+        for (Rider& rider : ride.traffic) { rider.active=false; rider.id=7000; }
+        for (int i=0;i<2;++i) {
+            Rider& friendRider=ride.traffic[i];
+            friendRider=Rider{i*2.2f,18+1.3f*i,3.7f};
+            friendRider.homeX=friendRider.x;
+            friendRider.spawnZ=friendRider.z;
+            friendRider.id=7001+i;
+            friendRider.personality=Personality::Social;
+        }
+        Rider& distracted=ride.traffic[2];
+        distracted=Rider{2.2f,8,3.8f};
+        distracted.homeX=distracted.x;
+        distracted.id=7003;
+        distracted.personality=Personality::Distracted;
+        float left=2.2f,right=0,shiftMin=3,shiftMax=-3;
+        for (int i=0;i<460;++i) {
+            const float before=distracted.x;
+            run(ride,60,1,{0,false,false,true});
+            left=std::min(left,distracted.x);
+            right=std::max(right,distracted.x);
+            check(std::abs(distracted.x-before)<.12f,"A distracted sway must move continuously");
+            const Rider& a=ride.traffic[0];
+            const Rider& b=ride.traffic[1];
+            check(std::abs(a.z-b.z)<2.35f && b.x-a.x>1.45f && b.x-a.x<2.28f,
+                  "Friends should keep a stable two-rider formation");
+            const float center=(a.x+b.x)*.5f;
+            shiftMin=std::min(shiftMin,center);
+            shiftMax=std::max(shiftMax,center);
+        }
+        check(left<-.65f && right>1.8f && shiftMax-shiftMin>.78f,
+              "Distracted drift should cross center both ways while the social pair shifts together");
     }
 }
 
@@ -835,5 +973,9 @@ int main() {
     trafficCallChecks();
     revision34Checks();
     recordsChecks();
+    playerOvertakeChecks();
+    pedalAndSignalChecks();
+    riderFormationChecks();
+    exactTimeBonusCheck();
     std::cout << "Controls, speed, replay, hitch, traffic, collision and route checks passed.\n";
 }
