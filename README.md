@@ -1,6 +1,8 @@
-# Tsinghua Bike Rush · Milestone 5.2
+# Tsinghua Bike Rush
 
 A silent C++17 arcade cycling game. Reach Sixth Teaching Building in 55 seconds to unlock the harder 65-second ride to Zijing Canteen. Three ordinary collisions end the ride. A car or shuttle costs one heart in Algebra and ends Lunch Frenzy immediately. The main menu includes an eight-lesson interactive handbook and independent high-score and best-time records for both missions.
+
+The December final revision is tracked in the [native review](docs/evidence/final-revision/FULL_GAME_REVIEW.html), [academic compliance audit](docs/evidence/final-revision/ACADEMIC_AUDIT.md), and [submission index](docs/evidence/final-revision/SUBMISSION_INDEX.md).
 
 ## Before you build
 
@@ -22,10 +24,10 @@ ctest --preset macos
 For the Release build, run these commands from the project root.
 
 ```sh
-cmake -S . -B build/m52-release -DCMAKE_BUILD_TYPE=Release
-cmake --build build/m52-release --parallel 4
-ctest --test-dir build/m52-release --output-on-failure
-./build/m52-release/TsinghuaBikeRush
+cmake -S . -B build/final-release -DCMAKE_BUILD_TYPE=Release
+cmake --build build/final-release --parallel 4
+ctest --test-dir build/final-release --output-on-failure
+./build/final-release/TsinghuaBikeRush
 ```
 
 The macOS presets use Apple Clang with Unix Makefiles. Raylib may print warnings about its CMake policy version and Apple's OpenGL deprecation.

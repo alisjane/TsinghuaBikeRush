@@ -6,6 +6,7 @@
 
 #include <optional>
 
+// Presentation age is separate from the simulation snapshot and can continue after failure.
 struct CollisionAnimation {
     CollisionEvent event;
     float elapsed = 2;
@@ -18,6 +19,7 @@ enum class MochiPose { Cycling, Celebrating, Fallen, Exhausted };
 enum class JunctionZoom { None, PullbackPriority, Combine };
 enum class MascotShape { Production, CompactPebble, PlumpOval, RoundMini };
 enum class TitleLandmark { SecondGate, Auditorium };
+// Candidate visuals for review fixtures. Default values select production artwork.
 struct WorldPreview {
     bool warmLighting = false;
     bool compactMascots = false;
@@ -32,6 +34,7 @@ struct WorldPreview {
 class Renderer {
 public:
     bool trafficVisible(const Simulation& s, const Rider& rider, float perspective = 0.4f) const;
+    // Bracket the shared GPU cache between InitWindow and CloseWindow.
     void prepareCampus() const;
     void releaseCampus() const;
     Camera3D comparisonCamera(float cameraX, float elevation, float perspective = 0.4f) const;
@@ -49,6 +52,7 @@ public:
     void drawCyclistReview(Camera3D camera,const Rider& rider,bool player,WorldPreview preview) const;
     void drawMenuCampus(const Simulation& background, float time, bool title) const;
     void drawDestination(RideMode mode, Rectangle box, bool locked = false) const;
+    // Draw the world from the live or supplied camera. A negative arrival value is normal riding.
     void draw3D(const Simulation& s, float cameraX, float time, float perspective = 0.4f,
                 const CollisionAnimation& collision = {}, float arrival = -1,
                 const Camera3D* comparison = nullptr, bool showRiders = true,

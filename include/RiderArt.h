@@ -1,5 +1,6 @@
 #pragma once
 
+// Palette and shared shape values keep portraits and world actors recognizable.
 #include "Simulation.h"
 #include "raylib.h"
 

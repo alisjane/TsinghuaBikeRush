@@ -1,3 +1,4 @@
+// Draws the shared title, mission, pause, record and transition screens on the logical canvas.
 #include "Presentation.h"
 
 #include "ArcadeUi.h"
@@ -120,6 +121,7 @@ void drawPause(int selected) {
                      true,{0,arcadeReflow(i,selected,pauseChoice,10.f)});
 }
 
+// Card previews come from the cached destination renders. Focus follows the menu hit regions.
 void drawCarousel(const Renderer& renderer,const Records& records,int mission,int focus,float age) {
     const bool lunch=mission==1;
     const bool locked=lunch && !records.lunchUnlocked();
@@ -207,6 +209,7 @@ void drawBrief(const Renderer& renderer,RideMode mode,int selected,float time) {
     arcadeButton(briefChoice(1),"Back",selected==1,UiIcon::Back);
 }
 
+// Scores and ranks are displayed together. Time uses the independent best-time record.
 void drawRecords(const Renderer& renderer,const Records& records,int focus,bool resetFailed,float age) {
     ClearBackground(recordsMint);
     arcadePattern();

@@ -1,3 +1,4 @@
+// Headless regression tests keep gameplay and record validation runnable without a window.
 #include "Simulation.h"
 #include "Records.h"
 #include "RideClock.h"

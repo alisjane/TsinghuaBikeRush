@@ -1,0 +1,11 @@
+$ cmake --build /Users/alisa/Downloads/TsinghuaBikeRush/build/final-revision/phase1/release-headless --parallel 2
+[ 60%] Built target simulation
+[100%] Built target simulation_test
+$ ctest --test-dir /Users/alisa/Downloads/TsinghuaBikeRush/build/final-revision/phase1/release-headless --output-on-failure
+Test project /Users/alisa/Downloads/TsinghuaBikeRush/build/final-revision/phase1/release-headless
+    Start 1: simulation_test
+1/1 Test #1: simulation_test ..................   Passed    0.47 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.49 sec

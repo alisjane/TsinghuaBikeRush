@@ -1,3 +1,4 @@
+// Validates and updates local best times, scores and grades, including legacy saves.
 #include "Records.h"
 
 #include <cmath>
@@ -22,6 +23,7 @@ Records Records::load(const std::string& path) {
     };
     for (float& value : records.missionSeconds) if (!readValue(value)) return {};
     if (!readValue(records.endlessMetres) || !readValue(records.endlessSeconds)) return {};
+    // Version 1 stops after the times and endless stats. Empty score slots keep their default grade.
     if (version == 2) {
         for (std::size_t i = 0; i < records.missionScores.size(); ++i) {
             int& score = records.missionScores[i];
@@ -36,6 +38,7 @@ Records Records::load(const std::string& path) {
 }
 
 bool Records::save(const std::string& path) const {
+    // Finish writing a sibling file before replacing the previous save.
     const std::string temporary = path + ".tmp";
     std::ofstream output(temporary, std::ios::trunc);
     output << "BIKERUSH 2\n" << std::setprecision(9);
@@ -62,6 +65,8 @@ RecordUpdate Records::update(RideMode mode, bool arrived, float seconds, float m
         if (seconds > endlessSeconds) endlessSeconds = seconds;
         return update;
     }
+    // The four timed slots follow RideMode after Preview. A timed record requires arrival.
+    // Score and rank are paired while the time record can improve independently.
     const int index = static_cast<int>(mode) - 1;
     if (!arrived || index < 0 || index >= static_cast<int>(missionSeconds.size())) return {};
     float& best = missionSeconds[index];

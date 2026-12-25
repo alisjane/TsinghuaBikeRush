@@ -1,0 +1,19 @@
+$ cmake --build /Users/alisa/Downloads/TsinghuaBikeRush/build/final-revision/phase1/release-graphics --parallel 2
+[  7%] Built target simulation
+[ 12%] Built target simulation_test
+[ 63%] Built target glfw
+[ 82%] Built target raylib
+[ 85%] Building CXX object CMakeFiles/visual_review.dir/tests/visual_review.cpp.o
+[ 87%] Building CXX object CMakeFiles/TsinghuaBikeRush.dir/src/Renderer.cpp.o
+[ 90%] Linking CXX executable TsinghuaBikeRush
+[ 97%] Built target TsinghuaBikeRush
+[100%] Linking CXX executable visual_review
+[100%] Built target visual_review
+$ ctest --test-dir /Users/alisa/Downloads/TsinghuaBikeRush/build/final-revision/phase1/release-graphics --output-on-failure
+Test project /Users/alisa/Downloads/TsinghuaBikeRush/build/final-revision/phase1/release-graphics
+    Start 1: simulation_test
+1/1 Test #1: simulation_test ..................   Passed    0.24 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.26 sec

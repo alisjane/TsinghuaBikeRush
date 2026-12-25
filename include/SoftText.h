@@ -1,5 +1,6 @@
 #pragma once
 
+// Draws rounded interface lettering from strokes so no font asset is needed.
 #include "raylib.h"
 #include <string_view>
 

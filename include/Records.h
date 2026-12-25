@@ -12,6 +12,7 @@ struct RecordUpdate {
     explicit operator bool() const { return highScore || bestTime || endless; }
 };
 
+// Timed slots preserve the four legacy route indices. Positive Algebra time unlocks Lunch.
 struct Records {
     std::array<float, 4> missionSeconds{};
     std::array<int, 4> missionScores{};

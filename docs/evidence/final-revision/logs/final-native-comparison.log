@@ -1,0 +1,108 @@
+Oval track and purple courts against frozen baseline
+fallback
+  traffic.csv: identical; SHA-256 ebeacca9247b4219951e3f8aff74b8e0ae1d56063b89a9ece67d556fc7c7f08d
+  bike-rush-algebra-v07.txt: baseline exists=False, revised exists=False
+  active-R-ignored.jpg: changed image
+  paused-R-countdown.jpg: changed image
+  paused.jpg: changed image
+  resumed.jpg: changed image
+  ride-F1-projected.jpg: changed image
+  ride-F2-3D.jpg: changed image
+  title.jpg: identical
+algebra-culling
+  traffic.csv: identical; SHA-256 092be1556ddb54646abd2b864b0ed6943e4126a328eefa4f18e7c985c19623ec
+  bike-rush-algebra-v07.txt: identical; SHA-256 053873d0fda931284a8b1240a818894a0c55532c481d0b5546e1a2c892656aab
+  algebra-003m.jpg: changed image
+  algebra-035m.jpg: changed image
+  algebra-078m.jpg: changed image
+  algebra-132m.jpg: changed image
+  algebra-145m.jpg: changed image
+  algebra-152m.jpg: changed image
+  algebra-157m.jpg: changed image
+  algebra-170m.jpg: changed image
+  algebra-222m.jpg: changed image
+  algebra-259m.jpg: changed image
+  algebra-270m.jpg: changed image
+  algebra-brief.jpg: identical
+  algebra-entrance.jpg: changed image
+  algebra-hit-1.jpg: changed image
+  algebra-hit-2.jpg: changed image
+  algebra-parking.jpg: changed image
+  algebra-postcard.jpg: changed image
+  algebra-result.jpg: changed image
+  algebra-selection.jpg: changed image
+  guide.jpg: identical
+  lunch-locked.jpg: changed image
+  lunch-unlocked.jpg: changed image
+  swarm-emerging.jpg: changed image
+  title.jpg: identical
+  unlocked.jpg: changed image
+lunch-final
+  traffic.csv: identical; SHA-256 958d65e3f78d6e3d36e1569781cb1b7ae59d808dc9f072ce49091005666e32a4
+  bike-rush-algebra-v07.txt: identical; SHA-256 f865614c7f8f5edd9ea1f23563831b4857b077ce717c68d63dee183353bf840c
+  lunch-005m.jpg: changed image
+  lunch-070m.jpg: changed image
+  lunch-083m.jpg: changed image
+  lunch-087m.jpg: changed image
+  lunch-132m.jpg: changed image
+  lunch-155m.jpg: changed image
+  lunch-165m.jpg: changed image
+  lunch-175m.jpg: changed image
+  lunch-189m.jpg: changed image
+  lunch-196m.jpg: changed image
+  lunch-202m.jpg: changed image
+  lunch-206m.jpg: changed image
+  lunch-218m.jpg: changed image
+  lunch-226m.jpg: changed image
+  lunch-brief.jpg: identical
+  lunch-countdown.jpg: changed image
+  lunch-entrance.jpg: changed image
+  lunch-hit-1.jpg: changed image
+  lunch-parking.jpg: changed image
+  lunch-postcard.jpg: changed image
+  lunch-result.jpg: changed image
+  lunch-unlocked.jpg: changed image
+  records.jpg: changed image
+  title.jpg: identical
+reset
+  traffic.csv: identical; SHA-256 97fb98324cd23dd1a2d477061a3916d4978589d2641ad7730566fe26d916fcdf
+  bike-rush-algebra-v07.txt: identical; SHA-256 ae2dec361923f53f8a133a09e6ae9ce82732a5eae06b7ba8f4fcc58cb32b3a7e
+  after-cancel.jpg: changed image
+  after-reset.jpg: changed image
+  loaded-records.jpg: changed image
+  relocked.jpg: changed image
+  reset-confirm.jpg: changed image
+
+Earlier integrated build for the pointer, third-hit and timeout paths
+unattended
+  traffic.csv: identical; SHA-256 daff5d86a9d87c7e4040fe2829599a23957a8548010d714aa7084caf7b3e2620
+  bike-rush-algebra-v07.txt: baseline exists=False, revised exists=False
+  algebra-002m.jpg: changed image
+  algebra-020m.jpg: changed image
+  algebra-043m.jpg: changed image
+  algebra-056m.jpg: changed image
+  algebra-hit-1.jpg: changed image
+  algebra-hit-2.jpg: changed image
+  algebra-hit-3.jpg: changed image
+  algebra-three-hits.jpg: changed image
+  retry-countdown.jpg: changed image
+timeout-verified
+  traffic.csv: identical; SHA-256 e23904692ce03825e6ab1f1ae5073128950a3fdff75c084d55bf5973ea265146
+  bike-rush-algebra-v07.txt: baseline exists=False, revised exists=False
+  stopped-clock.jpg: changed image
+  timeout.jpg: identical
+mouse-verified
+  traffic.csv: identical; SHA-256 3c0ee1f0483baf9af3d5cb3e52e4f16ad074499542fa66f2536d1f898b418ddc
+  bike-rush-algebra-v07.txt: baseline exists=False, revised exists=False
+  book-from-pointer.jpg: identical
+  countdown-from-pointer.jpg: changed image
+  pause-from-pointer.jpg: changed image
+  resume-from-pointer.jpg: changed image
+  retry-from-pointer.jpg: changed image
+  return-from-pointer.jpg: identical
+  rider-chosen-by-pointer.jpg: identical
+  shuttle-chosen-by-pointer.jpg: identical
+  title-focus-1.jpg: identical
+  title-focus-2.jpg: identical
+  title-focus-3.jpg: identical
+  title-focus-4.jpg: identical

@@ -1,3 +1,4 @@
+// Runs movement, traffic, contact, scoring and mission clocks without Raylib.
 #include "Simulation.h"
 
 #include <algorithm>
@@ -108,12 +109,15 @@ void advance(Rider& rider, float distance) {
 }
 }
 
+// Distance divided by wheel radius gives radians. The crank turns more slowly through
+// a fixed ratio. Wrapping the two angles separately avoids large inputs to the renderer.
 void Rider::roll(float metres) {
     const float rotation = metres / wheelRadius;
     wheel = std::fmod(wheel + rotation, fullTurn);
     crank = std::fmod(crank + rotation * pedalGear, fullTurn);
 }
 
+// A sampled path starts at phase zero and derives the pose from total path distance.
 void Rider::setTravel(float metres) {
     wheel = crank = 0;
     roll(metres);
@@ -207,6 +211,7 @@ float Simulation::update(float frameTime, Input input) {
 }
 
 void Simulation::step(float dt, Input input) {
+    // The two arcade missions steer continuously. Legacy modes retain their lane targets.
     const bool continuous = mode_ == RideMode::Class || mode_ == RideMode::Lunch;
     bumpTime_ = std::max(0.f,bumpTime_-dt);
     if (recovery_ > 0) {
@@ -303,6 +308,7 @@ void Simulation::step(float dt, Input input) {
     }
 }
 
+// Offer a sidestep only if the destination leaves room around the player and nearby traffic.
 bool Simulation::safeBellStep(const Rider& rider, float target) const {
     const float nearEdge = std::min(rider.x, target);
     const float farEdge = std::max(rider.x, target);
@@ -362,6 +368,7 @@ void Simulation::updatePlayerEffects(float dt, Input input, float previousSpeed)
     }
 }
 
+// Read the same approach-triggered clock that places actors in each crossing.
 float Simulation::signalPhase(float position) const {
     return std::fmod(elapsed() + position * .021f + normalCycle, normalCycle);
 }
@@ -500,9 +507,11 @@ void Simulation::updateScore(float previousZ, int previousHits, float dt) {
         if (!rider.active || rider.scored || !rider.id || rider.direction != 1 ||
             onFoot(rider.personality) || rider.obstacle || rider.vehicle != Vehicle::None || rider.junctionMotion != JunctionMotion::Road) continue;
         const float gap = rider.z - player.z;
+        // A pass must start behind this rider. Store the closest lateral gap while side by side.
         if (gap >= 1.5f) rider.ledPlayer = true;
         if (!rider.ledPlayer) continue;
         if (std::abs(gap) < 2.2f) rider.nearDistance = std::min(rider.nearDistance, std::abs(player.x - rider.x));
+        // Mark the pass once even when contact or insufficient clearance disqualifies its points.
         if (rider.z < previousZ - 1.5f && rider.nearDistance < 4.6f) {
             rider.scored = true;
             if (!hit && !rider.touched && rider.nearDistance >= 0.63f)
@@ -810,36 +819,17 @@ void Simulation::updateTraffic(float dt) {
     for (TrafficCall& call : trafficCalls_) call.remaining = std::max(0.f, call.remaining - dt);
     if (mode_ == RideMode::Lunch) updateLunchTraffic();
     else if (mode_ != RideMode::Preview) updateJunctions(dt);
-    const auto previous = traffic;
-    std::array<int, groupCount * groupSize + campusJunctions.size() * junctionSlots> nearby{};
-    int nearCount = 0;
-    for (int i = 0; i < trafficCount(); ++i) {
-        if (previous[i].active && std::abs(previous[i].z - player.z) <= 68) nearby[nearCount++] = i;
+    // After advancing crossing placements, copy the riders. Passing decisions read this
+    // snapshot so a neighbour in an earlier array slot cannot update before it is read.
+    TrafficSnapshot snapshot{traffic};
+    for (int slot = 0; slot < trafficCount(); ++slot) {
+        const Rider& prior = snapshot.riders[slot];
+        if (prior.active && std::abs(prior.z - player.z) <= 68)
+            snapshot.nearby[snapshot.count++] = slot;
     }
-    for (int i = 0; i < trafficCount(); ++i) {
-        Rider& rider = traffic[i];
-        if (!rider.active) continue;
-        if (mode_ == RideMode::Lunch && rider.vehicle != Vehicle::None &&
-            rider.junctionMotion == JunctionMotion::Road && rider.z - player.z > 36.f) {
-            rider.active = false;
-            rider.removal = "ahead of camera";
-            continue;
-        }
-        if ((mode_ == RideMode::Class || mode_ == RideMode::Lunch) &&
-            rider.junctionMotion == JunctionMotion::Road &&
-            rider.personality != Personality::Controller && rider.z < player.z - 32) {
-            rider.active = false;
-            rider.removal = "32 m behind camera";
-            continue;
-        }
-        if (mode_ != RideMode::Preview && (rider.z - player.z > 52 || (mode_ != RideMode::Class && rider.z - player.z < -18))) continue;
-        if (rider.z < player.z - 14 && mode_ == RideMode::Preview) {
-            const int group = i == 4 || i == 10 ? i - 1 : i;
-            rider.z = player.z + 100 + (group * 17) % 55;
-            rider.x = rider.homeX;
-            rider.age = 0;
-            rider.overlapping = false;
-        }
+    for (int slot = 0; slot < trafficCount(); ++slot) {
+        Rider& rider = traffic[slot];
+        if (!prepareTrafficSlot(rider, slot)) continue;
         rider.reaction = std::max(0.0f, rider.reaction - dt);
         const bool controller = rider.personality == Personality::Controller;
         const bool pedestrian = onFoot(rider.personality);
@@ -857,8 +847,6 @@ void Simulation::updateTraffic(float dt) {
         const bool waiting = pedestrian && gap >= 20 && rider.age == 0;
         if (!waiting && !sideTraffic) rider.age += dt;
         if (!sideTraffic) rider.state = TrafficState::Cruise;
-        float targetX = rider.homeX;
-        float wanted = rider.speed;
         if (!sideTraffic && pedestrian) {
             const bool inRoad = std::abs(rider.x) < 3.36f;
             const bool moving = rider.controlled
@@ -870,151 +858,7 @@ void Simulation::updateTraffic(float dt) {
             rider.wheel += std::abs(rider.x - oldX) * 5.3f;
             rider.state = rider.x == oldX ? TrafficState::Waiting : TrafficState::Crossing;
         } else if (!sideTraffic && rider.speed > 0) {
-            if (rider.personality == Personality::Distracted) {
-                const float phase = rider.age * .86f + rider.variant * .35f;
-                targetX = rider.homeX * .34f + 1.62f * std::sin(phase - 1.2f);
-                rider.state = TrafficState::Drifting;
-            }
-            if (rider.personality == Personality::Leisure && rider.vehicle == Vehicle::None)
-                targetX += .12f * std::sin(rider.age * 1.1f + rider.variant);
-            float closest = 14;
-            float leaderPace = wanted;
-            PassTarget leader;
-            const Rider* partner = nullptr;
-            const Rider* passRider = rider.passTarget.player ? &player : nullptr;
-            bool oncoming = false;
-            for (int k = 0; k < nearCount; ++k) {
-                const int j = nearby[k];
-                if (j == i) continue;
-                const Rider& other = previous[j];
-                if (rider.passTarget.riderId && other.id == rider.passTarget.riderId) passRider = &other;
-                if (rider.personality == Personality::Social && other.personality == Personality::Social &&
-                    other.junctionMotion == JunctionMotion::Road && other.direction == rider.direction &&
-                    std::abs(other.homeX - rider.homeX) > 1.f && std::abs(other.spawnZ - rider.spawnZ) <= 4.5f &&
-                    (!partner || std::abs(other.spawnZ - rider.spawnZ) < std::abs(partner->spawnZ - rider.spawnZ)))
-                    partner = &other;
-                const float ahead = (other.z - rider.z) * rider.direction;
-                if (ahead <= 0) continue;
-                if (mode_ == RideMode::Lunch && ahead < 11.f && other.junctionMotion == JunctionMotion::Road &&
-                    !onFoot(other.personality) && other.direction != rider.direction &&
-                    std::abs(other.homeX-rider.homeX) < .85f) oncoming = true;
-                if (ahead >= closest) continue;
-                if (other.personality == Personality::Controller) {
-                    if (crossingStop(other.z)) {
-                        closest = ahead;
-                        leaderPace = 0;
-                        leader = {};
-                    }
-                    continue;
-                }
-                if (std::abs(other.x-rider.x) > (other.vehicle != Vehicle::None ? 1.25f : .86f)) continue;
-                const bool crossing = onFoot(other.personality) || other.junctionMotion != JunctionMotion::Road;
-                if (other.direction == rider.direction || crossing) {
-                    closest = std::max(0.f,ahead-(other.vehicle != Vehicle::None ? vehicleLength(other.vehicle)*.45f : 0.f));
-                    leader = crossing ? PassTarget{} : PassTarget{other.id, false};
-                    leaderPace = crossing ? 0 : other.pace < 0 ? other.speed : other.pace;
-                }
-            }
-            if (partner) {
-                const float lead = std::clamp((partner->spawnZ - rider.spawnZ) * rider.direction, -1.55f, 1.55f);
-                const float gapError = (partner->z - rider.z) * rider.direction - lead;
-                const float rhythm = (rider.age + partner->age) * .5f;
-                wanted = (rider.speed + partner->speed) * .5f + std::clamp(gapError * .38f, -.65f, .65f);
-                const float center = (rider.homeX + partner->homeX) * .5f;
-                targetX = center + (rider.homeX - center) * .82f + .55f * std::sin(rhythm * 1.15f);
-            }
-            if ((mode_ == RideMode::Class || mode_ == RideMode::Lunch) && rider.direction > 0) {
-                const float playerAhead = player.z - rider.z;
-                if (playerAhead > 0 && playerAhead < closest &&
-                    std::abs(player.x - rider.x) < 0.88f) {
-                    closest = playerAhead;
-                    leaderPace = player.speed;
-                    leader = {0, true};
-                }
-            }
-            if (closest < 14) {
-                wanted = std::min(wanted, std::max(0.0f, leaderPace + (closest - 3.0f) * 0.78f));
-                if (wanted < rider.speed - 0.35f) rider.state = TrafficState::Following;
-                if (rider.personality == Personality::Delivery && closest < 7)
-                    rider.state = TrafficState::Braking;
-            }
-            const bool delivery = rider.personality == Personality::Delivery;
-            const bool racer = rider.personality == Personality::Racer;
-            const bool late = rider.personality == Personality::Late;
-            if (delivery || racer || late) {
-                // Check the player and snapshot of the destination lane before committing.
-                const auto laneClear = [&](float lane, bool returning) {
-                    const auto occupies = [&](const Rider& other) {
-                        const float separation = (other.z - rider.z) * rider.direction;
-                        const float width = other.vehicle == Vehicle::None ? 1.05f : 1.43f;
-                        const float reach = other.vehicle == Vehicle::None ? 0.f : vehicleLength(other.vehicle) * .5f;
-                        const float ahead = other.direction != rider.direction ? 26.f : returning ? 5.f : 14.f;
-                        return std::abs(other.x - lane) < width && separation > -(returning ? 2.9f : 5.f) - reach &&
-                               separation < ahead + reach;
-                    };
-                    if ((mode_ == RideMode::Class || mode_ == RideMode::Lunch) && occupies(player)) return false;
-                    for (int k = 0; k < nearCount; ++k) {
-                        const int j = nearby[k];
-                        if (j != i && occupies(previous[j])) return false;
-                    }
-                    return true;
-                };
-                if (rider.passTarget && (!passRider || (passRider->z - rider.z) * rider.direction <= -3.2f) &&
-                    laneClear(rider.homeX, true)) rider.passTarget = {};
-                if (!rider.passTarget && leader && closest < (delivery ? 11.f : racer ? 9.f : 6.5f) &&
-                    rider.speed > leaderPace + (delivery ? .85f : 1.1f)) {
-                    const float lane = std::abs(rider.homeX) < 1.f ? rider.direction * laneWidth : 0.f;
-                    if (laneClear(lane, false)) {
-                        rider.passTarget = leader;
-                        rider.passLane = lane;
-                    }
-                }
-                if (rider.passTarget) {
-                    rider.state = TrafficState::Passing;
-                    targetX = rider.passLane;
-                    const bool inLane = std::abs(rider.x - rider.passLane) < .76f;
-                    if (inLane && closest >= 7.5f && delivery)
-                        wanted = std::min(maxSpeed, rider.speed + 1.1f);
-                    else if (closest >= 8.f) wanted = rider.speed;
-                }
-            }
-            if (mode_ == RideMode::Lunch && rider.vehicle == Vehicle::None) {
-                if (oncoming && !rider.passTarget)
-                    targetX = std::clamp(targetX-rider.direction*1.05f,-2.58f,2.58f);
-            }
-            if (mode_ == RideMode::Lunch && rider.direction > 0 && rider.z > lunchArrival-12.f) {
-                // Divert campus traffic to the side walks before the pedestrian forecourt.
-                if (rider.vehicle == Vehicle::None) {
-                    const float side = std::abs(rider.homeX) > .3f ? std::copysign(1.f,rider.homeX) :
-                                       (rider.id % 2 == 0 ? -1.f : 1.f);
-                    const float sidePath = 5.60f + .26f*(rider.id%3);
-                    const float stopZ = lunchArrival-5.9f-.55f*(rider.id%4);
-                    targetX = side * sidePath;
-                    wanted = std::min(wanted,std::max(0.f,(stopZ-rider.z)*1.35f));
-                    rider.deliveryBurst = 0;
-                } else {
-                    wanted = std::min(wanted,std::max(0.f,(lunchArrival-6.8f-rider.z)*1.20f));
-                }
-            }
-            if (rider.reaction > 0) {
-                wanted *= 0.55f;
-                rider.state = TrafficState::Recovering;
-            }
-            if (delivery) {
-                const bool passing = rider.passTarget && rider.state == TrafficState::Passing &&
-                                     (mode_ != RideMode::Lunch || rider.z <= lunchArrival - 12.f);
-                rider.deliveryBurst = passing ? .48f : std::max(0.f, rider.deliveryBurst - dt);
-            }
-            if (yielding) targetX += (rider.yieldX - targetX) * yieldBlend;
-            if (rider.pace < 0) rider.pace = rider.speed;
-            const float oldX = rider.x;
-            rider.x += (targetX - rider.x) * std::min(1.0f, dt * 2.3f);
-            const float anticipatedLean = (targetX - oldX) * (rider.personality == Personality::Distracted ? .86f : .51f);
-            rider.lean += (std::clamp(anticipatedLean, -.32f, .32f) - rider.lean) * dt * 7;
-            rider.pace += std::clamp(wanted - rider.pace, -4.8f * dt, 2.9f * dt);
-            advance(rider, rider.direction * rider.pace * dt);
-            if (rider.personality==Personality::Delivery)
-                rider.deliveryHeading = std::atan2(rider.x-oldX,rider.direction*rider.pace*dt)*57.29578f;
+            updateRoadRider(rider, slot, snapshot, dt, yielding, yieldBlend);
         }
         if (sideTraffic && pedestrian && yielding) {
             const float offset = std::clamp(rider.yieldX - rider.x, -.85f, .85f);
@@ -1022,62 +866,258 @@ void Simulation::updateTraffic(float dt) {
         }
 
         if (mode_==RideMode::Lunch || mode_==RideMode::Class) updateTrafficCall(rider,dt);
-        if (rider.personality==Personality::Delivery) {
-            if (sideTraffic) rider.deliveryHeading = rider.heading;
-            rider.dustCooldown = std::max(0.f,rider.dustCooldown-dt);
-            for (DeliveryDust& puff : rider.dust) puff.remaining = std::max(0.f,puff.remaining-dt);
-            if (rider.passTarget && rider.state == TrafficState::Passing && rider.deliveryBurst > .19f &&
-                rider.dustCooldown == 0) {
-                auto puff = std::find_if(rider.dust.begin(),rider.dust.end(),
-                                         [](const DeliveryDust& dust) { return dust.remaining == 0; });
-                if (puff != rider.dust.end()) {
-                    const float angle = rider.deliveryHeading*.0174532925f;
-                    *puff = {rider.x-std::sin(angle)*.72f,rider.z-std::cos(angle)*.72f,deliveryDustSeconds};
-                    rider.dustCooldown = .16f;
-                }
-            }
-        }
-        if (result_ != RouteResult::Riding) continue;
-        const float dx = player.x - rider.x;
-        const float dz = player.z - rider.z;
-        bool overlap = std::abs(dx) < (pedestrian ? .62f : .63f) &&
-                       std::abs(dz) < (pedestrian ? .67f : .99f);
-        if (rider.vehicle != Vehicle::None) {
-            const float heading = rider.heading * .0174532925f;
-            const float sine = std::sin(heading), cosine = std::cos(heading);
-            const float along = dx * sine + dz * cosine;
-            const float across = dx * cosine - dz * sine;
-            overlap = std::abs(along) < vehicleLength(rider.vehicle) / 2 + .29f &&
-                      std::abs(across) < vehicleWidth / 2 + .32f;
-        }
-        if (overlap) rider.touched = true;
-        const bool motor = rider.vehicle != Vehicle::None;
-        const bool fatalMotor = mode_ == RideMode::Lunch && motor;
-        if (overlap && (fatalMotor || (!rider.overlapping && protection_ == 0))) {
-            ++collisions_;
-            ImpactKind kind = fatalMotor ? ImpactKind::MotorVehicle : motor ? ImpactKind::RecoverableMotor :
-                rider.obstacle ? ImpactKind::Static : pedestrian ? ImpactKind::Walker :
-                rider.personality == Personality::Delivery ? ImpactKind::Delivery :
-                sideTraffic ? ImpactKind::Side : rider.direction < 0 ? ImpactKind::Oncoming :
-                std::abs(rider.x - player.x) > 0.33f ? ImpactKind::Side : ImpactKind::Rear;
-            impact_ = {collisions_, i, rider.x > player.x ? -1.0f : 1.0f,
-                       fatalMotor || collisions_ == 3, kind, player.x, player.z, player.wheel, player.crank};
-            protection_ = impactProtection;
-            if (fatalMotor) {
-                result_ = RouteResult::Collision;
-                player.speed = 0;
-            } else {
-                player.speed *= motor ? .45f : .68f;
-                rider.reaction = .75f;
-                if ((mode_ == RideMode::Lunch || motor) && collisions_ < 3) {
-                    recovery_ = motor ? .53f : .42f;
-                    const float recoil = motor ? .76f : .42f;
-                    steeringTarget_ = std::clamp(player.x + impact_.direction * recoil, -2.73f, 2.73f);
-                }
-            }
-        }
-        rider.overlapping = overlap;
+        if (rider.personality == Personality::Delivery) updateDeliveryDust(rider, dt, sideTraffic);
+        checkTrafficContact(rider, slot, pedestrian, sideTraffic);
     }
+    recycleLegacyTraffic();
+}
+
+bool Simulation::prepareTrafficSlot(Rider& rider, int slot) {
+    if (!rider.active) return false;
+    if (mode_ == RideMode::Lunch && rider.vehicle != Vehicle::None &&
+        rider.junctionMotion == JunctionMotion::Road && rider.z - player.z > 36.f) {
+        rider.active = false;
+        rider.removal = "ahead of camera";
+        return false;
+    }
+    if ((mode_ == RideMode::Class || mode_ == RideMode::Lunch) &&
+        rider.junctionMotion == JunctionMotion::Road &&
+        rider.personality != Personality::Controller && rider.z < player.z - 32) {
+        rider.active = false;
+        rider.removal = "32 m behind camera";
+        return false;
+    }
+    if (mode_ != RideMode::Preview && (rider.z - player.z > 52 || (mode_ != RideMode::Class && rider.z - player.z < -18))) return false;
+    if (rider.z < player.z - 14 && mode_ == RideMode::Preview) {
+        const int group = slot == 4 || slot == 10 ? slot - 1 : slot;
+        rider.z = player.z + 100 + (group * 17) % 55;
+        rider.x = rider.homeX;
+        rider.age = 0;
+        rider.overlapping = false;
+    }
+    return true;
+}
+
+Simulation::TrafficNeighbours Simulation::scanTraffic(
+    const Rider& rider, int slot, const TrafficSnapshot& snapshot) const {
+    TrafficNeighbours neighbours;
+    neighbours.leaderPace = rider.speed;
+    neighbours.passRider = rider.passTarget.player ? &player : nullptr;
+    for (int k = 0; k < snapshot.count; ++k) {
+        const int j = snapshot.nearby[k];
+        if (j == slot) continue;
+        const Rider& other = snapshot.riders[j];
+        if (rider.passTarget.riderId && other.id == rider.passTarget.riderId) neighbours.passRider = &other;
+        if (rider.personality == Personality::Social && other.personality == Personality::Social &&
+            other.junctionMotion == JunctionMotion::Road && other.direction == rider.direction &&
+            std::abs(other.homeX - rider.homeX) > 1.f && std::abs(other.spawnZ - rider.spawnZ) <= 4.5f &&
+            (!neighbours.partner || std::abs(other.spawnZ - rider.spawnZ) < std::abs(neighbours.partner->spawnZ - rider.spawnZ)))
+            neighbours.partner = &other;
+        const float ahead = (other.z - rider.z) * rider.direction;
+        if (ahead <= 0) continue;
+        if (mode_ == RideMode::Lunch && ahead < 11.f && other.junctionMotion == JunctionMotion::Road &&
+            !onFoot(other.personality) && other.direction != rider.direction &&
+            std::abs(other.homeX-rider.homeX) < .85f) neighbours.oncoming = true;
+        if (ahead >= neighbours.closest) continue;
+        if (other.personality == Personality::Controller) {
+            if (crossingStop(other.z)) {
+                neighbours.closest = ahead;
+                neighbours.leaderPace = 0;
+                neighbours.leader = {};
+            }
+            continue;
+        }
+        if (std::abs(other.x-rider.x) > (other.vehicle != Vehicle::None ? 1.25f : .86f)) continue;
+        const bool crossing = onFoot(other.personality) || other.junctionMotion != JunctionMotion::Road;
+        if (other.direction == rider.direction || crossing) {
+            neighbours.closest = std::max(0.f,ahead-(other.vehicle != Vehicle::None ? vehicleLength(other.vehicle)*.45f : 0.f));
+            neighbours.leader = crossing ? PassTarget{} : PassTarget{other.id, false};
+            neighbours.leaderPace = crossing ? 0 : other.pace < 0 ? other.speed : other.pace;
+        }
+    }
+    return neighbours;
+}
+
+bool Simulation::passingLaneClear(const Rider& rider, int slot, const TrafficSnapshot& snapshot,
+                                  float lane, bool returning) const {
+    const auto occupies = [&](const Rider& other) {
+        const float separation = (other.z - rider.z) * rider.direction;
+        const float width = other.vehicle == Vehicle::None ? 1.05f : 1.43f;
+        const float reach = other.vehicle == Vehicle::None ? 0.f : vehicleLength(other.vehicle) * .5f;
+        const float ahead = other.direction != rider.direction ? 26.f : returning ? 5.f : 14.f;
+        return std::abs(other.x - lane) < width && separation > -(returning ? 2.9f : 5.f) - reach &&
+               separation < ahead + reach;
+    };
+    if ((mode_ == RideMode::Class || mode_ == RideMode::Lunch) && occupies(player)) return false;
+    for (int k = 0; k < snapshot.count; ++k) {
+        const int j = snapshot.nearby[k];
+        if (j != slot && occupies(snapshot.riders[j])) return false;
+    }
+    return true;
+}
+
+void Simulation::updateRoadRider(Rider& rider, int slot, const TrafficSnapshot& snapshot,
+                                 float dt, bool yielding, float yieldBlend) {
+    float targetX = rider.homeX;
+    float wanted = rider.speed;
+    if (rider.personality == Personality::Distracted) {
+        const float phase = rider.age * .86f + rider.variant * .35f;
+        targetX = rider.homeX * .34f + 1.62f * std::sin(phase - 1.2f);
+        rider.state = TrafficState::Drifting;
+    }
+    if (rider.personality == Personality::Leisure && rider.vehicle == Vehicle::None)
+        targetX += .12f * std::sin(rider.age * 1.1f + rider.variant);
+    auto [closest, leaderPace, leader, partner, passRider, oncoming] =
+        scanTraffic(rider, slot, snapshot);
+    if (partner) {
+        const float lead = std::clamp((partner->spawnZ - rider.spawnZ) * rider.direction, -1.55f, 1.55f);
+        const float gapError = (partner->z - rider.z) * rider.direction - lead;
+        const float rhythm = (rider.age + partner->age) * .5f;
+        wanted = (rider.speed + partner->speed) * .5f + std::clamp(gapError * .38f, -.65f, .65f);
+        const float center = (rider.homeX + partner->homeX) * .5f;
+        targetX = center + (rider.homeX - center) * .82f + .55f * std::sin(rhythm * 1.15f);
+    }
+    if ((mode_ == RideMode::Class || mode_ == RideMode::Lunch) && rider.direction > 0) {
+        const float playerAhead = player.z - rider.z;
+        if (playerAhead > 0 && playerAhead < closest &&
+            std::abs(player.x - rider.x) < 0.88f) {
+            closest = playerAhead;
+            leaderPace = player.speed;
+            leader = {0, true};
+        }
+    }
+    if (closest < 14) {
+        wanted = std::min(wanted, std::max(0.0f, leaderPace + (closest - 3.0f) * 0.78f));
+        if (wanted < rider.speed - 0.35f) rider.state = TrafficState::Following;
+        if (rider.personality == Personality::Delivery && closest < 7)
+            rider.state = TrafficState::Braking;
+    }
+    const bool delivery = rider.personality == Personality::Delivery;
+    const bool racer = rider.personality == Personality::Racer;
+    const bool late = rider.personality == Personality::Late;
+    if (delivery || racer || late) {
+        // Check both lanes against the same snapshot before committing or returning.
+        if (rider.passTarget && (!passRider || (passRider->z - rider.z) * rider.direction <= -3.2f) &&
+            passingLaneClear(rider, slot, snapshot, rider.homeX, true)) rider.passTarget = {};
+        if (!rider.passTarget && leader && closest < (delivery ? 11.f : racer ? 9.f : 6.5f) &&
+            rider.speed > leaderPace + (delivery ? .85f : 1.1f)) {
+            const float lane = std::abs(rider.homeX) < 1.f ? rider.direction * laneWidth : 0.f;
+            if (passingLaneClear(rider, slot, snapshot, lane, false)) {
+                rider.passTarget = leader;
+                rider.passLane = lane;
+            }
+        }
+        if (rider.passTarget) {
+            rider.state = TrafficState::Passing;
+            targetX = rider.passLane;
+            const bool inLane = std::abs(rider.x - rider.passLane) < .76f;
+            if (inLane && closest >= 7.5f && delivery)
+                wanted = std::min(maxSpeed, rider.speed + 1.1f);
+            else if (closest >= 8.f) wanted = rider.speed;
+        }
+    }
+    if (mode_ == RideMode::Lunch && rider.vehicle == Vehicle::None) {
+        if (oncoming && !rider.passTarget)
+            targetX = std::clamp(targetX-rider.direction*1.05f,-2.58f,2.58f);
+    }
+    if (mode_ == RideMode::Lunch && rider.direction > 0 && rider.z > lunchArrival-12.f) {
+        // Divert campus traffic to the side walks before the pedestrian forecourt.
+        if (rider.vehicle == Vehicle::None) {
+            const float side = std::abs(rider.homeX) > .3f ? std::copysign(1.f,rider.homeX) :
+                               (rider.id % 2 == 0 ? -1.f : 1.f);
+            const float sidePath = 5.60f + .26f*(rider.id%3);
+            const float stopZ = lunchArrival-5.9f-.55f*(rider.id%4);
+            targetX = side * sidePath;
+            wanted = std::min(wanted,std::max(0.f,(stopZ-rider.z)*1.35f));
+            rider.deliveryBurst = 0;
+        } else {
+            wanted = std::min(wanted,std::max(0.f,(lunchArrival-6.8f-rider.z)*1.20f));
+        }
+    }
+    if (rider.reaction > 0) {
+        wanted *= 0.55f;
+        rider.state = TrafficState::Recovering;
+    }
+    if (delivery) {
+        const bool passing = rider.passTarget && rider.state == TrafficState::Passing &&
+                             (mode_ != RideMode::Lunch || rider.z <= lunchArrival - 12.f);
+        rider.deliveryBurst = passing ? .48f : std::max(0.f, rider.deliveryBurst - dt);
+    }
+    if (yielding) targetX += (rider.yieldX - targetX) * yieldBlend;
+    if (rider.pace < 0) rider.pace = rider.speed;
+    const float oldX = rider.x;
+    rider.x += (targetX - rider.x) * std::min(1.0f, dt * 2.3f);
+    const float anticipatedLean = (targetX - oldX) * (rider.personality == Personality::Distracted ? .86f : .51f);
+    rider.lean += (std::clamp(anticipatedLean, -.32f, .32f) - rider.lean) * dt * 7;
+    rider.pace += std::clamp(wanted - rider.pace, -4.8f * dt, 2.9f * dt);
+    advance(rider, rider.direction * rider.pace * dt);
+    if (rider.personality==Personality::Delivery)
+        rider.deliveryHeading = std::atan2(rider.x-oldX,rider.direction*rider.pace*dt)*57.29578f;
+}
+
+void Simulation::updateDeliveryDust(Rider& rider, float dt, bool sideTraffic) {
+    if (sideTraffic) rider.deliveryHeading = rider.heading;
+    rider.dustCooldown = std::max(0.f,rider.dustCooldown-dt);
+    for (DeliveryDust& puff : rider.dust) puff.remaining = std::max(0.f,puff.remaining-dt);
+    if (rider.passTarget && rider.state == TrafficState::Passing && rider.deliveryBurst > .19f &&
+        rider.dustCooldown == 0) {
+        auto puff = std::find_if(rider.dust.begin(),rider.dust.end(),
+                                 [](const DeliveryDust& dust) { return dust.remaining == 0; });
+        if (puff != rider.dust.end()) {
+            const float angle = rider.deliveryHeading*.0174532925f;
+            *puff = {rider.x-std::sin(angle)*.72f,rider.z-std::cos(angle)*.72f,deliveryDustSeconds};
+            rider.dustCooldown = .16f;
+        }
+    }
+}
+
+void Simulation::checkTrafficContact(Rider& rider, int slot, bool pedestrian, bool sideTraffic) {
+    if (result_ != RouteResult::Riding) return;
+    const float dx = player.x - rider.x;
+    const float dz = player.z - rider.z;
+    bool overlap = std::abs(dx) < (pedestrian ? .62f : .63f) &&
+                   std::abs(dz) < (pedestrian ? .67f : .99f);
+    // Motor bodies are longer than bikes. Measure overlap along their current heading.
+    if (rider.vehicle != Vehicle::None) {
+        const float heading = rider.heading * .0174532925f;
+        const float sine = std::sin(heading), cosine = std::cos(heading);
+        const float along = dx * sine + dz * cosine;
+        const float across = dx * cosine - dz * sine;
+        overlap = std::abs(along) < vehicleLength(rider.vehicle) / 2 + .29f &&
+                  std::abs(across) < vehicleWidth / 2 + .32f;
+    }
+    if (overlap) rider.touched = true;
+    const bool motor = rider.vehicle != Vehicle::None;
+    const bool fatalMotor = mode_ == RideMode::Lunch && motor;
+    // Ordinary damage requires a new overlap and expired protection. A Lunch motor
+    // impact is fatal even inside the protection window.
+    if (overlap && (fatalMotor || (!rider.overlapping && protection_ == 0))) {
+        ++collisions_;
+        ImpactKind kind = fatalMotor ? ImpactKind::MotorVehicle : motor ? ImpactKind::RecoverableMotor :
+            rider.obstacle ? ImpactKind::Static : pedestrian ? ImpactKind::Walker :
+            rider.personality == Personality::Delivery ? ImpactKind::Delivery :
+            sideTraffic ? ImpactKind::Side : rider.direction < 0 ? ImpactKind::Oncoming :
+            std::abs(rider.x - player.x) > 0.33f ? ImpactKind::Side : ImpactKind::Rear;
+        impact_ = {collisions_, slot, rider.x > player.x ? -1.0f : 1.0f,
+                   fatalMotor || collisions_ == 3, kind, player.x, player.z, player.wheel, player.crank};
+        protection_ = impactProtection;
+        if (fatalMotor) {
+            result_ = RouteResult::Collision;
+            player.speed = 0;
+        } else {
+            player.speed *= motor ? .45f : .68f;
+            rider.reaction = .75f;
+            if ((mode_ == RideMode::Lunch || motor) && collisions_ < 3) {
+                recovery_ = motor ? .53f : .42f;
+                const float recoil = motor ? .76f : .42f;
+                steeringTarget_ = std::clamp(player.x + impact_.direction * recoil, -2.73f, 2.73f);
+            }
+        }
+    }
+    rider.overlapping = overlap;
+}
+
+void Simulation::recycleLegacyTraffic() {
     if (mode_ != RideMode::Preview && mode_ != RideMode::Class && mode_ != RideMode::Lunch) {
         for (int group = 0; group < groupCount; ++group) {
             const int section = groups_[group];

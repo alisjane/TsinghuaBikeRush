@@ -6,6 +6,7 @@ class Handbook {
 public:
     static constexpr int pageCount = 8;
     void open();
+    // Return true after the player chooses to leave the handbook.
     bool update(float dt);
     void draw(const Renderer& renderer) const;
 

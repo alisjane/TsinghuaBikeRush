@@ -2,6 +2,7 @@
 
 #include "Renderer.h"
 
+// Bounds serve both input hit testing and drawing in the same logical coordinate system.
 namespace Presentation {
 inline constexpr float unlockContinueTime=3.55f;
 Rectangle titleChoice(int index);

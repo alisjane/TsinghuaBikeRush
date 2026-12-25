@@ -1,3 +1,4 @@
+// Owns the native window, screen transitions, ride presentation and record writes.
 #include "ArcadeUi.h"
 #include "Handbook.h"
 #include "Presentation.h"
@@ -9,11 +10,13 @@
 #include <string>
 
 namespace {
+// Ride includes countdown, pause, arrival, results and reveal. RidePresentation tracks those stages.
 enum class Screen { Title, Missions, Brief, Ride, Controls, Records, ResetRecords };
 constexpr float arrivalSeconds = 2.90f;
 constexpr float failureReactionSeconds = 1.35f;
 constexpr char recordPath[] = "bike-rush-algebra-v07.txt";
 
+// Bounds are shared with drawing. Keyboard focus and pointer release use the same choices.
 template <typename Bounds>
 bool choose(int count, int& selected, Bounds bounds) {
     const int direction = (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_RIGHT) ||
@@ -36,6 +39,7 @@ bool choose(int count, int& selected, Bounds bounds) {
     return arcadeKeyCommitted;
 }
 
+// Optional diagnostics match visible actors by ID even when a traffic slot is recycled.
 struct TrafficTrace {
     std::array<Rider,128> observed{};
     std::array<bool,128> wasVisible{};
@@ -86,6 +90,7 @@ struct RidePresentation {
     void advance(Simulation& simulation,Records& records,Input input,float dt) {
         if (clock.paused) return;
         const float before=clock.countdown;
+        // Only the portion after the countdown reaches zero can advance the ride.
         const float active=clock.advance(dt);
         if (before>0 && clock.countdown==0) go=.60f;
         else go=std::max(0.f,go-dt);
@@ -106,6 +111,8 @@ struct RidePresentation {
         }
         if (unlocking()) unlock+=dt;
         if (showsResults(simulation)) results+=dt;
+        // Resolve a result once, even though arrival and results can draw for many frames.
+        // Report a save failure in the UI and keep the updated results for this session.
         if (recorded || simulation.result()==RouteResult::Riding) return;
         const bool previouslyUnlocked=records.lunchUnlocked();
         const MissionResult total=simulation.missionResult();
@@ -154,6 +161,7 @@ int main(int argc,char** argv) {
     float perspective=.4f;
     bool drawIn3D=true,exit=false,resetFailed=false;
 
+    // Reset focus and cancel any press begun on a previous screen.
     const auto navigate=[&](Screen next) {
         screen=next;
         screenAge=0;
@@ -301,6 +309,7 @@ int main(int argc,char** argv) {
             }
         }
 
+        // Draw after handling transitions. Trailing presentation effects have their own clocks.
         if (screen!=Screen::Ride) menuTime+=dt;
         BeginDrawing();
         beginArcadeCanvas();

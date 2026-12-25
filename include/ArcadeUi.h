@@ -18,6 +18,7 @@ inline constexpr Color arcadeLilac{222, 198, 239, 255};
 inline constexpr Color arcadePink{239, 149, 179, 255};
 inline constexpr Color bookBlue{201, 216, 239, 255};
 inline constexpr Color recordsMint{200, 228, 213, 255};
+// Drawing and hit testing use one logical canvas, including after window resizing.
 inline constexpr int arcadeWidth = 1280;
 inline constexpr int arcadeHeight = 720;
 inline constexpr int arcadeBodySize = 22;

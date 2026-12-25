@@ -2,6 +2,7 @@
 
 #include <array>
 
+// Route tables link gameplay distances to a compressed, procedural campus.
 enum class Zone { Residence, Teaching, Gate, Qingfen, Zijing, Auditorium, Sports, Avenue, Intersection, Library, AcademicPlaza };
 enum class RideMode { Preview, Class, Lunch, Crossing, Dinner, Endless };
 
@@ -36,6 +37,8 @@ inline constexpr int arrivalDistance(int start, int destination, int offset) {
     return campusIndex(destination - start) * campusBlockMetres + offset;
 }
 
+// Array indices follow the rider through 24 m blocks. Values select shared campus scenery.
+// Reusing a block does not establish compass direction or a surveyed street connection.
 inline constexpr std::array<int, 12> algebraBlocks{{0, 1, 2, 4, 5, 6, 7, 17, 19, 20, 21, 22}};
 inline constexpr int teachingEntranceOffset = 11;
 // The route travels along +Z, so the rider's right is world -X.
@@ -88,6 +91,7 @@ inline constexpr const char* zoneName(Zone zone) {
     return names[static_cast<int>(zone)];
 }
 
+// Translate a ride-local block into a scenery index. Extend beyond either endpoint for the camera.
 inline constexpr int worldBlock(RideMode mode, int localBlock) {
     if (mode == RideMode::Lunch) {
         if (localBlock >= 0 && localBlock < static_cast<int>(lunchBlocks.size())) return lunchBlocks[localBlock];

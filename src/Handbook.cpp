@@ -1,3 +1,4 @@
+// Presents eight illustrated lessons and runs an isolated simulation for the scoring example.
 #include "Handbook.h"
 
 #include "ArcadeUi.h"
@@ -231,6 +232,7 @@ void riderChoices(int active) {
     }
 }
 
+// Place a known leader so the scoring lesson exercises the same pass rule as a live ride.
 void stagedPass(Simulation& demo,int slot,float x,float z) {
     Rider& rider=demo.traffic[slot];
     rider=Rider{x,z,2.4f};
@@ -269,6 +271,7 @@ void Handbook::resetExample() {
     stagedPass(passDemo_,1,-.94f,8.1f);
 }
 
+// Page navigation uses the handbook focus. Lesson keys never drive the current mission.
 bool Handbook::update(float dt) {
     const bool enter=arcadeKeyCommitted;
     if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_M) || arcadeClicked(bookNav(1)) ||
@@ -319,6 +322,7 @@ bool Handbook::update(float dt) {
     return false;
 }
 
+// The illustrated keycaps use the same alternative bindings as the ride controls.
 void Handbook::drawControls() const {
     note("Make room before passing.",126,219);
     DrawRectangleRounded({126,299,469,197},.13f,12,{218,201,232,255});
@@ -362,6 +366,8 @@ void Handbook::drawControls() const {
     centered(labels[move],884,401,29);
 }
 
+// The clock, pause, hearts and junction spreads use timed illustrations. The passes
+// spread displays the awards from passDemo_ so it can demonstrate the real combo logic.
 void Handbook::drawExample(const Renderer&) const {
     const float t=time_;
     switch (page_) {

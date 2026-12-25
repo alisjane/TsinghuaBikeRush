@@ -5,6 +5,7 @@
 #include <array>
 #include <cstdint>
 
+// Gameplay state in metres, seconds and radians unless a field specifies another unit.
 enum class Personality { Leisure, Late, Distracted, Social, Pedestrian, Delivery, Racer, Controller, WalkGroup };
 enum class TrafficState { Cruise, Following, Passing, Drifting, Waiting, Crossing, Braking, Recovering };
 enum class Encounter { Blocked, Distracted, Social, Crossing, Delivery, Mixed, Chain,
@@ -17,6 +18,7 @@ inline bool onFoot(Personality type) {
            type == Personality::Controller;
 }
 
+// Snapshot at contact. The serial lets presentation start each reaction exactly once.
 struct CollisionEvent {
     int serial = 0;
     int rider = -1;
@@ -48,6 +50,7 @@ inline constexpr float playerBellRange = 9.f;
 inline constexpr float wheelRadius = .32f;
 inline constexpr float pedalGear = .36f;
 
+// A pass can follow the player or a stable rider ID. Zero with player=false means no target.
 struct PassTarget {
     unsigned riderId = 0;
     bool player = false;
@@ -60,11 +63,14 @@ struct SignalReading {
     float seconds = -1;
 };
 
+// Shared actor state for the player, cyclists and other traffic. The person/vehicle
+// tags select the applicable motion and contact rules.
 struct Rider {
     float x = 0;
     float z = 0;
     float speed = 0; // World units per second.
     float lean = 0;
+    // Wheel phase in radians. For a pedestrian this field instead tracks the stride phase.
     float wheel = 0;
     Personality personality = Personality::Leisure;
     float homeX = 0;
@@ -100,6 +106,7 @@ struct Rider {
     float yieldTime = 0;
     bool flashingHeadlights = false;
     const char* removal = "";
+    // Independent crank angle in radians. It advances with bicycle travel.
     float crank = 0;
 
     void roll(float metres);
@@ -169,6 +176,23 @@ class Simulation {
     static constexpr int groupSize = 9;
     std::array<int, groupCount> groups_{};
     static constexpr int junctionSlots = 8;
+    static constexpr auto riderSlots = groupCount * groupSize + campusJunctions.size() * junctionSlots;
+
+    // Keep slot indices separate from stable rider IDs used when choosing a pass.
+    struct TrafficSnapshot {
+        std::array<Rider, riderSlots> riders;
+        std::array<int, riderSlots> nearby{};
+        int count = 0;
+    };
+
+    struct TrafficNeighbours {
+        float closest = 14;
+        float leaderPace = 0;
+        PassTarget leader;
+        const Rider* partner = nullptr;
+        const Rider* passRider = nullptr;
+        bool oncoming = false;
+    };
     std::array<float, campusJunctions.size()> junctionPositions_{};
     std::array<int, campusJunctions.size()> junctionCycles_{};
     void placeJunction(int index, int cycle);
@@ -205,11 +229,22 @@ class Simulation {
 
     void step(float dt, Input input);
     void updateTraffic(float dt);
+    bool prepareTrafficSlot(Rider& rider, int slot);
+    TrafficNeighbours scanTraffic(const Rider& rider, int slot, const TrafficSnapshot& snapshot) const;
+    bool passingLaneClear(const Rider& rider, int slot, const TrafficSnapshot& snapshot,
+                          float lane, bool returning) const;
+    void updateRoadRider(Rider& rider, int slot, const TrafficSnapshot& snapshot,
+                         float dt, bool yielding, float yieldBlend);
+    void updateDeliveryDust(Rider& rider, float dt, bool sideTraffic);
+    void checkTrafficContact(Rider& rider, int slot, bool pedestrian, bool sideTraffic);
+    void recycleLegacyTraffic();
 
 public:
+    // Rendering reads these values; isolated handbook and regression fixtures can
+    // place actors directly. Simulation advances the state during a live ride.
     Rider player;
     // Fixed slots keep the representative route deterministic and inexpensive.
-    std::array<Rider, groupCount * groupSize + campusJunctions.size() * junctionSlots> traffic;
+    std::array<Rider, riderSlots> traffic;
     static constexpr float routeDistance = 540;
     static constexpr float routeSeconds = 90;
     int trafficCount() const { return !activeRoute_ ? 2 : mode_ == RideMode::Preview ? 12 : static_cast<int>(traffic.size()); }
@@ -248,6 +283,8 @@ public:
     Simulation();
     void reset();
     void startRoute(std::uint32_t seed = 2026);
+    // Accumulate bounded frame time and process 120 Hz ticks. During rescue only
+    // traffic and the rescue clock advance.
     // Return the time advanced, for presentation animation.
     float update(float frameTime, Input input);
     float cameraX() const { return cameraX_; }
