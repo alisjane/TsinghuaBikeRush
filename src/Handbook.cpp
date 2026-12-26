@@ -431,7 +431,11 @@ void drawHeartsLesson(float t) {
     const float wobble=hearts<3 ? 8*std::sin(age*23)*recoil : 0;
     drawnRider({832-(hearts<3 ? 23*recoil : 0),357},1.58f,plum,t*9,
                hearts==0 ? -57*smooth(age/.46f) : -16*recoil+wobble);
-    drawnRider({888+std::fmod(t+1.8f,2.f)*79,345},1.12f,riderColors[4],t*7);
+    // Bring the other bike into contact only around one of the three authored hits.
+    const float approach=hearts>0 ? 1-smooth((impacts[3-hearts]-t)/.75f) : 0;
+    const float depart=age>=0 ? 1-smooth(age/.42f) : 0;
+    const float closeness=std::max(approach,depart);
+    drawnRider({1015-78*closeness,345+12*closeness},1.12f,riderColors[4],t*7);
     if (age>=0 && age<.32f) {
         DrawRing({866,317},23+age*50,28+age*50,0,360,18,Fade(red,1-age/.32f));
         centered("Ouch!",935,258,29,red);
@@ -508,7 +512,7 @@ void drawTrafficLesson(float t, int example) {
     for (int i=0;i<6;++i) DrawRectangle(841,326+i*13,102,6,arcadePaper);
     const float x=715+322*smooth((t-.45f)/3.9f);
     if (example==0) {
-        drawnPerson(907,321,trafficColor(Personality::Controller),true,t);
+        drawnPerson(907,312,trafficColor(Personality::Controller),true,t);
         drawnRider({t<2 ? 771.f : 771+246*smooth((t-2)/2.1f),387},1.10f,plum,t<2 ? 0 : t*9);
         arcadeBodyCentered(t<2 ? "Stop at the paddle" : "Proceed when clear",884,515);
     } else if (example==1) {
