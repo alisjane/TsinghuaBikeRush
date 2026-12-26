@@ -45,6 +45,46 @@ bool campusProbe(const Renderer& renderer) {
     return saved;
 }
 
+bool routeProbe(const Renderer& renderer) {
+    bool saved = true;
+    for (RideMode mode : {RideMode::Class, RideMode::Lunch}) {
+        Simulation ride;
+        ride.startRide(mode);
+        const char* label = mode == RideMode::Class ? "A" : "L";
+        // Sample the campus at regular distances in the same elevated, forward-facing view.
+        constexpr Camera3D camera{{17, 43, -31}, {0, 0, 5}, {0, 1, 0}, 66, CAMERA_ORTHOGRAPHIC};
+        for (int z = 0; z <= ride.definition().metres; z += 6) {
+            ride.player.z = float(z);
+            BeginDrawing();
+            renderer.draw3D(ride, 0, 8.f, .4f, {}, -1, &camera, false);
+            saved = writeFrame(TextFormat("%s-elevated-%03d.jpg", label, z)) && saved;
+            EndDrawing();
+        }
+    }
+    return saved;
+}
+
+bool seatedProbe(const Renderer& renderer) {
+    constexpr float step = 1.f / 24;
+    constexpr Camera3D camera{{5, 1.57f, 1.55f}, {0, .70f, 0}, {0, 1, 0}, 2.18f, CAMERA_ORTHOGRAPHIC};
+    bool saved = true;
+    Simulation ride;
+    ride.startRide(RideMode::Class);
+    for (Rider& rider : ride.traffic) rider.active = false;
+    ride.player.z = 25;
+    for (int frame = 0; frame < 192; ++frame) {
+        const float speed = frame < 64 ? 2.5f : frame < 128 ? 24.f/3.6f : 10.f;
+        ride.player.speed = speed;
+        ride.player.roll(speed*step);
+        BeginDrawing();
+        renderer.draw3D(ride, 0, frame*step, .4f, {}, -1, &camera, true);
+        DrawText(TextFormat("%.0f km/h", speed*3.6f), 24, 22, 24, DARKBLUE);
+        saved = writeFrame(TextFormat("seated-%03d.jpg", frame)) && saved;
+        EndDrawing();
+    }
+    return saved;
+}
+
 float speedForFrame(int frame) {
     // About one second at each requested speed and a final stop/restart.
     if (frame < 12) return 0;
@@ -102,7 +142,11 @@ int main(int argc, char** argv) {
     SetTargetFPS(0);
     Renderer renderer;
     renderer.prepareCampus();
-    const bool success = task == "campus" ? campusProbe(renderer) : motionProbe(renderer, task == "historical");
+    bool success = false;
+    if (task == "campus") success = campusProbe(renderer);
+    else if (task == "route") success = routeProbe(renderer);
+    else if (task == "seated") success = seatedProbe(renderer);
+    else success = motionProbe(renderer, task == "historical");
     renderer.releaseCampus();
     CloseWindow();
     return success ? 0 : 1;

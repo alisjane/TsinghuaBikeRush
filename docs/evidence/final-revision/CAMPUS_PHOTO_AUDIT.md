@@ -1,5 +1,7 @@
 # Campus photo audit and proposed corrections
 
+**December 26 correction.** The track and field represented in the game are East Sports Field (东大操场). The Zijing field and court photos below document a separate district and cannot establish the venue’s shape, color or adjacency. The current mission captures show green turf and four purple courts. The East Sports Field court resurfacing photographs also show purple. [Corrective branch evidence](../final-corrective/REPORT.md) · [University sports map](https://www.is.tsinghua.edu.cn/International.pdf#page=89) · [Court resurfacing photos](https://qhbk.tsinghua.edu.cn/xqh/2024-11/08/content_99183427.html)
+
 **Owner review · Gate A.** The ledger covers both playable routes at `5c66b88`. Distances are in game metres and left/right are from the rider’s point of view. Both routes move along game +Z. The campus map verifies real places and relationships. No exact real route or compass bearing has been established for the game’s straight corridor. The route ledger links matched baseline and revised native stills. The paired stadium and court captures are in the [campus change review](CAMPUS_CHANGE_REVIEW.html). Real photos are linked to their publishers.
 
 ## Map and source observations

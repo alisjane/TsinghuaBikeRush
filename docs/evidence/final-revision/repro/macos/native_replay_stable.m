@@ -33,6 +33,11 @@ static void applyInput(void) {
         if (strcmp(action,"pointer")==0) core->Input.Mouse.currentPosition=(Vector2){a,b};
         if (strcmp(action,"mouse")==0) core->Input.Mouse.currentButtonState[a]=(char)b;
         if (strcmp(action,"repeat")==0) core->Input.Keyboard.keyRepeatInFrame[a]=1;
+        if (strcmp(action,"dpi")==0) {
+            NSWindow *window=NSApp.keyWindow ?: NSApp.windows.firstObject;
+            [window.contentView setWantsBestResolutionOpenGLSurface:(a != 1)];
+            [NSOpenGLContext.currentContext update];
+        }
         if (strcmp(action,"window")==0) {
             NSWindow *window=NSApp.keyWindow ?: NSApp.windows.firstObject;
             [window setContentSize:NSMakeSize(a,b)];

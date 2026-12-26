@@ -2,7 +2,7 @@
 
 A silent C++17 arcade cycling game. Reach Sixth Teaching Building in 55 seconds to unlock the harder 65-second ride to Zijing Canteen. Three ordinary collisions end the ride. A car or shuttle costs one heart in Algebra and ends Lunch Frenzy immediately. The main menu includes an eight-lesson interactive handbook and independent high-score and best-time records for both missions.
 
-The December final revision is tracked in the [native review](docs/evidence/final-revision/FULL_GAME_REVIEW.html), [academic compliance audit](docs/evidence/final-revision/ACADEMIC_AUDIT.md), and [submission index](docs/evidence/final-revision/SUBMISSION_INDEX.md).
+The December 26 corrective branch has a [review report and native comparisons](docs/evidence/final-corrective/REPORT.md). The earlier revision is documented in the [native review](docs/evidence/final-revision/FULL_GAME_REVIEW.html), [academic compliance audit](docs/evidence/final-revision/ACADEMIC_AUDIT.md), and [submission index](docs/evidence/final-revision/SUBMISSION_INDEX.md).
 
 ## Before you build
 
