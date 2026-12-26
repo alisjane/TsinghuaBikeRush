@@ -37,6 +37,15 @@ Records Records::load(const std::string& path) {
     return records;
 }
 
+void Records::clearPlayableMissions() {
+    // Algebra and Lunch are the first two timed slots. Older save slots stay intact.
+    for (int slot=0;slot<2;++slot) {
+        missionSeconds[slot]=0;
+        missionScores[slot]=0;
+        missionGrades[slot]='-';
+    }
+}
+
 bool Records::save(const std::string& path) const {
     // Finish writing a sibling file before replacing the previous save.
     const std::string temporary = path + ".tmp";

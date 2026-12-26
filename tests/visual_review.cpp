@@ -130,6 +130,8 @@ void scriptedEnd() {
 #define IsWindowFocused scriptedFocused
 #define EndDrawing scriptedEnd
 #include "../src/Renderer.cpp"
+#include "../src/RendererProjected.cpp"
+#include "../src/RendererHud.cpp"
 #include "../src/Presentation.cpp"
 #include "../src/Handbook.cpp"
 #include "../src/main.cpp"
@@ -805,7 +807,7 @@ void approvedCameraReview(Renderer& renderer) {
         }
     }
 }
-void milestoneHandbook(Renderer& renderer) {
+void milestoneHandbook() {
     handbookLoop=true;
     Handbook guide;
     guide.open();
@@ -820,7 +822,7 @@ void milestoneHandbook(Renderer& renderer) {
         for (int frame=0;frame<frames;++frame) {
             if (frame) guide.update(step);
             BeginDrawing();
-            guide.draw(renderer);
+            guide.draw();
             if (frame==10) capture(TextFormat("screens/handbook-%d.png",page+1));
             if ((page==1 && frame==30) || (page==2 && (frame==40 || frame==60 || frame==75)) ||
                 (page==3 && (frame==18 || frame==65)) || (page==6 && (frame==23 || frame==44 || frame==54)))
@@ -838,7 +840,7 @@ void milestoneHandbook(Renderer& renderer) {
                 }
                 guide.update(.24f);
                 BeginDrawing();
-                guide.draw(renderer);
+                guide.draw();
                 capture(TextFormat("screens/handbook-%d-example-%d.png",page+1,i+1));
                 EndDrawing();
             }
@@ -1069,7 +1071,7 @@ int main(int argc,char** argv) {
     const bool models52=task=="--milestone-5.2";
     if (m4) milestoneComparisons(renderer);
     if (models52) milestone52Models(renderer);
-    if (task=="--handbook") milestoneHandbook(renderer);
+    if (task=="--handbook") milestoneHandbook();
     if (comparisons) reviewComparisons(renderer);
     if (mechanics) reviewMechanics(renderer);
     if (approved) approvedCameraReview(renderer);

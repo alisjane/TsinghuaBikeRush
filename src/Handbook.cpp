@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 namespace {
 constexpr Color bookCover{160,122,191,255};
@@ -55,8 +56,18 @@ constexpr Action actions[]{
     {"Space   Stop",KEY_SPACE}, {"E   Bell",KEY_E}, {"Esc   Pause",KEY_ESCAPE}
 };
 
-template <typename Visit>
-void visitKeyboard(Visit visit) {
+void physicalKey(Rectangle box,const Key& key,int dx,int dy,const Action& action);
+
+void drawKeyboardRow(const Key* keys,int count,int y,float unit,const Action& action) {
+    float x=135;
+    for (int i=0;i<count;++i) {
+        const Key& key=keys[i];
+        physicalKey({x,float(y),key.width*unit-3,25},key,0,0,action);
+        x+=key.width*unit;
+    }
+}
+
+void drawKeyboard(const Action& action) {
     constexpr Key functions[]{{"Esc",KEY_ESCAPE},{"F1"},{"F2"},{"F3"},{"F4"},{"F5"},{"F6"},
                              {"F7"},{"F8"},{"F9"},{"F10"},{"F11"},{"F12"}};
     constexpr Key digits[]{{"`"},{"1"},{"2"},{"3"},{"4"},{"5"},{"6"},{"7"},{"8"},{"9"},{"0"},{"-"},{"="},{"Del",KEY_NULL,1.6f}};
@@ -68,23 +79,16 @@ void visitKeyboard(Visit visit) {
                             {"."},{"/"},{"Shift",KEY_NULL,2.44f}};
     constexpr Key modifiers[]{{"Ctrl",KEY_NULL,1.45f},{"Fn"},{"Alt",KEY_NULL,1.2f},{"space",KEY_SPACE,6.1f},
                                {"Alt",KEY_NULL,1.2f},{"Fn"},{"Ctrl",KEY_NULL,1.65f}};
-    const auto row = [&](const auto& keys,int y,float unit) {
-        float x=135;
-        for (const Key& key : keys) {
-            visit(Rectangle{x,float(y),key.width*unit-3,25},key,0,0);
-            x+=key.width*unit;
-        }
-    };
-    row(functions,313,27);
-    row(digits,342,24);
-    row(top,371,24);
-    row(home,400,24);
-    row(bottom,429,24);
-    row(modifiers,458,25);
-    visit({529,428,27,25},Key{"",KEY_UP},0,-1);
-    visit({500,458,27,25},Key{"",KEY_LEFT},-1,0);
-    visit({529,458,27,25},Key{"",KEY_DOWN},0,1);
-    visit({558,458,27,25},Key{"",KEY_RIGHT},1,0);
+    drawKeyboardRow(functions,std::size(functions),313,27,action);
+    drawKeyboardRow(digits,std::size(digits),342,24,action);
+    drawKeyboardRow(top,std::size(top),371,24,action);
+    drawKeyboardRow(home,std::size(home),400,24,action);
+    drawKeyboardRow(bottom,std::size(bottom),429,24,action);
+    drawKeyboardRow(modifiers,std::size(modifiers),458,25,action);
+    physicalKey({529,428,27,25},Key{"",KEY_UP},0,-1,action);
+    physicalKey({500,458,27,25},Key{"",KEY_LEFT},-1,0,action);
+    physicalKey({529,458,27,25},Key{"",KEY_DOWN},0,1,action);
+    physicalKey({558,458,27,25},Key{"",KEY_RIGHT},1,0,action);
 }
 
 void physicalKey(Rectangle box,const Key& key,int dx,int dy,const Action& action) {
@@ -331,7 +335,7 @@ void Handbook::drawControls() const {
     DrawRectangleRounded({126,299,469,197},.13f,12,{218,201,232,255});
     constexpr int count=sizeof(actions)/sizeof(actions[0]);
     const int move=std::min(count-1,int(time_/1.2f));
-    visitKeyboard([&](Rectangle box,const Key& key,int dx,int dy) { physicalKey(box,key,dx,dy,actions[move]); });
+    drawKeyboard(actions[move]);
     for (int i=0;i<count;++i) {
         const int x=126+i%2*234, y=499+(i/2)*23;
         if (i==move) DrawRectangleRounded({x-4.f,y-1.f,221,22},.45f,8,arcadeGold);
@@ -603,7 +607,7 @@ void Handbook::drawExample() const {
     }
 }
 
-void Handbook::draw(const Renderer&) const {
+void Handbook::draw() const {
     ClearBackground(bookBlue);
     arcadePattern();
     arcadeFloatingBox({61,54,1106,562},bookCover,.11f);

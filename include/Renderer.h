@@ -50,7 +50,7 @@ public:
     void drawTitleLandmark(TitleLandmark landmark) const;
     void drawTeachingReview(Camera3D camera,bool courtyard) const;
     void drawCyclistReview(Camera3D camera,const Rider& rider,bool player,WorldPreview preview) const;
-    void drawMenuCampus(const Simulation& background, float time, bool title) const;
+    void drawMenuCampus(float time, bool title) const;
     void drawDestination(RideMode mode, Rectangle box, bool locked = false) const;
     // Draw the world from the live or supplied camera. A negative arrival value is normal riding.
     void draw3D(const Simulation& s, float cameraX, float time, float perspective = 0.4f,

@@ -23,6 +23,7 @@ struct Records {
     bool lunchUnlocked() const { return missionSeconds[0] > 0; }
     RecordUpdate update(RideMode mode, bool arrived, float seconds, float metres,
                         int finalScore = 0, char grade = '-');
+    void clearPlayableMissions();
     bool save(const std::string& path) const;
     static Records load(const std::string& path);
 };

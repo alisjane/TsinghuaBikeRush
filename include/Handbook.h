@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Renderer.h"
+#include "Simulation.h"
 
 class Handbook {
 public:
@@ -8,7 +8,7 @@ public:
     void open();
     // Return true after the player chooses to leave the handbook.
     bool update(float dt);
-    void draw(const Renderer& renderer) const;
+    void draw() const;
 
 private:
     enum Page { Controls, Pause, Clock, Hearts, Riders, Traffic, Passes, Junction };

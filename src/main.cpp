@@ -46,7 +46,7 @@ struct TrafficTrace {
     float next = 0;
 
     void update(std::ofstream& log,const Simulation& simulation,const Renderer& renderer,float perspective) {
-        if (!log || simulation.elapsed()<next) return;
+        if (!log.is_open() || !log || simulation.elapsed()<next) return;
         next=simulation.elapsed()+.05f;
         log << simulation.elapsed() << ",player,0," << simulation.player.x << ',' << simulation.player.z
             << ",0,1," << simulation.definition().title << '\n';
@@ -131,6 +131,74 @@ Input currentRideInput() {
     return {right-left,IsKeyDown(KEY_W)||IsKeyDown(KEY_UP),IsKeyDown(KEY_S)||IsKeyDown(KEY_DOWN),
             IsKeyDown(KEY_SPACE),IsKeyDown(KEY_E)};
 }
+
+Screen updateMissionSelection(const Records& records,int& mission,int& focus,float& age,bool back) {
+    using namespace Presentation;
+    const bool enabled=mission==0 || records.lunchUnlocked();
+    if (arcadePointerMoved) {
+        for (int i=0;i<5;++i) {
+            if (i==2 && !enabled) continue;
+            if (i==focus || !CheckCollisionPointRec(arcadePointer(),carouselChoice(i))) continue;
+            if (arcadePressedKey!=KEY_NULL) arcadeCancelPress();
+            focus=i;
+        }
+    }
+    const bool browse=IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D) ||
+                      IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A);
+    const bool neighbor=arcadeClicked(carouselChoice(4)) ||
+                        (arcadeKeyCommitted && (focus<2 || focus==4));
+    if (browse || arcadeClicked(carouselChoice(0)) || arcadeClicked(carouselChoice(1)) || neighbor) {
+        mission=1-mission;
+        focus=2;
+        age=0;
+        arcadeCancelPress();
+    } else if (arcadeClicked(carouselDot(0)) || arcadeClicked(carouselDot(1))) {
+        mission=arcadeClicked(carouselDot(0)) ? 0 : 1;
+        focus=2;
+        age=0;
+        arcadeCancelPress();
+    } else if (back || arcadeClicked(carouselChoice(3)) || (arcadeKeyCommitted && focus==3)) {
+        return Screen::Title;
+    } else if (enabled && (arcadeClicked(carouselChoice(2)) || (arcadeKeyCommitted && focus==2))) {
+        return Screen::Brief;
+    } else {
+        const bool up=IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W);
+        const bool down=IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_TAB);
+        if (up || down) {
+            const int direction=up ? -1 : 1;
+            do focus=(focus+5+direction)%5;
+            while (!enabled && focus==2);
+            arcadeCancelPress();
+        }
+    }
+    return Screen::Missions;
+}
+
+void drawRideScreen(const Renderer& renderer,const Simulation& simulation,const RidePresentation& ride,
+                    float perspective,bool drawIn3D,int selected) {
+    using namespace Presentation;
+    if (ride.unlocking()) {
+        drawUnlock(renderer,ride.unlock);
+        return;
+    }
+    const bool scene3D=drawIn3D || ride.arrival>=0 || simulation.impact().kind==ImpactKind::MotorVehicle;
+    if (scene3D) renderer.draw3D(simulation,simulation.cameraX(),ride.time,perspective,ride.collision,ride.arrival);
+    else renderer.draw2D(simulation,simulation.cameraX(),ride.time,ride.collision);
+    if (ride.lookingAtPostcard()) {
+        drawPostcard(renderer,simulation.mode(),ride.postcard);
+        return;
+    }
+    renderer.drawHud(simulation,ride.collision,ride.recordUpdate,ride.saveFailed,ride.arrival,
+                     ride.results,ride.showsResults(simulation),selected,ride.pendingUnlock);
+    renderer.drawTrafficCalls(simulation,perspective,!scene3D);
+    if (ride.clock.paused) {
+        drawPause(selected);
+    } else if (simulation.result()==RouteResult::Riding) {
+        arcadeButton(pauseButton(),"",false,UiIcon::Pause);
+        if (ride.clock.countdown>0 || ride.go>0) drawCountdown(ride.clock.countdown,ride.go);
+    }
+}
+
 }
 
 int main(int argc,char** argv) {
@@ -147,7 +215,6 @@ int main(int argc,char** argv) {
     SetTargetFPS(60);
 
     Simulation simulation;
-    Simulation background;
     Renderer renderer;
     renderer.prepareCampus();
     Records records=Records::load(recordPath);
@@ -244,38 +311,9 @@ int main(int argc,char** argv) {
                 else exit=true;
             }
         } else if (screen==Screen::Missions) {
-            const bool enabled=mission==0 || records.lunchUnlocked();
-            if (arcadePointerMoved) for (int i=0;i<5;++i) {
-                if ((i!=2 || enabled) && i!=carouselFocus && CheckCollisionPointRec(arcadePointer(),carouselChoice(i))) {
-                    if (arcadePressedKey != KEY_NULL) arcadeCancelPress();
-                    carouselFocus=i;
-                }
-            }
-            const bool browse=IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D) ||
-                              IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A);
-            if (browse || arcadeClicked(carouselChoice(0)) || arcadeClicked(carouselChoice(1)) ||
-                arcadeClicked(carouselChoice(4)) || (arcadeKeyCommitted && (carouselFocus<2 || carouselFocus==4))) {
-                mission=1-mission;
-                carouselFocus=2;
-                screenAge=0;
-                arcadeCancelPress();
-            } else if (arcadeClicked(carouselDot(0)) || arcadeClicked(carouselDot(1))) {
-                mission=arcadeClicked(carouselDot(0)) ? 0 : 1;
-                carouselFocus=2;
-                screenAge=0;
-                arcadeCancelPress();
-            } else if (back || arcadeClicked(carouselChoice(3)) || (arcadeKeyCommitted && carouselFocus==3)) {
-                navigate(Screen::Title);
-            } else if (enabled && (arcadeClicked(carouselChoice(2)) || (arcadeKeyCommitted && carouselFocus==2))) {
-                mode=mission==0 ? RideMode::Class : RideMode::Lunch;
-                navigate(Screen::Brief);
-            } else if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_W) ||
-                       IsKeyPressed(KEY_S) || IsKeyPressed(KEY_TAB)) {
-                const int direction = (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) ? -1 : 1;
-                do carouselFocus = (carouselFocus + 5 + direction) % 5;
-                while (!enabled && carouselFocus == 2);
-                arcadeCancelPress();
-            }
+            const Screen next=updateMissionSelection(records,mission,carouselFocus,screenAge,back);
+            if (next==Screen::Brief) mode=mission==0 ? RideMode::Class : RideMode::Lunch;
+            if (next!=Screen::Missions) navigate(next);
         } else if (screen==Screen::Brief) {
             if (back) navigate(Screen::Missions);
             else if (choose(2,selected,briefChoice)) {
@@ -296,11 +334,7 @@ int main(int argc,char** argv) {
             else if (choose(2,selected,resetChoice)) {
                 if (selected==1) {
                     Records cleared=records;
-                    for (int i=0;i<2;++i) {
-                        cleared.missionSeconds[i]=0;
-                        cleared.missionScores[i]=0;
-                        cleared.missionGrades[i]='-';
-                    }
+                    cleared.clearPlayableMissions();
                     resetFailed=!cleared.save(recordPath);
                     if (!resetFailed) records=cleared;
                 }
@@ -314,24 +348,8 @@ int main(int argc,char** argv) {
         BeginDrawing();
         beginArcadeCanvas();
         if (screen==Screen::Ride) {
-            if (ride.unlocking()) drawUnlock(renderer,ride.unlock);
-            else {
-                const bool scene3D=drawIn3D || ride.arrival>=0 || simulation.impact().kind==ImpactKind::MotorVehicle;
-                if (scene3D) renderer.draw3D(simulation,simulation.cameraX(),ride.time,perspective,ride.collision,ride.arrival);
-                else renderer.draw2D(simulation,simulation.cameraX(),ride.time,ride.collision);
-                if (ride.lookingAtPostcard()) drawPostcard(renderer,mode,ride.postcard);
-                else {
-                    renderer.drawHud(simulation,ride.collision,ride.recordUpdate,ride.saveFailed,ride.arrival,
-                                     ride.results,ride.showsResults(simulation),selected,ride.pendingUnlock);
-                    renderer.drawTrafficCalls(simulation,perspective,!scene3D);
-                    if (ride.clock.paused) drawPause(selected);
-                    else if (simulation.result()==RouteResult::Riding) {
-                        arcadeButton(pauseButton(),"",false,UiIcon::Pause);
-                        if (ride.clock.countdown>0 || ride.go>0) drawCountdown(ride.clock.countdown,ride.go);
-                    }
-                }
-            }
-        } else if (screen==Screen::Controls) handbook.draw(renderer);
+            drawRideScreen(renderer,simulation,ride,perspective,drawIn3D,selected);
+        } else if (screen==Screen::Controls) handbook.draw();
         else if (screen==Screen::Records || screen==Screen::ResetRecords) {
             drawRecords(renderer,records,screen==Screen::Records ? selected : -1,resetFailed,
                         screen==Screen::Records ? screenAge : 1.2f);
@@ -341,7 +359,7 @@ int main(int argc,char** argv) {
                 renderer.drawTitleLandmark(TitleLandmark::Auditorium);
                 drawTitle(selected,screenAge);
             } else {
-                renderer.drawMenuCampus(background,menuTime,false);
+                renderer.drawMenuCampus(menuTime,false);
                 if (screen==Screen::Missions) drawCarousel(renderer,records,mission,carouselFocus,screenAge);
                 else if (screen==Screen::Brief) drawBrief(renderer,mode,selected,menuTime);
             }

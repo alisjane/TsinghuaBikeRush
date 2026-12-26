@@ -219,57 +219,12 @@ void Simulation::step(float dt, Input input) {
         if (recovery_ > .30f) return; // Brief impact stop before automatic recovery.
         input = {0, false, false, true};
     }
-    const int steer = std::clamp(input.steer, -1, 1);
-    // Both renderers look along positive Z, with negative world X on screen-right.
-    const int worldDirection = -steer;
-    if (continuous) {
-        steeringTarget_ += worldDirection * heldSteeringSpeed * dt;
-    } else {
-        if (steer != previousSteer_) {
-            steeringHeld_ = 0;
-            steeringTarget_ = nearestLane(steeringTarget_) + worldDirection * laneWidth;
-        }
-        if (steer != 0) {
-            const float previousHeld = steeringHeld_;
-            steeringHeld_ = std::min(holdDelay + dt, steeringHeld_ + dt);
-            const float heldTime = std::min(dt, std::max(0.0f, previousHeld + dt - holdDelay));
-            steeringTarget_ += worldDirection * heldSteeringSpeed * heldTime;
-        }
-    }
-    previousSteer_ = steer;
-    const float steeringLimit = continuous ? 2.73f : laneWidth;
-    steeringTarget_ = std::clamp(steeringTarget_, -steeringLimit, steeringLimit);
-
-    float offset = mode_ == RideMode::Lunch ? bumpLean() * .28f : 0.f;
-    if (mode_ == RideMode::Class && impact_.serial && impact_.kind != ImpactKind::RecoverableMotor) {
-        // An ordinary impact deflects the bicycle without choosing a new lane for the player.
-        const float age = impactProtection - protection_;
-        if (age < .36f) offset = impact_.direction * .59f * std::sin(age/.36f*(fullTurn*.5f));
-    }
-    const float dx = std::clamp(steeringTarget_ + offset,-steeringLimit,steeringLimit) - player.x;
-    player.x += dx * (1 - std::exp(-12 * dt));
-    const float leanTarget = std::clamp(dx * 0.22f, -0.35f, 0.35f);
-    player.lean += (leanTarget - player.lean) * (1 - std::exp(-10 * dt));
-    cameraX_ += (player.x - cameraX_) * (1 - std::exp(-5 * dt));
+    updateSteering(dt,input.steer,continuous);
 
     const float previousZ = player.z;
     const int previousHits = collisions_;
     const float previousSpeed = player.speed;
-    if (input.emergencyBrake) {
-        if (!emergencyHeld_) emergencyDeceleration_ = previousSpeed / 0.4f;
-        player.speed = std::max(0.0f, previousSpeed - emergencyDeceleration_ * dt);
-        if (player.speed < 0.001f) player.speed = 0;
-        resumeCruise_ = true;
-    } else if (input.brake) {
-        player.speed = std::max(0.0f, previousSpeed - 3.0f * dt);
-        resumeCruise_ = false;
-    } else if (input.accelerate) {
-        player.speed = std::min(maxSpeed, previousSpeed + 1.8f * dt);
-    } else if (resumeCruise_ || continuous) {
-        player.speed = previousSpeed + std::clamp(startingSpeed - previousSpeed, -1.6f * dt, 3.0f * dt);
-    }
-    emergencyHeld_ = input.emergencyBrake;
-    if (!emergencyHeld_ && player.speed >= startingSpeed) resumeCruise_ = false;
+    updatePace(dt,input,continuous);
     advance(player, (previousSpeed + player.speed) * 0.5f * dt);
     updatePlayerEffects(dt, input, previousSpeed);
     if (mode_ == RideMode::Lunch) {
@@ -306,6 +261,66 @@ void Simulation::step(float dt, Input input) {
             rider.z -= 40;
         }
     }
+}
+
+// Move the steering target first. The rider, lean and camera approach it at different rates.
+void Simulation::updateSteering(float dt,int requestedSteer,bool continuous) {
+    const int steer = std::clamp(requestedSteer,-1,1);
+    // Both renderers look along positive Z, with negative world X on screen-right.
+    const int worldDirection = -steer;
+    if (continuous) {
+        steeringTarget_ += worldDirection * heldSteeringSpeed * dt;
+    } else {
+        if (steer != previousSteer_) {
+            steeringHeld_ = 0;
+            steeringTarget_ = nearestLane(steeringTarget_) + worldDirection * laneWidth;
+        }
+        if (steer != 0) {
+            const float previousHeld = steeringHeld_;
+            steeringHeld_ = std::min(holdDelay + dt, steeringHeld_ + dt);
+            const float heldTime = std::min(dt, std::max(0.0f, previousHeld + dt - holdDelay));
+            steeringTarget_ += worldDirection * heldSteeringSpeed * heldTime;
+        }
+    }
+    previousSteer_ = steer;
+    const float steeringLimit = continuous ? 2.73f : laneWidth;
+    steeringTarget_ = std::clamp(steeringTarget_, -steeringLimit, steeringLimit);
+
+    float offset = mode_ == RideMode::Lunch ? bumpLean() * .28f : 0.f;
+    if (mode_ == RideMode::Class && impact_.serial && impact_.kind != ImpactKind::RecoverableMotor) {
+        // An ordinary impact deflects the bicycle without choosing a new lane for the player.
+        const float age = impactProtection - protection_;
+        if (age < .36f) offset = impact_.direction * .59f * std::sin(age/.36f*(fullTurn*.5f));
+    }
+    const float dx = std::clamp(steeringTarget_ + offset,-steeringLimit,steeringLimit) - player.x;
+    player.x += dx * (1 - std::exp(-12 * dt));
+    const float leanTarget = std::clamp(dx * 0.22f, -0.35f, 0.35f);
+    player.lean += (leanTarget - player.lean) * (1 - std::exp(-10 * dt));
+    cameraX_ += (player.x - cameraX_) * (1 - std::exp(-5 * dt));
+}
+
+// Select the rider's speed for this tick. The caller integrates travel using the
+// average of the previous and updated speeds.
+void Simulation::updatePace(float dt,Input input,bool continuous) {
+    constexpr float stopSeconds=.4f;
+    constexpr float brakeDeceleration=3.f; // Metres per second squared.
+    constexpr float pedalAcceleration=1.8f;
+    const float previousSpeed=player.speed;
+    if (input.emergencyBrake) {
+        if (!emergencyHeld_) emergencyDeceleration_ = previousSpeed / stopSeconds;
+        player.speed = std::max(0.0f, previousSpeed - emergencyDeceleration_ * dt);
+        if (player.speed < 0.001f) player.speed = 0;
+        resumeCruise_ = true;
+    } else if (input.brake) {
+        player.speed = std::max(0.0f, previousSpeed - brakeDeceleration * dt);
+        resumeCruise_ = false;
+    } else if (input.accelerate) {
+        player.speed = std::min(maxSpeed, previousSpeed + pedalAcceleration * dt);
+    } else if (resumeCruise_ || continuous) {
+        player.speed = previousSpeed + std::clamp(startingSpeed - previousSpeed, -1.6f * dt, 3.0f * dt);
+    }
+    emergencyHeld_ = input.emergencyBrake;
+    if (!emergencyHeld_ && player.speed >= startingSpeed) resumeCruise_ = false;
 }
 
 // Offer a sidestep only if the destination leaves room around the player and nearby traffic.

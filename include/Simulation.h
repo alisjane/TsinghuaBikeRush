@@ -95,7 +95,7 @@ struct Rider {
     bool touched = false;
     float nearDistance = 100;
     Vehicle vehicle = Vehicle::None;
-    PassTarget passTarget;
+    PassTarget passTarget{};
     float passLane = 0;
     float deliveryBurst = 0;
     float deliveryHeading = 0;
@@ -166,6 +166,8 @@ class Simulation {
     float bellRemaining_ = 0;
     float brakePuffDelay_ = 0;
     std::array<DeliveryDust, 8> brakeDust_{};
+    void updateSteering(float dt,int steer,bool continuous);
+    void updatePace(float dt,Input input,bool continuous);
     void updatePlayerEffects(float dt, Input input, float previousSpeed);
     bool safeBellStep(const Rider& rider, float target) const;
 
