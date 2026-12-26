@@ -86,7 +86,7 @@ inline constexpr const Route& campusRoute(RideMode mode) {
 inline constexpr const char* zoneName(Zone zone) {
     constexpr const char* names[]{"Zijing Residence", "Sixth Teaching Building", "Second Gate",
                                   "Qingfen Canteen", "Zijing Canteen", "Great Auditorium",
-                                  "Zijing Sports Courts", "Campus Avenue", "Campus Intersection",
+                                  "East Sports Field", "Campus Avenue", "Campus Intersection",
                                   "Tsinghua University Main Library", "Academic Plaza"};
     return names[static_cast<int>(zone)];
 }
@@ -124,12 +124,12 @@ inline constexpr std::array<Junction, 3> campusJunctions{{
     {JunctionLayout::Dining, 26, 10.0f, "Canteen Junction"}
 }};
 
-enum class LandmarkId { Residence, Sports, ZijingField, Auditorium, ZijingCanteen, SecondGate, MainLibrary,
+enum class LandmarkId { Residence, Sports, EastSportsField, Auditorium, ZijingCanteen, SecondGate, MainLibrary,
                         TeachingSix, AcademicPlaza, QingfenCanteen };
 struct Landmark { LandmarkId id; int block; };
 inline constexpr int mainLibraryBlock = 19;
 inline constexpr std::array<Landmark, 10> campusLandmarks{{
-    {LandmarkId::Residence, 0}, {LandmarkId::Sports, 4}, {LandmarkId::ZijingField, 5}, {LandmarkId::Auditorium, 10},
+    {LandmarkId::Residence, 0}, {LandmarkId::Sports, 4}, {LandmarkId::EastSportsField, 5}, {LandmarkId::Auditorium, 10},
     {LandmarkId::ZijingCanteen, 14}, {LandmarkId::SecondGate, 16}, {LandmarkId::MainLibrary, mainLibraryBlock},
     {LandmarkId::TeachingSix, 22}, {LandmarkId::AcademicPlaza, 24}, {LandmarkId::QingfenCanteen, 31}
 }};

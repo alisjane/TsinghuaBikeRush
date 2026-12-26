@@ -13,6 +13,10 @@
 namespace {
 constexpr float tau = 6.2831853f;
 constexpr float rideElevation = 60.f;
+constexpr float crankCenterHeight = .42f;
+constexpr float crankCenterZ = -.02f;
+constexpr float pedalThickness = .035f;
+constexpr float shoeHalfHeight = .041f;
 const Color road={151,163,181,255}, grass={183,209,128,255}, cream={246,233,215,255}, jade={75,154,140,255}, lime={179,209,107,255}, sun={240,239,160,255}, violet={166,161,216,255}, dark={72,88,109,255};
 
 // Native culling and overlay positions use the same view and lens as the scene.
@@ -106,8 +110,9 @@ Vector3 pedalPosition(float crank, int side) {
     // A slightly longer, wider crank exposes each alternating stroke at the ride camera.
     constexpr float pedalHalfWidth = .38f;
     constexpr float crankRadius = .145f;
-    return {side * pedalHalfWidth, .42f + crankRadius * std::sin(angle),
-            -.02f + crankRadius * std::cos(angle)};
+    // Local +Z points forward. On the top half of the stroke, the pedal moves toward +Z.
+    return {side * pedalHalfWidth, crankCenterHeight - crankRadius * std::sin(angle),
+            crankCenterZ + crankRadius * std::cos(angle)};
 }
 
 
@@ -160,8 +165,8 @@ void sprite(const Projection& projection,const Rider& r,Color color,bool mounted
     for (int side : {-1,1}) {
         const Vector3 pedal = scooter ? Vector3{side*.17f,.40f,.15f} : pedalPosition(r.crank,side);
         const Vector2 platform = project(pedal.x,pedal.z,pedal.y);
-        const Vector2 foot = project(pedal.x,pedal.z,pedal.y+.052f);
-        if (!scooter) DrawLineEx(project(0,-.02f,.42f),platform,unit*.025f,dark);
+        const Vector2 foot = project(pedal.x,pedal.z,pedal.y+pedalThickness/2+shoeHalfHeight);
+        if (!scooter) DrawLineEx(project(0,crankCenterZ,crankCenterHeight),platform,unit*.025f,dark);
         DrawLineEx(project(side*.22f,-.12f,.76f),foot,unit*.10f,bodyColor);
         DrawCircleV(foot,unit*.065f,bodyColor);
     }
@@ -417,8 +422,12 @@ void softShape(Vector3 center, Vector3 size, Color color, bool pebble = false, b
     rlEnd();
 }
 
-void contactShadow(float x,float z,float width,float length,float ground=0,unsigned char opacity=95) {
-    const float height = ground + 0.018f;
+// The centre is darkest. Radii are in metres on the receiving surface.
+void contactShadow(float x,float z,float radiusX,float radiusZ,float ground=0,
+                   unsigned char opacity=95,float angle=0) {
+    constexpr float shadowLift = .018f;
+    const float height = ground + shadowLift;
+    const float alongX = std::cos(angle), alongZ = std::sin(angle);
     static const auto rim = [] {
         std::array<Vector2,18> points{};
         for (int i=0;i<18;++i) points[i]={std::cos(tau*i/18),std::sin(tau*i/18)};
@@ -430,8 +439,8 @@ void contactShadow(float x,float z,float width,float length,float ground=0,unsig
         rlColor4ub(78,93,142,opacity);
         rlVertex3f(x, height, z);
         rlColor4ub(78, 93, 142, 0);
-        rlVertex3f(x+width*b.x,height,z+length*b.y);
-        rlVertex3f(x+width*a.x,height,z+length*a.y);
+        rlVertex3f(x+radiusX*b.x*alongX-radiusZ*b.y*alongZ,height,z+radiusX*b.x*alongZ+radiusZ*b.y*alongX);
+        rlVertex3f(x+radiusX*a.x*alongX-radiusZ*a.y*alongZ,height,z+radiusX*a.x*alongZ+radiusZ*a.y*alongX);
     }
     rlEnd();
 }
@@ -485,7 +494,10 @@ Vector3 mountedPedal(float wheel,float crank,int side) {
 
 void cyclistFoot(const Rider& rider, int side, Vector3 hip, Color color) {
     const Vector3 pedal=mountedPedal(rider.wheel,rider.crank,side);
-    const Vector3 foot{pedal.x,pedal.y+.054f,pedal.z*(worldPreview.longerBike ? 1.14f : 1.f)};
+    const float soleHeight = pedal.y + pedalThickness / 2;
+    const float shoeHeight = worldPreview.baselineCycling ? pedal.y+.054f : soleHeight+shoeHalfHeight;
+    const float wheelbaseScale = worldPreview.longerBike ? 1.14f : 1.f;
+    const Vector3 foot{pedal.x,shoeHeight,pedal.z*wheelbaseScale};
     if (worldPreview.baselineCycling) tube(hip,{pedal.x,pedal.y+.066f,pedal.z},.061f,color);
     else {
         // The belly covers the top of the leg. A rounded knee stays close to
@@ -497,7 +509,7 @@ void cyclistFoot(const Rider& rider, int side, Vector3 hip, Color color) {
         softShape(knee,{.077f,.086f,.085f},color,false,true);
     }
     const float shoeWidth = worldPreview.baselineCycling ? .101f : .112f;
-    softShape(foot, {shoeWidth, .041f, .110f}, tint(color, .20f));
+    softShape(foot, {shoeWidth, shoeHalfHeight, .110f}, tint(color, .20f));
 }
 
 struct MountedBody {
@@ -518,7 +530,7 @@ void commuter(float wheel, Color frame, bool cargo, Personality style = Personal
               bool player = false, float crankPhase = 0) {
     constexpr Vector3 rear{0, 0.328f, -0.55f};
     constexpr Vector3 front{0, 0.328f, 0.55f};
-    const Vector3 crank{0,worldPreview.baselineCycling ? .34f : .42f,-.02f};
+    const Vector3 crank{0,worldPreview.baselineCycling ? .34f : crankCenterHeight,crankCenterZ};
     constexpr Vector3 seat{0, 0.76f, -0.24f};
     constexpr Vector3 stem{0, 0.73f, 0.38f};
     if (cargo) {
@@ -570,7 +582,7 @@ void commuter(float wheel, Color frame, bool cargo, Personality style = Personal
             tube(axle,arm,.025f,dark);
             tube(arm,pedal,.018f,dark);
         }
-        DrawCube(pedal,.13f,.035f,.083f,cream);
+        DrawCube(pedal,.13f,pedalThickness,.083f,cream);
     }
     if (style == Personality::Late || style == Personality::Distracted || style == Personality::Racer) {
         if (style == Personality::Racer) {
@@ -601,15 +613,15 @@ struct MountedStroke {
     float shift = 0.f;
 };
 
-// The torso shifts toward the lower pedal over one crank turn. Hands, shoes,
-// and bike keep their own contact positions, and slower riders shift less.
-MountedStroke mountedStroke(const Rider& rider, float comparisonAmplitude) {
+// Keep the seated body almost still. Only the legs follow the crank cadence.
+MountedStroke mountedStroke(const Rider& rider, float time, float comparisonAmplitude) {
     if (worldPreview.baselineCycling) return {comparisonAmplitude * std::sin(rider.wheel * 2.f)};
     if (rider.personality == Personality::Delivery) return {};
-    const float pace = rider.pace < 0 ? rider.speed : rider.pace;
-    const float motion = std::clamp(pace / (24.f / 3.6f), 0.f, 1.f);
-    const float stroke = motion * std::sin(rider.crank);
-    return {.004f * stroke, -.049f * stroke};
+    constexpr float swayHz = .55f;
+    constexpr float comfortableSpeed = 24.f / 3.6f; // Metres per second.
+    const float amount = std::clamp(rider.speed / comfortableSpeed, 0.f, 1.f);
+    const float sway = amount * std::sin(time * tau * swayHz);
+    return {.003f * sway, .012f * sway};
 }
 
 void mascot(const Rider& rider, Color color, float time, bool coarse = false) {
@@ -649,7 +661,7 @@ void mascot(const Rider& rider, Color color, float time, bool coarse = false) {
         body.z*=fit.scale.z;
     }
     const MountedStroke stroke = walking ? MountedStroke{.015f * std::sin(rider.wheel * 2.f)}
-                                          : mountedStroke(rider, .015f);
+                                          : mountedStroke(rider, time, .015f);
     const float turn = rider.personality == Personality::Distracted
         ? (rider.state==TrafficState::Drifting ? 24.f : 9.f) * std::sin(time * 2.2f) :
           rider.personality == Personality::Social
@@ -671,7 +683,7 @@ void mascot(const Rider& rider, Color color, float time, bool coarse = false) {
             tube({side * 0.15f, y - body.y * 0.82f, z}, foot, 0.052f, color);
             softShape(foot, {0.074f, 0.062f, 0.083f}, color);
         } else {
-            const Vector3 hip{side*.22f, y + stroke.rise - (worldPreview.baselineCycling ? .31f : body.y*.91f),
+            const Vector3 hip{side*.22f + stroke.shift, y + stroke.rise - (worldPreview.baselineCycling ? .31f : body.y*.91f),
                               z+.04f};
             if (rider.personality == Personality::Delivery) {
                 const Vector3 foot{side * .17f, .424f, .15f};
@@ -722,11 +734,11 @@ void mascot(const Rider& rider, Color color, float time, bool coarse = false) {
 }
 
 void mochiPebble(const Rider& rider, bool walking, float impact = 0, float joy = 0,
-                 float forward = 0) {
+                 float forward = 0, float time = 0) {
     constexpr Color lavender=mochiLavender;
     constexpr Color eyes=riderEyes;
     const MountedBody fit=mountedBody();
-    const MountedStroke stroke = walking ? MountedStroke{} : mountedStroke(rider, .013f);
+    const MountedStroke stroke = walking ? MountedStroke{} : mountedStroke(rider, time, .013f);
     const float y = walking ? .53f : 1.19f - fit.drop + stroke.rise;
     const float z = walking ? 0.0f : -0.19f;
     const float squash = std::abs(impact);
@@ -756,7 +768,7 @@ void mochiPebble(const Rider& rider, bool walking, float impact = 0, float joy =
             softShape(foot, {0.105f, 0.083f, 0.12f}, lavender);
         } else {
             const float thigh=worldPreview.baselineCycling ? .31f : bodyY*.91f;
-            cyclistFoot(rider,side,{side*.22f,y-thigh-.045f*forward,z+.08f*forward},lavender);
+            cyclistFoot(rider,side,{side*.22f+stroke.shift,y-thigh-.045f*forward,z+.08f*forward},lavender);
             const Vector3 hand{side * 0.29f, 0.965f, 0.275f};
             tube({stroke.shift + side*.31f,y-.13f,z+(worldPreview.baselineCycling ? .19f : .31f)+.07f*forward},
                  hand,.055f,lavender);
@@ -827,7 +839,7 @@ void actor(const Rider& rider, float base, float time, bool player, float respon
         rlPopMatrix();
     }
     if (walking) rlScalef(1 + 0.12f * std::abs(response), 1 - 0.16f * std::abs(response), 1);
-    if (player) mochiPebble(rider, walking, response, 0, forward);
+    if (player) mochiPebble(rider, walking, response, 0, forward, time);
     else mascot(rider, trafficColor(rider.personality), time, std::abs(z) > 7.0f);
     rlPopMatrix();
 }
@@ -1461,44 +1473,62 @@ void mainLibrary(float z, float time) {
     }
 }
 
-void drawJunction(const Junction& junction, float centre, Signal signal, int singleArm = 0,
-                  bool lunch = false, float time = 0, bool overhead = false) {
+float junctionArmWidth(const Junction& junction, int singleArm) {
+    if (singleArm == lunchSecondArm) return 3.9f;
+    if (junction.layout == JunctionLayout::Residential) return 5.10f;
+    if (junction.layout == JunctionLayout::Library) return 3.45f;
+    return 4.20f;
+}
+
+bool hasJunctionArm(const Junction& junction, float side, int singleArm) {
+    if (singleArm) return side == singleArm;
+    return junction.layout != JunctionLayout::Library || side > 0;
+}
+
+float junctionArmOffset(const Junction& junction, float side) {
+    return junction.layout == JunctionLayout::Dining && side < 0 ? 1.85f : 0.f;
+}
+
+void drawJunction(const Junction& junction, float centre, Signal signal, int singleArm,
+                  bool lunch, float time, bool overhead) {
     const bool residential = junction.layout == JunctionLayout::Residential;
     const bool library = junction.layout == JunctionLayout::Library;
-    const float width = lunch && singleArm == lunchSecondArm ? 3.9f : residential ? 5.10f : library ? 3.45f : 4.20f;
+    const float width = junctionArmWidth(junction,singleArm);
     for (float side : {-1.0f, 1.0f}) {
-        if ((singleArm && side != singleArm) || (library && side < 0)) continue;
-        const float offset = !residential && !library && side < 0 ? 1.85f : 0;
-        const float arm = centre + offset;
+        if (!hasJunctionArm(junction,side,singleArm)) continue;
+        const float arm = centre + junctionArmOffset(junction,side);
         const float reach = lunch || overhead ? lunchArmEndX-campusRoadHalfWidth :
                             residential ? 17.0f : library ? 12.4f : 14.0f;
-        DrawCube({side * (3.3f + reach / 2), 0.119f, arm}, reach, 0.045f, width, road);
+        // The arm meets the main road at the same height. The roadside strips
+        // leave an opening of this same width.
+        DrawCube({side * (campusRoadHalfWidth + reach / 2), -.10f, arm},reach,.20f,width,road);
         if (lunch || overhead) {
-            DrawCube({0,.062f,centre},6.6f,.045f,width,road);
-            DrawCube({side*3.38f,.099f,arm},.42f,.09f,width,road);
-            for (int stripe = -3; stripe <= 3; ++stripe)
-                DrawCube({side*4.45f,.149f,arm+stripe*.63f},1.64f,.009f,.29f,cream);
+            const int outerStripe = width < 4.f ? 2 : 3;
+            for (int stripe = -outerStripe; stripe <= outerStripe; ++stripe)
+                DrawCube({side*4.45f,.009f,arm+stripe*.63f},1.64f,.008f,.29f,cream);
         }
-        for (float edge : {-1.0f, 1.0f}) {
-            DrawCube({side * (4.08f + reach / 2), 0.148f, arm + edge * (width * 0.5f + 0.65f)},
-                     reach - 1.55f, 0.07f, 1.30f, paving);
-            DrawCube({side * (4.08f + reach / 2), 0.16f, arm + edge * (width * 0.5f + 0.07f)},
-                     reach - 1.55f, 0.08f, 0.14f, cream);
+        constexpr float sidewalkOuterEdge = 5.20f;
+        const float sidewalkLength = campusRoadHalfWidth + reach - sidewalkOuterEdge;
+        const float sidewalkX = side*(sidewalkOuterEdge+sidewalkLength/2);
+        for (float edge : {-1.f,1.f}) {
+            DrawCube({sidewalkX,.001f,arm+edge*(width/2+.65f)},sidewalkLength,.09f,1.30f,paving);
+            DrawCube({sidewalkX,.048f,arm+edge*(width/2+.07f)},sidewalkLength,.10f,.14f,cream);
         }
-        DrawCube({side * 6.24f, 0.144f, arm}, 0.11f, 0.016f, width - 0.45f, cream);
+        DrawCube({side * 6.24f,.009f,arm},.11f,.008f,width-.45f,cream);
         for (int i = 0; i < 3; ++i) {
             const float x = side * (7.1f + i * 1.25f);
-            DrawCube({x, 0.145f, arm}, 0.70f, 0.014f, 0.075f, cream);
+            DrawCube({x,.009f,arm},.70f,.008f,.075f,cream);
         }
         plantedTree(side * (residential ? 9.5f : 10.2f), arm + width / 2 + 2.05f,
                     junction.block * 9 + (side > 0 ? 7 : 2), residential ? 0 : 1);
-        DrawCube({side * 7.13f, 0.11f, centre - 4.02f}, 3.46f, 0.024f, 1.82f, tint(grass, -0.13f));
+        constexpr float bikePadHeight = .062f;
+        DrawCube({side * 7.13f,bikePadHeight/2,centre-4.02f},3.46f,bikePadHeight,1.82f,tint(grass,-.13f));
         for (int i = 0; i < 3; ++i) {
             const float x = side * (6.1f + i * 0.8f);
             DrawCylinder({x, 0, centre - 4.02f}, 0.042f, 0.047f, 0.52f, 6, roof);
         }
         rlPushMatrix();
-        rlTranslatef(side * 7.18f, 0.06f, centre - 4.13f);
+        rlTranslatef(side * 7.18f,bikePadHeight,centre-4.13f);
         rlRotatef(side * 42, 0, 1, 0);
         commuter(0, residential ? violet : jade, false);
         rlPopMatrix();
@@ -1709,7 +1739,7 @@ void trackRing(float x,float z,float width,float length,float radius,float strip
     }
 }
 
-void zijingField(float z,float time) {
+void eastSportsField(float z,float time) {
     constexpr float x=-23.0f;
     constexpr float trackWidth = 16.5f;
     constexpr float trackLength = 12.8f;
@@ -1742,21 +1772,32 @@ void zijingField(float z,float time) {
     for(int strip=0;strip<6;++strip)
         DrawCube({x+(strip-2.5f)*4.0f,.039f,z},4,.004f,18.4f,
                  strip%2 ? Color{118,170,110,255} : Color{126,177,116,255});
-    for(int row=0;row<3;++row)
-        DrawCube({x-17.3f-row*.35f,.12f+row*.16f,z},.44f,.25f+row*.30f,15,tint(paving,-.15f));
+    if (historical) {
+        for (int row=0;row<3;++row)
+            DrawCube({x-17.3f-row*.35f,.12f+row*.16f,z},.44f,.25f+row*.30f,15,tint(paving,-.15f));
+    } else {
+        // The real East Sports Field has stands along both straight sides.
+        // These fit inside the site's compressed footprint beside the outer lanes.
+        for (float side : {-1.f,1.f})
+            for (int row=0;row<3;++row) {
+                const float height=.18f*(row+1);
+                DrawCube({x,height/2,z+side*(13.0f+row*.32f)},19.f,height,.35f,tint(paving,-.15f));
+            }
+    }
     for(float side : {-1.f,1.f}) {
         DrawCube({x+side*11.97f,.044f,z},.07f,.005f,18.35f,cream);
         DrawCube({x,.044f,z+side*9.16f},24,.005f,.07f,cream);
         DrawCube({x+side*8.1f,.044f,z},.055f,.005f,18.3f,cream);
-        // Keep the paving lip clear of the painted lanes.
-        const float entryZ = z + side * (historical ? 11.8f : 13.30f);
-        DrawCube({x+side*15.0f,.054f,entryZ},2.0f,.06f,historical ? 1.5f : 1.f,paving);
+        // Retain the old entrance slabs for the historical comparison.
+        if (historical)
+            DrawCube({x+side*15.0f,.054f,z+side*11.8f},2.0f,.06f,1.5f,paving);
         DrawLine3D({x+side*10.9f,1.03f,z-1.5f},{x+side*10.9f,1.03f,z+1.5f},cream);
         for(float edge : {-1.f,1.f})
             tube({x+side*10.9f,.04f,z+edge*1.5f},{x+side*10.9f,1.58f,z+edge*1.5f},.04f,cream);
     }
     DrawCube({x,.044f,z},.055f,.005f,18.3f,cream);
-    DrawCube({-5.55f,.034f,z},2.35f,.055f,2.3f,paving);
+    // One paved entrance connects the roadside sidewalk to the field fence gap.
+    DrawCube({-5.42f,.027f,z},2.10f,.054f,2.3f,paving);
     for (float side : {-1.f,1.f}) {
         const float open = z + side * 1.40f;
         const float end = z + side * 11.6f;
@@ -1780,7 +1821,7 @@ void zijingField(float z,float time) {
         runner.junctionMotion=JunctionMotion::Turning;
         runner.heading=std::atan2(q.x-p.x,q.y-p.y)*57.29578f;
         runner.wheel=time*5;
-        actor(runner,0,time,false,0,1,false,.05f);
+        actor(runner,0,time,false,0,1,false,.044f);
     }
 }
 
@@ -1800,7 +1841,7 @@ void basketballComplex(float z,float time) {
     for(float edge : {-1.f,1.f}) {
         const float ez=z+edge*10.85f;
         for(int i=0;i<10;++i)
-            tube({6.8f+i*2.88f,.05f,ez},{6.8f+i*2.88f,1.0f,ez},.045f,jade);
+            tube({6.8f+i*2.88f,-.015f,ez},{6.8f+i*2.88f,1.0f,ez},.045f,jade);
         DrawLine3D({6.8f,.92f,ez},{32.72f,.92f,ez},jade);
         DrawLine3D({6.8f,.45f,ez},{32.72f,.45f,ez},jade);
     }
@@ -1809,13 +1850,16 @@ void basketballComplex(float z,float time) {
         const float corner = z + 10.85f * half;
         for (int i = 0; i < 4; ++i) {
             const float pz = open + (corner - open) * i / 3;
-            tube({6.8f,.04f,pz},{6.8f,1.0f,pz},.045f,jade);
+            tube({6.8f,-.015f,pz},{6.8f,1.0f,pz},.045f,jade);
         }
         for (float y : {.45f,.92f}) DrawLine3D({6.8f,y,open},{6.8f,y,corner},jade);
     }
     DrawCube({5.73f,.046f,z},1.75f,.06f,2.2f,paving);
     for(float side : {-1.f,1.f}) {
-        DrawCube({6.02f,.37f,z+4.2f*side},.55f,.16f,1.52f,brick);
+        const float benchZ = z + 4.2f*side;
+        DrawCube({6.02f,.37f,benchZ},.55f,.16f,1.52f,brick);
+        for (float leg : {-.53f,.53f})
+            DrawCube({6.02f,.164f,benchZ+leg},.34f,.25f,.12f,dark);
         plantedTree(6.1f,z+8.2f*side,31+int(side),1);
     }
 }
@@ -1836,12 +1880,14 @@ void avenueTree(float side,float z,int seed) {
         contactShadow(shadeX-.44f,z+.64f,1.92f,2.08f,.008f);
         contactShadow(x+.28f,z+.41f,1.05f,1.34f,.036f);
     } else {
-        // The foliage and the trunk cast in the same direction as the spring key light.
-        const float stagger = (seed%11)*.00008f;
-        const float shadeX = x+height*.46f, shadeZ = z+height*.39f;
-        contactShadow(shadeX,shadeZ,3.58f,3.72f,.001f+stagger,88);
-        contactShadow(shadeX+.82f,shadeZ-.71f,2.10f,2.72f,.0024f+stagger,55);
-        contactShadow(x+.13f,z+.18f,.85f,1.18f,.028f,87);
+        // Stretch one canopy shadow back to the trunk in the direction opposite
+        // the spring key light (-.37, .81, -.44). The road and lawn receive it
+        // below the raised sidewalks and planters.
+        constexpr float shadowAngle = .872f;
+        const float offset = height * .49f;
+        const float shadeX=x+offset*.64f, shadeZ=z+offset*.77f;
+        const float bias=(seed%11)*.00008f;
+        contactShadow(shadeX,shadeZ,3.65f,2.05f,bias,66,shadowAngle);
     }
 
 }
@@ -1886,24 +1932,47 @@ void studentCenter(float z) {
     constexpr Color wall{191,194,189,255};
     constexpr int panels = 23;
     constexpr float panelAngle = .112f;
-    const auto roofPoint = [z](float angle, float radius) {
-        return Vector3{3.f+radius*std::cos(angle),3.58f,z+radius*std::sin(angle)};
+    constexpr float innerRadius = 10.61f, outerRadius = 14.56f;
+    constexpr float roofHeight = 3.58f;
+    const auto point = [z](float angle,float radius,float height) {
+        return Vector3{3.f+radius*std::cos(angle),height,z+radius*std::sin(angle)};
     };
     DrawCube({8.15f,.031f,z},8.95f,.06f,16.f,paving);
     DrawCube({5.05f,.063f,z},3.45f,.022f,3.4f,tint(paving,.19f));
     for (int i=0;i<panels;++i) {
-        const float a = (i - (panels - 1) / 2.f) * panelAngle;
-        const float start = a - panelAngle / 2, end = a + panelAngle / 2;
-        const Vector3 innerStart = roofPoint(start,10.61f), innerEnd = roofPoint(end,10.61f);
-        const Vector3 outerStart = roofPoint(start,14.56f), outerEnd = roofPoint(end,14.56f);
+        const float start=(i-panels/2.f)*panelAngle;
+        const float end=(i+1-panels/2.f)*panelAngle;
+        const Vector3 innerStart = point(start,innerRadius,roofHeight);
+        const Vector3 innerEnd = point(end,innerRadius,roofHeight);
+        const Vector3 outerStart = point(start,outerRadius,roofHeight);
+        const Vector3 outerEnd = point(end,outerRadius,roofHeight);
         DrawTriangle3D(innerStart,innerEnd,outerEnd,tint(wall,.20f));
         DrawTriangle3D(innerStart,outerEnd,outerStart,tint(wall,.20f));
+        // Use the same segment endpoints for adjacent walls and roof. Independent
+        // tangent boxes left notches and open seams on the outer edge.
+        const Vector3 innerBase = point(start,innerRadius,0);
+        const Vector3 innerNext = point(end,innerRadius,0);
+        const Vector3 outerBase = point(start,outerRadius,0);
+        const Vector3 outerNext = point(end,outerRadius,0);
+        DrawTriangle3D(innerBase,innerNext,innerEnd,wall);
+        DrawTriangle3D(innerBase,innerEnd,innerStart,wall);
+        DrawTriangle3D(outerBase,outerEnd,outerNext,wall);
+        DrawTriangle3D(outerBase,outerStart,outerEnd,wall);
+        if (i==0) {
+            DrawTriangle3D(innerBase,innerStart,outerStart,wall);
+            DrawTriangle3D(innerBase,outerStart,outerBase,wall);
+        }
+        if (i==panels-1) {
+            DrawTriangle3D(innerNext,outerEnd,innerEnd,wall);
+            DrawTriangle3D(innerNext,outerNext,outerEnd,wall);
+        }
+        const float angle=(start+end)/2;
+        const Vector3 windowOrigin=point(angle,innerRadius-.025f,0);
         rlPushMatrix();
-        rlTranslatef(3.0f+10.7f*std::cos(a),0,z+10.7f*std::sin(a));
-        rlRotatef(-a*57.29578f,0,1,0);
-        DrawCube({1.80f,1.73f,0},3.60f,3.46f,1.24f,wall);
+        rlTranslatef(windowOrigin.x,windowOrigin.y,windowOrigin.z);
+        rlRotatef(-angle*RAD2DEG,0,1,0);
         for (int floor=0;floor<3;++floor)
-            DrawCube({-.035f,.77f+floor*1.02f,0},.10f,.54f,.74f,glass);
+            DrawCube({0,.77f+floor*1.02f,0},.055f,.54f,.74f,glass);
         rlPopMatrix();
     }
     for (float side : {-1.f,1.f}) {
@@ -2209,8 +2278,9 @@ void rearCampusBuilding(float side,float z,int variant,bool halls,Box box) {
 void rearCampusBlock(float side,float z,int variant,bool halls) {
     const Model& model=rearCampusModels[side>0 ? 1 : 0][halls ? 1 : 0][variant%6];
     DrawModel(model,{0,0,z},1,WHITE);
-    const float edge=side*(halls ? 16.9f : 17.6f);
-    contactShadow(edge,z+.9f,1.85f,8.3f,.032f);
+    const float buildingX=side*(halls ? 19.8f : 20.5f);
+    // The paving under this building sits at 0.047 m.
+    contactShadow(buildingX+1.25f,z+1.48f,3.15f,8.3f,.047f,72);
 }
 
 void canteenResidentialFrontage(float side,float z) {
@@ -2278,26 +2348,49 @@ void canteenDistrict(float z,float time,const ScreenProjection* projection=nullp
     }
 }
 
+void sidewalkStrip(float side, float start, float length) {
+    if (length <= 0) return;
+    DrawCube({side*4.25f,.001f,start+length/2},1.9f,.09f,length,paving);
+}
+
+// The curb stops at doors and road arms. Draw the paving with the same gap as the asphalt.
+void roadFrontage(float side,float z,float roadLength,bool teaching,const Junction* junction,int singleArm) {
+    float openingStart = roadLength;
+    float openingEnd = roadLength;
+    if (junction && hasJunctionArm(*junction,side,singleArm)) {
+        const float armCentre = junction->centre + junctionArmOffset(*junction,side);
+        const float halfWidth = junctionArmWidth(*junction,singleArm)/2;
+        openingStart = armCentre - halfWidth;
+        openingEnd = armCentre + halfWidth;
+    }
+    sidewalkStrip(side,z,openingStart);
+    sidewalkStrip(side,z+openingEnd,roadLength-openingEnd);
+    if (roadLength < campusBlockMetres) return;
+    if (teaching && side==teachingSide) {
+        openingStart=teachingEntranceOffset-1.7f;
+        openingEnd=teachingEntranceOffset+1.7f;
+    }
+    if (openingStart > 0)
+        DrawCube({side*3.36f,.048f,z+openingStart/2},.13f,.10f,openingStart,tint(cream,-.16f));
+    if (openingEnd < roadLength)
+        DrawCube({side*3.36f,.048f,z+(roadLength+openingEnd)/2},.13f,.10f,roadLength-openingEnd,tint(cream,-.16f));
+    for (int square = 0; square < 12; ++square) {
+        const float along=1+2*square;
+        if (junction && along>=openingStart && along<=openingEnd) continue;
+        DrawCube({side*4.31f,.049f,z+along},1.71f,.011f,.025f,tint(paving,-.12f));
+    }
+}
+
 void roadSection(float z,int block,Zone zone,float time,bool algebra=false,bool lunch=false,
-                 const ScreenProjection* projection=nullptr) {
+                 const ScreenProjection* projection=nullptr,const Junction* junction=nullptr,int singleArm=0) {
     const bool teaching = landmarkAt(LandmarkId::TeachingSix, block);
     const bool courts = landmarkAt(LandmarkId::Sports, block);
-    const bool field = landmarkAt(LandmarkId::ZijingField, block);
-    const float roadLength = lunch && block == 14 ? 7.2f : 24.f;
+    const bool field = landmarkAt(LandmarkId::EastSportsField, block);
+    const float roadLength = lunch && block == 14 ? 7.2f : float(campusBlockMetres);
     DrawCube({0,-.10f,z+roadLength/2},2*campusRoadHalfWidth,.20f,roadLength,road);
     for (float side : {-1.0f, 1.0f}) {
-        DrawCube({side*4.25f,.001f,z+roadLength/2},1.9f,.09f,roadLength,paving);
+        roadFrontage(side,z,roadLength,teaching,junction,singleArm);
         if (lunch && block == 14) continue;
-        if (teaching && side == teachingSide) {
-            const float before = teachingEntranceOffset - 1.7f;
-            const float after = teachingEntranceOffset + 1.7f;
-            DrawCube({side*3.36f,.048f,z+before/2},.13f,.10f,before,tint(cream,-.16f));
-            DrawCube({side*3.36f,.048f,z+(24+after)/2},.13f,.10f,24-after,tint(cream,-.16f));
-        } else DrawCube({side * 3.36f, 0.048f, z + 12}, 0.13f, 0.10f, 24, tint(cream, -0.16f));
-        for (int square = 0; square < 12; ++square) {
-            DrawCube({side * 4.31f, 0.049f, z + 1 + 2 * square},
-                     1.71f, 0.011f, 0.025f, tint(paving, -0.12f));
-        }
         const float buildingZ = z + (side < 0 ? 9 : 11);
         if (!worldPreview.baselineScenery && (algebra || lunch) && !teaching &&
             !(lunch && (block==1 || (block==6 && side==lunchFirstArm) ||
@@ -2393,7 +2486,7 @@ void roadSection(float z,int block,Zone zone,float time,bool algebra=false,bool 
         rlPopMatrix();
     }
     if (field) {
-        zijingField(z+11,time);
+        eastSportsField(z+11,time);
         if (lunch) studentCenter(z+7);
     }
     if (lunch && block == 1) {
@@ -2416,8 +2509,9 @@ void roadSection(float z,int block,Zone zone,float time,bool algebra=false,bool 
     if (landmarkAt(LandmarkId::SecondGate,block)) secondGate(z+14);
     if (zone != Zone::Intersection && !(lunch && block == 14)) {
         for (int dash = 0; dash < 8; ++dash) {
-            DrawCube({0, 0.004f, z + 1.5f + dash * 3.0f},
-                     0.12f, 0.009f, 1.35f, cream);
+            const float along = 1.5f + dash * 3.0f;
+            if (junction && std::abs(std::abs(along-junction->centre)-4.25f)<1.65f) continue;
+            DrawCube({0,.004f,z+along},.12f,.009f,1.35f,cream);
         }
     }
     const bool markedLunchBlock = lunch && (block == 1 || block == 2 || block == 6 || block == 14);
@@ -3140,28 +3234,44 @@ Camera3D rideSceneCamera(const Simulation& s, float cameraX, float perspective,
     return camera;
 }
 
+constexpr Junction lunchStreetJunctions[]{
+    {JunctionLayout::Residential,6,12.f,"Campus Crossing"},
+    {JunctionLayout::Residential,2,4.f,"Residence Crossing"},
+    {JunctionLayout::Residential,1,13.f,"Zijing Canteen Junction"}
+};
+
+const Junction* sceneryJunction(int id, bool lunch) {
+    if (lunch)
+        for (const Junction& junction : lunchStreetJunctions)
+            if (junction.block == id) return &junction;
+    for (const Junction& junction : campusJunctions)
+        if (junction.block == id) return &junction;
+    return nullptr;
+}
+
 void drawRideScenery(const Simulation& s, float time, bool comparison, int current,
                      float finish, const ScreenProjection& projection) {
-    DrawPlane({0, -0.015f, comparison ? 42.0f : 5.0f}, {104, comparison ? 132.0f : 96.0f}, grass);
-    for (int block = current - 1; block <= current + (comparison ? 4 : 1); ++block) {
-        if (s.mode() == RideMode::Lunch && block >= static_cast<int>(lunchBlocks.size())) break;
-        const float start = block * 24.0f - s.player.z;
-        if (start > (comparison ? 96 : 21) || start + 24 < -11) continue;
+    const float terrainSize = comparison ? 240.f : 104.f;
+    const float terrainLength = comparison ? 240.f : 96.f;
+    DrawPlane({0,-.015f,comparison ? 18.f : 5.f},{terrainSize,terrainLength},grass);
+    const bool lunch = s.mode() == RideMode::Lunch;
+    const bool algebra = s.mode() == RideMode::Class;
+    const int firstBlock = current - (comparison ? 2 : 1);
+    for (int block = firstBlock; block <= current + (comparison ? 4 : 1); ++block) {
+        if (lunch && block >= static_cast<int>(lunchBlocks.size())) break;
+        const float start = block * float(campusBlockMetres) - s.player.z;
+        if (start > (comparison ? 96 : 21) || start + campusBlockMetres < (comparison ? -36 : -11)) continue;
         const int id = worldBlock(s.mode(), block);
-        roadSection(start,id,zoneAt(s.mode(),block),time,s.mode()==RideMode::Class,s.mode()==RideMode::Lunch,&projection);
-        if (s.mode() == RideMode::Lunch && id == 6)
-            drawJunction({JunctionLayout::Residential,6,12.f,"Campus Crossing"},
-                         lunchEarlyCrossing-s.player.z,s.junctionSignal(lunchEarlyCrossing),lunchFirstArm,true,time,true);
-        if (s.mode() == RideMode::Lunch && id == 2)
-            drawJunction({JunctionLayout::Residential,2,4.f,"Residence Crossing"},
-                         lunchSecondCrossing-s.player.z,s.junctionSignal(lunchSecondCrossing),lunchSecondArm,true,time,true);
-        if (s.mode() == RideMode::Lunch && id == 1)
-            drawJunction({JunctionLayout::Residential,1,13.f,"Zijing Canteen Junction"},
-                         lunchJunction-s.player.z,s.junctionSignal(lunchJunction),0,true,time,true);
-        for (const Junction& junction : campusJunctions) {
-            if (junction.block != id) continue;
-            const float location = block * campusBlockMetres + junction.centre;
-            drawJunction(junction,location-s.player.z,s.junctionSignal(location),0,false,time,s.mode()==RideMode::Class);
+        const Junction* junction = sceneryJunction(id,lunch);
+        int singleArm=0;
+        if (lunch && id==6) singleArm=lunchFirstArm;
+        if (lunch && id==2) singleArm=lunchSecondArm;
+        roadSection(start,id,zoneAt(s.mode(),block),time,algebra,lunch,&projection,junction,singleArm);
+        if (junction) {
+            const float location = block * float(campusBlockMetres) + junction->centre;
+            const bool lunchCrossing = lunch && (id==1 || id==2 || id==6);
+            drawJunction(*junction,location-s.player.z,s.junctionSignal(location),singleArm,
+                         lunchCrossing,time,lunchCrossing || algebra);
         }
     }
     if (s.mode() == RideMode::Lunch) {

@@ -922,7 +922,7 @@ int main() {
     check(landmarkAt(LandmarkId::TeachingSix, worldBlock(RideMode::Class, algebraArrival / campusBlockMetres)) &&
           algebraArrival % campusBlockMetres == teachingEntranceOffset, "Teaching Six entrance must match mission arrival");
     check(landmarkAt(LandmarkId::Sports, worldBlock(RideMode::Class, 3)) &&
-          landmarkAt(LandmarkId::ZijingField, worldBlock(RideMode::Class, 4)), "Sports sites must be adjacent on the Algebra route");
+          landmarkAt(LandmarkId::EastSportsField, worldBlock(RideMode::Class, 4)), "Sports sites must be adjacent on the Algebra route");
     Simulation simulation;
     check(near(simulation.player.speed, 24.0f / 3.6f), "Initial cruising speed should be 24 km/h");
     run(simulation, 60, 60);
