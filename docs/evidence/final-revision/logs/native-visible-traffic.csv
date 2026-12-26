@@ -1,0 +1,15 @@
+scene,stage,sample rows,removals,visible at prior sample
+algebra-culling,baseline,849,17,0
+algebra-culling,final,849,17,0
+lunch-final,baseline,1226,23,0
+lunch-final,final,1226,23,0
+fallback,baseline,97,0,0
+fallback,final,97,0,0
+mouse-verified,baseline,70,0,0
+mouse-verified,final,70,0,0
+unattended,baseline,365,1,0
+unattended,final,365,1,0
+timeout-verified,baseline,1088,0,0
+timeout-verified,final,1088,0,0
+reset,baseline,0,0,0
+reset,final,0,0,0

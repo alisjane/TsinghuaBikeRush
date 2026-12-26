@@ -1,0 +1,10 @@
+Algebra attentive,ticks=4691,result=1,time=39.0833,distance=275.0038,hits=2,score=6618,grade=B
+Lunch attentive,ticks=6589,result=1,time=54.6583,distance=228.0126,hits=2,score=6886,grade=B
+Algebra unattended,ticks=1981,result=3,time=16.5083,distance=108.5406,hits=3,score=100,grade=F
+Lunch unattended,ticks=2363,result=3,time=19.4583,distance=116.7742,hits=3,score=720,grade=F
+Algebra alternate seed,ticks=3347,result=0,time=27.8917,distance=167.0985,hits=2,score=880,grade=F
+Lunch alternate seed,ticks=4351,result=3,time=36.0167,distance=168.1288,hits=3,score=1900,grade=F
+Preview,ticks=6839,result=3,time=15.9333,distance=61.7362,hits=3,score=0,grade=F
+Crossing,ticks=6839,result=3,time=16.3583,distance=65.7794,hits=3,score=0,grade=F
+Dinner,ticks=6839,result=3,time=17.9667,distance=71.7337,hits=3,score=0,grade=F
+Endless,ticks=6839,result=3,time=16.3583,distance=65.7794,hits=3,score=0,grade=F

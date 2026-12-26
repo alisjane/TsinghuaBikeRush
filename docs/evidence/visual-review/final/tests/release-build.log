@@ -1,0 +1,10 @@
+[  7%] Built target simulation
+[ 12%] Built target simulation_test
+[ 66%] Built target glfw
+[ 87%] Built target raylib
+[ 89%] Building CXX object CMakeFiles/visual_review.dir/tests/visual_review.cpp.o
+[ 92%] Building CXX object CMakeFiles/TsinghuaBikeRush.dir/src/main.cpp.o
+[ 94%] Linking CXX executable TsinghuaBikeRush
+[ 97%] Built target TsinghuaBikeRush
+[100%] Linking CXX executable visual_review
+[100%] Built target visual_review

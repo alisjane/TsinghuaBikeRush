@@ -1,0 +1,6 @@
+[  8%] Built target simulation
+[ 70%] Built target glfw
+[ 94%] Built target raylib
+[ 97%] Building CXX object CMakeFiles/visual_review.dir/tests/visual_review.cpp.o
+[100%] Linking CXX executable visual_review
+[100%] Built target visual_review

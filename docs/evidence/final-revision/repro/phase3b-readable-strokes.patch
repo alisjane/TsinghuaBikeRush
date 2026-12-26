@@ -1,0 +1,155 @@
+--- a/src/Renderer.cpp
++++ b/src/Renderer.cpp
+@@ -103,7 +103,11 @@
+ // Pedals and shoes share these endpoints in bike-local metres. Opposite sides are half a turn apart.
+ Vector3 pedalPosition(float crank, int side) {
+     const float angle = crank + (side == 1 ? 0 : tau / 2);
+-    return {side*.32f,.42f+.115f*std::sin(angle),-.02f+.115f*std::cos(angle)};
++    // A slightly longer, wider crank exposes each alternating stroke at the ride camera.
++    constexpr float pedalHalfWidth = .38f;
++    constexpr float crankRadius = .145f;
++    return {side * pedalHalfWidth, .42f + crankRadius * std::sin(angle),
++            -.02f + crankRadius * std::cos(angle)};
+ }
+ 
+ 
+@@ -486,12 +490,14 @@
+     else {
+         // The belly covers the top of the leg. A rounded knee stays close to
+         // the shoe, while the shoe rests on the level pedal through the turn.
+-        const Vector3 knee{side*.29f,(hip.y+foot.y)*.5f,foot.z+.075f};
++        const Vector3 knee{(hip.x + foot.x) * .5f + side * .025f,
++                           (hip.y + foot.y) * .5f, foot.z + .075f};
+         tube(hip,knee,.073f,color);
+         tube(knee,foot,.070f,color);
+         softShape(knee,{.077f,.086f,.085f},color,false,true);
+     }
+-    softShape(foot,{.101f,.041f,.110f},tint(color,.20f));
++    const float shoeWidth = worldPreview.baselineCycling ? .101f : .112f;
++    softShape(foot, {shoeWidth, .041f, .110f}, tint(color, .20f));
+ }
+ 
+ struct MountedBody {
+@@ -590,14 +596,20 @@
+     }
+ }
+ 
+-// Only the crank drives ordinary mounted weight transfer. A stopped bike or scooter
+-// holds the torso still, and the historical cycling comparison keeps its old pose.
+-float mountedBodyBob(const Rider& rider, float comparisonAmplitude) {
+-    if (worldPreview.baselineCycling) return comparisonAmplitude * std::sin(rider.wheel * 2.f);
+-    if (rider.personality == Personality::Delivery) return 0.f;
++struct MountedStroke {
++    float rise = 0.f;
++    float shift = 0.f;
++};
++
++// The torso shifts toward the lower pedal over one crank turn. Hands, shoes,
++// and bike keep their own contact positions, and slower riders shift less.
++MountedStroke mountedStroke(const Rider& rider, float comparisonAmplitude) {
++    if (worldPreview.baselineCycling) return {comparisonAmplitude * std::sin(rider.wheel * 2.f)};
++    if (rider.personality == Personality::Delivery) return {};
+     const float pace = rider.pace < 0 ? rider.speed : rider.pace;
+     const float motion = std::clamp(pace / (24.f / 3.6f), 0.f, 1.f);
+-    return .003f * motion * std::sin(rider.crank);
++    const float stroke = motion * std::sin(rider.crank);
++    return {.004f * stroke, -.049f * stroke};
+ }
+ 
+ void mascot(const Rider& rider, Color color, float time, bool coarse = false) {
+@@ -636,13 +648,14 @@
+         body.y*=fit.scale.y;
+         body.z*=fit.scale.z;
+     }
+-    const float bob = walking ? .015f * std::sin(rider.wheel * 2.f) : mountedBodyBob(rider, .015f);
++    const MountedStroke stroke = walking ? MountedStroke{.015f * std::sin(rider.wheel * 2.f)}
++                                          : mountedStroke(rider, .015f);
+     const float turn = rider.personality == Personality::Distracted
+         ? (rider.state==TrafficState::Drifting ? 24.f : 9.f) * std::sin(time * 2.2f) :
+           rider.personality == Personality::Social
+         ? (rider.variant % 2 == 0 ? -21 : 21) * std::max(0.0f, std::sin(time * 1.8f)) : 0;
+     rlPushMatrix();
+-    rlTranslatef(0, y + bob, z);
++    rlTranslatef(stroke.shift, y + stroke.rise, z);
+     rlRotatef(turn, 0, 1, 0);
+     softShape({0, 0, 0}, body, color, !production, coarse, taper, posture);
+     const bool blink = std::fmod(time + rider.homeX + 10, 3.8f) > 3.68f;
+@@ -658,7 +671,8 @@
+             tube({side * 0.15f, y - body.y * 0.82f, z}, foot, 0.052f, color);
+             softShape(foot, {0.074f, 0.062f, 0.083f}, color);
+         } else {
+-            const Vector3 hip{side*.22f,y+bob-(worldPreview.baselineCycling ? .31f : body.y*.91f),z+.04f};
++            const Vector3 hip{side*.22f, y + stroke.rise - (worldPreview.baselineCycling ? .31f : body.y*.91f),
++                              z+.04f};
+             if (rider.personality == Personality::Delivery) {
+                 const Vector3 foot{side * .17f, .424f, .15f};
+                 tube(worldPreview.baselineCycling ? hip : Vector3{hip.x,hip.y-.04f,foot.z-.055f},foot,.072f,color);
+@@ -667,7 +681,7 @@
+             const bool phone = side > 0 && rider.personality == Personality::Distracted;
+             const Vector3 hand{side * 0.29f, phone ? 1.31f : 0.92f, phone ? 0.21f : 0.33f};
+             const Vector3 arm=worldPreview.baselineCycling ? Vector3{side*body.x*.68f,y-.06f,z} :
+-                                                               Vector3{hand.x,y-.12f,hand.z-.15f};
++                                                               Vector3{hand.x + stroke.shift, y-.12f, hand.z-.15f};
+             tube(arm,hand,.052f,color);
+             if (!worldPreview.baselineCycling) softShape(hand,{.066f,.061f,.069f},color,false,true);
+             if (phone) {
+@@ -677,12 +691,12 @@
+         }
+     }
+     if (hurried) {
+-        softShape({0, y + 0.01f, z - body.z * 0.89f}, {0.24f, 0.25f, 0.17f}, jade, true);
+-        DrawCube({0, y - 0.09f, z - 0.357f}, 0.12f, 0.028f, 0.015f, cream);
++        softShape({stroke.shift, y + 0.01f, z - body.z * 0.89f}, {0.24f, 0.25f, 0.17f}, jade, true);
++        DrawCube({stroke.shift, y - 0.09f, z - 0.357f}, 0.12f, 0.028f, 0.015f, cream);
+     }
+     if (rider.personality == Personality::Racer && !production) {
+-        softShape({0, y + 0.27f, z + 0.13f}, {0.29f, 0.11f, 0.36f}, cream);
+-        DrawCube({0, y + 0.37f, z + 0.13f}, 0.087f, 0.028f, 0.37f, violet);
++        softShape({stroke.shift, y + 0.27f, z + 0.13f}, {0.29f, 0.11f, 0.36f}, cream);
++        DrawCube({stroke.shift, y + 0.37f, z + 0.13f}, 0.087f, 0.028f, 0.37f, violet);
+     }
+     if (rider.personality == Personality::Delivery) {
+         softShape({0,y+.348f,z-.045f},{.34f,.127f,.32f},tint(sun,-.03f),false,true);
+@@ -703,7 +717,7 @@
+         DrawCube({0.28f, y + 0.113f + swing, 0.20f}, 0.19f, 0.06f, 0.22f, cream);
+     }
+     if (rider.personality == Personality::Social) {
+-        softShape({0, y + body.y * 0.91f, z}, {body.x * 0.74f, 0.092f, 0.24f}, jade);
++        softShape({stroke.shift, y + body.y * 0.91f, z}, {body.x * 0.74f, 0.092f, 0.24f}, jade);
+     }
+ }
+ 
+@@ -712,19 +726,21 @@
+     constexpr Color lavender=mochiLavender;
+     constexpr Color eyes=riderEyes;
+     const MountedBody fit=mountedBody();
+-    const float y = walking ? .53f : 1.19f - fit.drop + mountedBodyBob(rider, .013f);
++    const MountedStroke stroke = walking ? MountedStroke{} : mountedStroke(rider, .013f);
++    const float y = walking ? .53f : 1.19f - fit.drop + stroke.rise;
+     const float z = walking ? 0.0f : -0.19f;
+     const float squash = std::abs(impact);
+     const bool production = worldPreview.mascot == MascotShape::Production && !worldPreview.baselineCycling;
+     const float bodyX=(production ? .423f*bunWidth : .553f)*(walking ? 1.f : fit.scale.x);
+     const float bodyY=(production ? .423f : .395f)*(walking ? 1.f : fit.scale.y);
+     const float bodyDepth=(production ? .423f*bunDepth : .373f)*(walking ? 1.f : fit.scale.z);
+-    softShape<16,28>({0,y-.06f*forward,z+.10f*forward},
++    softShape<16,28>({stroke.shift,y-.06f*forward,z+.10f*forward},
+                      {bodyX*(1+.18f*squash),bodyY*(1-.24f*squash),bodyDepth},lavender,!production);
+     for (int side : {-1, 1}) {
+         // Both eyes have circular faces and sit flush with the curved front.
+         rlPushMatrix();
+-        rlTranslatef(side*.315f*bodyX,y+bodyY*.33f*(1-.24f*squash)-.06f*forward,z+.89f*bodyDepth+.10f*forward);
++        rlTranslatef(stroke.shift + side*.315f*bodyX, y+bodyY*.33f*(1-.24f*squash)-.06f*forward,
++                     z+.89f*bodyDepth+.10f*forward);
+         rlRotatef(side * 13.0f, 0, 1, 0);
+         rlRotatef(-15, 1, 0, 0);
+         softShape<8,12>({0, 0, 0}, {.038f,.038f,.027f}, eyes);
+@@ -742,7 +758,7 @@
+             const float thigh=worldPreview.baselineCycling ? .31f : bodyY*.91f;
+             cyclistFoot(rider,side,{side*.22f,y-thigh-.045f*forward,z+.08f*forward},lavender);
+             const Vector3 hand{side * 0.29f, 0.965f, 0.275f};
+-            tube({side*.31f,y-.13f,z+(worldPreview.baselineCycling ? .19f : .31f)+.07f*forward},
++            tube({stroke.shift + side*.31f,y-.13f,z+(worldPreview.baselineCycling ? .19f : .31f)+.07f*forward},
+                  hand,.055f,lavender);
+             softShape(hand, {0.064f, 0.063f, 0.067f}, lavender);
+         }

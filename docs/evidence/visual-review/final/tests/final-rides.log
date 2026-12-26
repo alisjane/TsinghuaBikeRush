@@ -1,0 +1,722 @@
+INFO: Initializing raylib 5.5
+INFO: Platform backend: DESKTOP (GLFW)
+INFO: Supported raylib modules:
+INFO:     > rcore:..... loaded (mandatory)
+INFO:     > rlgl:...... loaded (mandatory)
+INFO:     > rshapes:... loaded (optional)
+INFO:     > rtextures:. loaded (optional)
+INFO:     > rtext:..... loaded (optional)
+INFO:     > rmodels:... loaded (optional)
+INFO:     > raudio:.... loaded (optional)
+INFO: DISPLAY: Device initialized successfully
+INFO:     > Display size: 1440 x 900
+INFO:     > Screen size:  1280 x 720
+INFO:     > Render size:  1280 x 720
+INFO:     > Viewport offsets: 0, 0
+INFO: GLAD: OpenGL extensions loaded successfully
+INFO: GL: Supported extensions count: 45
+INFO: GL: OpenGL device information:
+INFO:     > Vendor:   Intel Inc.
+INFO:     > Renderer: Intel(R) UHD Graphics 617
+INFO:     > Version:  4.1 INTEL-22.5.15
+INFO:     > GLSL:     4.10
+INFO: GL: VAO extension detected, VAO functions loaded successfully
+INFO: GL: NPOT textures extension detected, full NPOT textures supported
+INFO: GL: DXT compressed textures supported
+INFO: PLATFORM: DESKTOP (GLFW - Cocoa): Initialized successfully
+INFO: TEXTURE: [ID 1] Texture loaded successfully (1x1 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 1] Default texture loaded successfully
+INFO: SHADER: [ID 1] Vertex shader compiled successfully
+INFO: SHADER: [ID 2] Fragment shader compiled successfully
+INFO: SHADER: [ID 3] Program shader loaded successfully
+INFO: SHADER: [ID 3] Default shader loaded successfully
+INFO: RLGL: Render batch vertex buffers loaded successfully in RAM (CPU)
+INFO: RLGL: Render batch vertex buffers loaded successfully in VRAM (GPU)
+INFO: RLGL: Default OpenGL state initialized successfully
+INFO: TEXTURE: [ID 2] Texture loaded successfully (128x128 | GRAY_ALPHA | 1 mipmaps)
+INFO: FONT: Default font loaded successfully (224 glyphs)
+INFO: SYSTEM: Working Directory: /Users/alisa/Downloads/TsinghuaBikeRush/build/tbr-v2-final/rides
+INFO: TIMER: Target time per frame: 0.000 milliseconds
+Logical 1280x720 framebuffer 2560x1440
+INFO: VAO: [ID 2] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 3] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 4] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 5] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 6] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 7] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 8] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 9] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 10] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 11] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 12] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 13] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 14] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 15] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 16] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 17] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 18] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 19] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 20] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 21] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 22] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 23] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 24] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 25] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 26] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 27] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 28] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 29] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 30] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 31] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 32] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 33] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 34] Mesh uploaded successfully to VRAM (GPU)
+INFO: VAO: [ID 35] Mesh uploaded successfully to VRAM (GPU)
+INFO: TEXTURE: [ID 3] Texture loaded successfully (1280x720 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 1] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 1] Framebuffer object created successfully
+INFO: TEXTURE: [ID 4] Texture loaded successfully (800x142 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 2] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 2] Framebuffer object created successfully
+INFO: TEXTURE: [ID 5] Texture loaded successfully (460x400 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 3] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 3] Framebuffer object created successfully
+INFO: TEXTURE: [ID 6] Texture loaded successfully (768x480 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 4] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 4] Framebuffer object created successfully
+INFO: TEXTURE: [ID 7] Texture loaded successfully (768x480 | R8G8B8A8 | 1 mipmaps)
+INFO: TEXTURE: [ID 5] Depth renderbuffer loaded successfully (32 bits)
+INFO: FBO: [ID 5] Framebuffer object created successfully
+algebra strategy 0: result 3 time 21.12 distance 139.32 hits 3 score 200 rank F
+algebra strategy 1: result 3 time 11.25 distance 103.73 hits 3 score 200 rank F
+algebra strategy 2: result 3 time 12.32 distance 114.39 hits 3 score 700 rank F
+algebra strategy 3: result 1 time 40.09 distance 275.00 hits 1 score 7838 rank A
+algebra authored pass rider 9 at 0.11 m
+INFO: FILEIO: [clips/algebra-delivery-00.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-00.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0000.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0000.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-04.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-04.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-08.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-08.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-12.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-12.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-16.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-16.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-20.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-20.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-24.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-24.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-28.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-28.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0030.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0030.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-32.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-32.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-36.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-36.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-40.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-40.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-44.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-44.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-48.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-48.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-52.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-52.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-56.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-56.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-delivery-60.png] File saved successfully
+INFO: FILEIO: [clips/algebra-delivery-60.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0060.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0060.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0090.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0090.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-algebra-013.png] File saved successfully
+INFO: FILEIO: [screens/ENV-algebra-013.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0120.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0120.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0150.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0150.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0180.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0180.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0210.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0210.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0240.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0240.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0270.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0270.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-algebra-035.png] File saved successfully
+INFO: FILEIO: [screens/ENV-algebra-035.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0300.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0300.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0330.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0330.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0360.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0360.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0390.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0390.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0420.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0420.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0450.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0450.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0480.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0480.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0510.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0510.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-tumble-1-00.png] File saved successfully
+INFO: FILEIO: [clips/algebra-tumble-1-00.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-tumble-1-07.png] File saved successfully
+INFO: FILEIO: [clips/algebra-tumble-1-07.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-tumble-1-14.png] File saved successfully
+INFO: FILEIO: [clips/algebra-tumble-1-14.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-tumble-1-21.png] File saved successfully
+INFO: FILEIO: [clips/algebra-tumble-1-21.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0540.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0540.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-tumble-1-28.png] File saved successfully
+INFO: FILEIO: [clips/algebra-tumble-1-28.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-tumble-1-35.png] File saved successfully
+INFO: FILEIO: [clips/algebra-tumble-1-35.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-tumble-1-42.png] File saved successfully
+INFO: FILEIO: [clips/algebra-tumble-1-42.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-tumble-1-49.png] File saved successfully
+INFO: FILEIO: [clips/algebra-tumble-1-49.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0570.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0570.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-tumble-1-56.png] File saved successfully
+INFO: FILEIO: [clips/algebra-tumble-1-56.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0600.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0600.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-algebra-078.png] File saved successfully
+INFO: FILEIO: [screens/ENV-algebra-078.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0630.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0630.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0660.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0660.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0690.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0690.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0720.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0720.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0750.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0750.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0780.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0780.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0810.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0810.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-algebra-102.png] File saved successfully
+INFO: FILEIO: [screens/ENV-algebra-102.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0840.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0840.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0870.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0870.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0900.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0900.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0930.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0930.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0960.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0960.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-0990.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-0990.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-algebra-canopy.png] File saved successfully
+INFO: FILEIO: [screens/ENV-algebra-canopy.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1020.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1020.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1050.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1050.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1080.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1080.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-algebra-139.png] File saved successfully
+INFO: FILEIO: [screens/ENV-algebra-139.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1110.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1110.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1140.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1140.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1170.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1170.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1200.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1200.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1230.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1230.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1260.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1260.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1290.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1290.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1320.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1320.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1350.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1350.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1380.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1380.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1410.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1410.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1440.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1440.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1470.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1470.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1500.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1500.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1530.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1530.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1560.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1560.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1590.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1590.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1620.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1620.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-algebra-163.png] File saved successfully
+INFO: FILEIO: [screens/ENV-algebra-163.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1650.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1650.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1680.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1680.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1710.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1710.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1740.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1740.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1770.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1770.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1800.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1800.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1830.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1830.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1860.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1860.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1890.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1890.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1920.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1920.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1950.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1950.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-1980.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-1980.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-algebra-203.png] File saved successfully
+INFO: FILEIO: [screens/ENV-algebra-203.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2010.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2010.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2040.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2040.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2070.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2070.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2100.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2100.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2130.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2130.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2160.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2160.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2190.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2190.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2220.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2220.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2250.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2250.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2280.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2280.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2310.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2310.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2340.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2340.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2370.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2370.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2400.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2400.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2430.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2430.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2460.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2460.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-algebra-265.png] File saved successfully
+INFO: FILEIO: [screens/ENV-algebra-265.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2490.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2490.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-route-2520.png] File saved successfully
+INFO: FILEIO: [clips/algebra-route-2520.png] Image exported successfully
+algebra strategy 4: result 1 time 42.50 distance 275.04 hits 1 score 7490 rank A
+algebra ordinary 100 frames median 15.87 ms p95 48.99 ms
+algebra congested 100 frames median 7.51 ms p95 38.03 ms
+INFO: FILEIO: [clips/algebra-arrival-00.png] File saved successfully
+INFO: FILEIO: [clips/algebra-arrival-00.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-arrival-01.png] File saved successfully
+INFO: FILEIO: [clips/algebra-arrival-01.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-arrival-02.png] File saved successfully
+INFO: FILEIO: [clips/algebra-arrival-02.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-arrival-03.png] File saved successfully
+INFO: FILEIO: [clips/algebra-arrival-03.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-arrival-04.png] File saved successfully
+INFO: FILEIO: [clips/algebra-arrival-04.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-arrival-05.png] File saved successfully
+INFO: FILEIO: [clips/algebra-arrival-05.png] Image exported successfully
+INFO: FILEIO: [clips/algebra-arrival-06.png] File saved successfully
+INFO: FILEIO: [clips/algebra-arrival-06.png] Image exported successfully
+INFO: FILEIO: [screens/S08-algebra.png] File saved successfully
+INFO: FILEIO: [screens/S08-algebra.png] Image exported successfully
+lunch strategy 0: result 3 time 14.99 distance 87.00 hits 3 score 600 rank F
+lunch strategy 1: result 3 time 15.27 distance 106.40 hits 3 score 3100 rank F
+lunch strategy 2: result 3 time 13.14 distance 84.47 hits 3 score 560 rank F
+lunch strategy 3: result 1 time 54.30 distance 228.01 hits 0 score 11074 rank S
+INFO: FILEIO: [clips/lunch-route-0000.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0000.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0030.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0030.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0060.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0060.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0090.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0090.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0120.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0120.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0150.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0150.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0180.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0180.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0210.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0210.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0240.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0240.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0270.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0270.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0300.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0300.png] Image exported successfully
+INFO: FILEIO: [screens/FX-calls-lunch.png] File saved successfully
+INFO: FILEIO: [screens/FX-calls-lunch.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0330.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0330.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0360.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0360.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-lunch-042.png] File saved successfully
+INFO: FILEIO: [screens/ENV-lunch-042.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0390.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0390.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0420.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0420.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0450.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0450.png] Image exported successfully
+lunch authored pass rider 9000 at 50.52 m
+INFO: FILEIO: [clips/lunch-delivery-00.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-00.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-04.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-04.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-08.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-08.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-12.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-12.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-16.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-16.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0480.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0480.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-20.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-20.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-24.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-24.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-28.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-28.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-32.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-32.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-36.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-36.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-40.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-40.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-44.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-44.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-48.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-48.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0510.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0510.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-52.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-52.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-56.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-56.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-delivery-60.png] File saved successfully
+INFO: FILEIO: [clips/lunch-delivery-60.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0540.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0540.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0570.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0570.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0600.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0600.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-lunch-canopy.png] File saved successfully
+INFO: FILEIO: [screens/ENV-lunch-canopy.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0630.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0630.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0660.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0660.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0690.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0690.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0720.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0720.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-lunch-080.png] File saved successfully
+INFO: FILEIO: [screens/ENV-lunch-080.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0750.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0750.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0780.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0780.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0810.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0810.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0840.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0840.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0870.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0870.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0900.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0900.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0930.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0930.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0960.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0960.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-0990.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-0990.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1020.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1020.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1050.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1050.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1080.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1080.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1110.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1110.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1140.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1140.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1170.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1170.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1200.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1200.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1230.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1230.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1260.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1260.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1290.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1290.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1320.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1320.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1350.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1350.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-lunch-105.png] File saved successfully
+INFO: FILEIO: [screens/ENV-lunch-105.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1380.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1380.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1410.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1410.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-lunch-114.png] File saved successfully
+INFO: FILEIO: [screens/ENV-lunch-114.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1440.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1440.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1470.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1470.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1500.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1500.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1530.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1530.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-lunch-128.png] File saved successfully
+INFO: FILEIO: [screens/ENV-lunch-128.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1560.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1560.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1590.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1590.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1620.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1620.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1650.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1650.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1680.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1680.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1710.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1710.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1740.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1740.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1770.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1770.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1800.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1800.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1830.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1830.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1860.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1860.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1890.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1890.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-lunch-165.png] File saved successfully
+INFO: FILEIO: [screens/ENV-lunch-165.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1920.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1920.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1950.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1950.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-1980.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-1980.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2010.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2010.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2040.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2040.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2070.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2070.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2100.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2100.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2130.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2130.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2160.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2160.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2190.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2190.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2220.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2220.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2250.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2250.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2280.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2280.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2310.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2310.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2340.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2340.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2370.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2370.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2400.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2400.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2430.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2430.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2460.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2460.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2490.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2490.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2520.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2520.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2550.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2550.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2580.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2580.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2610.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2610.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-lunch-199.png] File saved successfully
+INFO: FILEIO: [screens/ENV-lunch-199.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2640.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2640.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2670.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2670.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2700.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2700.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2730.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2730.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2760.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2760.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2790.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2790.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2820.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2820.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2850.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2850.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2880.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2880.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2910.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2910.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2940.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2940.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-2970.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-2970.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-3000.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-3000.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-3030.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-3030.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-3060.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-3060.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-3090.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-3090.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-3120.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-3120.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-3150.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-3150.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-3180.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-3180.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-3210.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-3210.png] Image exported successfully
+INFO: FILEIO: [screens/ENV-lunch-223.png] File saved successfully
+INFO: FILEIO: [screens/ENV-lunch-223.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-route-3240.png] File saved successfully
+INFO: FILEIO: [clips/lunch-route-3240.png] Image exported successfully
+lunch strategy 4: result 1 time 54.43 distance 228.04 hits 0 score 11051 rank S
+lunch ordinary 100 frames median 11.07 ms p95 55.48 ms
+lunch congested 100 frames median 13.61 ms p95 38.25 ms
+INFO: FILEIO: [clips/lunch-arrival-00.png] File saved successfully
+INFO: FILEIO: [clips/lunch-arrival-00.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-arrival-01.png] File saved successfully
+INFO: FILEIO: [clips/lunch-arrival-01.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-arrival-02.png] File saved successfully
+INFO: FILEIO: [clips/lunch-arrival-02.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-arrival-03.png] File saved successfully
+INFO: FILEIO: [clips/lunch-arrival-03.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-arrival-04.png] File saved successfully
+INFO: FILEIO: [clips/lunch-arrival-04.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-arrival-05.png] File saved successfully
+INFO: FILEIO: [clips/lunch-arrival-05.png] Image exported successfully
+INFO: FILEIO: [clips/lunch-arrival-06.png] File saved successfully
+INFO: FILEIO: [clips/lunch-arrival-06.png] Image exported successfully
+INFO: FILEIO: [screens/S08-lunch.png] File saved successfully
+INFO: FILEIO: [screens/S08-lunch.png] Image exported successfully
+INFO: VAO: [ID 2] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 3] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 4] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 5] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 6] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 7] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 8] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 9] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 10] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 11] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 12] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 13] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 19] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 20] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 21] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 22] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 23] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 24] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 25] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 26] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 27] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 28] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 29] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 30] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 14] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 15] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 16] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 17] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 18] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 31] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 32] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 33] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 34] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: VAO: [ID 35] Unloaded vertex array data from VRAM (GPU)
+INFO: MODEL: Unloaded model (and meshes) from RAM and VRAM
+INFO: FBO: [ID 1] Unloaded framebuffer from VRAM (GPU)
+INFO: FBO: [ID 2] Unloaded framebuffer from VRAM (GPU)
+INFO: FBO: [ID 3] Unloaded framebuffer from VRAM (GPU)
+INFO: FBO: [ID 4] Unloaded framebuffer from VRAM (GPU)
+INFO: FBO: [ID 5] Unloaded framebuffer from VRAM (GPU)
+INFO: TEXTURE: [ID 2] Unloaded texture data from VRAM (GPU)
+INFO: SHADER: [ID 3] Default shader unloaded successfully
+INFO: TEXTURE: [ID 1] Default texture unloaded successfully
+INFO: Window closed successfully

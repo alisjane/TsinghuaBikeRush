@@ -1,331 +1,377 @@
-#include "Renderer.h"
+// Owns the native window, screen transitions, ride presentation and record writes.
+#include "ArcadeUi.h"
+#include "Handbook.h"
+#include "Presentation.h"
 #include "Records.h"
 #include "RideClock.h"
-#include "ArcadeUi.h"
 
 #include <array>
 #include <fstream>
-#include <cmath>
 #include <string>
 
 namespace {
-enum class Screen { Title, Missions, Brief, Ride, Controls, Records };
-constexpr Color ink = arcadeInk;
-constexpr Color paper = arcadePaper;
-constexpr Color accent = arcadeViolet;
+// Ride includes countdown, pause, arrival, results and reveal. RidePresentation tracks those stages.
+enum class Screen { Title, Missions, Brief, Ride, Controls, Records, ResetRecords };
+constexpr float arrivalSeconds = 2.90f;
+constexpr float failureReactionSeconds = 1.35f;
 constexpr char recordPath[] = "bike-rush-algebra-v07.txt";
 
-void centered(const char* text, int y, int size, Color color = ink) {
-    DrawText(text, (GetScreenWidth() - MeasureText(text, size)) / 2, y, size, color);
-}
-
-Rectangle row(int index) {
-    return {GetScreenWidth() * 0.5f - 200, 227.0f + index * 48, 400, 37};
-}
-
-bool choose(int count, int& selected) {
-    if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) selected = (selected + count - 1) % count;
-    if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) selected = (selected + 1) % count;
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-        for (int i = 0; i < count; ++i) {
-            if (CheckCollisionPointRec(GetMousePosition(), row(i))) {
-                selected = i;
-                return true;
-            }
+// Bounds are shared with drawing. Keyboard focus and pointer release use the same choices.
+template <typename Bounds>
+bool choose(int count, int& selected, Bounds bounds) {
+    const int direction = (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_RIGHT) ||
+                           IsKeyPressed(KEY_TAB)) -
+                          (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W) || IsKeyPressed(KEY_LEFT));
+    if (direction) {
+        selected = (selected+count+direction)%count;
+        arcadeCancelPress();
+    }
+    for (int i=0;i<count;++i) {
+        if (!direction && arcadePointerMoved && i!=selected && CheckCollisionPointRec(arcadePointer(),bounds(i))) {
+            if (arcadePressedKey != KEY_NULL) arcadeCancelPress();
+            selected=i;
+        }
+        if (arcadeClicked(bounds(i))) {
+            selected=i;
+            return true;
         }
     }
-    return IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE);
+    return arcadeKeyCommitted;
 }
 
-void menu(const char* title, const char* const items[], int count, int selected, const char* note) {
-    const float center = GetScreenWidth() * 0.5f;
-    arcadePanel({center - 278, 77, 556, 530}, paper);
-    DrawRectangleRounded({center - 198, 108, 396, 55}, 0.55f, 10, arcadeMint);
-    int titleSize = 31;
-    while (MeasureText(title, titleSize) > 375 && titleSize > 18) --titleSize;
-    centered(title, 135 - titleSize / 2, titleSize);
-    for (int i = 0; i < count; ++i) {
-        arcadeButton(row(i), items[i], i == selected);
-    }
-    centered(note, 552, 17);
-}
+// Optional diagnostics match visible actors by ID even when a traffic slot is recycled.
+struct TrafficTrace {
+    std::array<Rider,128> observed{};
+    std::array<bool,128> wasVisible{};
+    float next = 0;
 
-void drawBrief(RideMode mode, int selected) {
-    const char* items[]{"Start ride","Back"};
-    menu("LATE FOR LINEAR ALGEBRA!",items,2,selected,"");
-    centered("Your professor is going to start teaching soon!",371,19,accent);
-    centered("Destination: Sixth Teaching Building",415,20);
-    centered(TextFormat("%d-second deadline  /  Three-hit limit",campusRoute(mode).seconds),462,20);
-}
-
-constexpr int tutorialCount = 5;
-Rectangle tutorialButton(int index) {
-    return {GetScreenWidth() * .5f - 265 + index * 182, 509, 166, 40};
-}
-
-void arrowKey(Rectangle key,int dx,int dy) {
-    keycap(key,"");
-    const Vector2 c{key.x+key.width/2,key.y+key.height/2};
-    const Vector2 tip{c.x+dx*8,c.y+dy*8};
-    DrawLineEx({c.x-dx*8,c.y-dy*8},tip,2,ink);
-    for (float side : {-1.f,1.f})
-        DrawLineEx(tip,{tip.x-dx*6+dy*side*5,tip.y-dy*6+dx*side*5},2,ink);
-}
-
-void drawTutorial(int page,const Renderer& renderer,float time) {
-    constexpr const char* titles[]{"Steer and brake","Make it to class","Read the riders",
-                                  "Pass cleanly","Watch the junction"};
-    const float x = GetScreenWidth() * .5f;
-    arcadePanel({x-328,105,656,478}, paper);
-    centered(titles[page],139,34);
-    if (page == 0) {
-        keycap({x-129,194,37,31},"W");
-        arrowKey({x+91,194,37,31},0,-1);
-        constexpr const char* letters[]{"A","S","D"};
-        for (int i=0;i<3;++i) {
-            keycap({x-170+i*41,231,37,31},letters[i]);
-            arrowKey({x+50+i*41,231,37,31},i-1,i==1 ? 1 : 0);
+    void update(std::ofstream& log,const Simulation& simulation,const Renderer& renderer,float perspective) {
+        if (!log.is_open() || !log || simulation.elapsed()<next) return;
+        next=simulation.elapsed()+.05f;
+        log << simulation.elapsed() << ",player,0," << simulation.player.x << ',' << simulation.player.z
+            << ",0,1," << simulation.definition().title << '\n';
+        for (int i=0;i<simulation.trafficCount();++i) {
+            const Rider& rider=simulation.traffic[i];
+            const Rider& before=observed[i];
+            const bool visible=renderer.trafficVisible(simulation,rider,perspective);
+            const auto entry=[&](const char* event,const Rider& current,bool onScreen,const char* reason) {
+                log << simulation.elapsed() << ',' << event << ',' << current.id << ',' << current.x << ','
+                    << current.z << ',' << current.spawnZ << ',' << onScreen << ',' << reason << '\n';
+            };
+            if (before.id && before.active && (rider.id!=before.id || !rider.active))
+                entry("removed",before,wasVisible[i],rider.id!=before.id ? "slot replaced" : rider.removal);
+            if (rider.id && rider.active && (!before.active || rider.id!=before.id))
+                entry("spawn",rider,visible,"route placement");
+            if (rider.id && rider.active && visible!=wasVisible[i])
+                entry(visible ? "entered_view" : "left_view",rider,visible,"screen bounds");
+            observed[i]=rider;
+            wasVisible[i]=visible;
         }
-        centered("W / Up accelerates. S / Down slows.",279,18);
-        centered("A / Left steers left. D / Right steers right.",304,18);
-        keycap({x-192,338,137,30},"SPACE");
-        DrawText("Hold to stop quickly. Release to cruise.",int(x-40),345,16,ink);
-        keycap({x-192,389,65,30},"ESC");
-        DrawText("Pause or resume the ride.",int(x-112),396,16,ink);
-    } else if (page == 1) {
-        centered("0:55",197,37,accent);
-        for (int i=0;i<3;++i) pixelHeart(int(x)-55+i*42,254,4,{200,79,108,255});
-        DrawRectangleRounded({x-170,304,340,9},.75f,8,Fade(arcadeInk,.20f));
-        DrawRectangleRounded({x-170,304,213,9},.75f,8,arcadeMint);
-        DrawCircle(int(x+170),308,7,accent);
-        centered("Reach Sixth Teaching Building before time runs out.",354,19);
-        centered("The third collision ends the ride.",391,19);
-    } else if (page == 2) {
-        renderer.drawTrafficGuide(x-280,181,time);
-        constexpr const char* labels[]{"Courier","Speed cyclist","Distracted","Leisure","Controller"};
+    }
+};
+
+struct RidePresentation {
+    CollisionAnimation collision;
+    RideClock clock;
+    RecordUpdate recordUpdate;
+    bool recorded = false, saveFailed = false;
+    bool pendingUnlock = false, unlockStarted = false, postcardSeen = false;
+    float time = 0, go = 0, arrival = -1, failure = 0;
+    float postcard = 0, unlock = 0, results = 0;
+
+    bool lookingAtPostcard() const { return arrival >= arrivalSeconds && !postcardSeen; }
+    bool unlocking() const { return pendingUnlock && unlockStarted; }
+    bool showsResults(const Simulation& s) const {
+        if (s.result()==RouteResult::Arrived) return postcardSeen && !unlocking();
+        return s.result()!=RouteResult::Riding && !s.rescuing() && failure>=failureReactionSeconds &&
+               (!collision.event.final || collision.finished());
+    }
+
+    void advance(Simulation& simulation,Records& records,Input input,float dt) {
+        if (clock.paused) return;
+        const float before=clock.countdown;
+        // Only the portion after the countdown reaches zero can advance the ride.
+        const float active=clock.advance(dt);
+        if (before>0 && clock.countdown==0) go=.60f;
+        else go=std::max(0.f,go-dt);
+        time+=simulation.update(active,input);
+        collision.update(simulation.impact(),dt);
+        switch (simulation.result()) {
+        case RouteResult::Arrived:
+            if (arrival<arrivalSeconds) {
+                arrival=std::min(arrivalSeconds,std::max(0.f,arrival)+dt);
+                time+=dt;
+            } else if (lookingAtPostcard()) postcard+=dt;
+            break;
+        case RouteResult::Collision:
+        case RouteResult::Timeout:
+            failure+=dt;
+            break;
+        default: break;
+        }
+        if (unlocking()) unlock+=dt;
+        if (showsResults(simulation)) results+=dt;
+        // Resolve a result once, even though arrival and results can draw for many frames.
+        // Report a save failure in the UI and keep the updated results for this session.
+        if (recorded || simulation.result()==RouteResult::Riding) return;
+        const bool previouslyUnlocked=records.lunchUnlocked();
+        const MissionResult total=simulation.missionResult();
+        recordUpdate=records.update(simulation.mode(),simulation.result()==RouteResult::Arrived,
+                                    simulation.elapsed(),simulation.player.z,total.total(),
+                                    total.grade(3-simulation.collisions(),simulation.mode()));
+        saveFailed=recordUpdate && !records.save(recordPath);
+        pendingUnlock=!previouslyUnlocked && records.lunchUnlocked();
+        recorded=true;
+    }
+};
+
+Input currentRideInput() {
+    const bool right=IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT);
+    const bool left=IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT);
+    return {right-left,IsKeyDown(KEY_W)||IsKeyDown(KEY_UP),IsKeyDown(KEY_S)||IsKeyDown(KEY_DOWN),
+            IsKeyDown(KEY_SPACE),IsKeyDown(KEY_E)};
+}
+
+Screen updateMissionSelection(const Records& records,int& mission,int& focus,float& age,bool back) {
+    using namespace Presentation;
+    const bool enabled=mission==0 || records.lunchUnlocked();
+    if (arcadePointerMoved) {
         for (int i=0;i<5;++i) {
-            const int cx=int(x)+(i-2)*112;
-            DrawText(labels[i],cx-MeasureText(labels[i],15)/2,280,15,accent);
+            if (i==2 && !enabled) continue;
+            if (i==focus || !CheckCollisionPointRec(arcadePointer(),carouselChoice(i))) continue;
+            if (arcadePressedKey!=KEY_NULL) arcadeCancelPress();
+            focus=i;
         }
-        centered("Couriers change pace quickly. Speed cyclists commit to fast passes.",315,16);
-        centered("Distracted riders drift. Leisure riders keep a steady pace.",345,16);
-        centered("Controllers raise a red paddle while crossing traffic moves.",375,16);
-        centered("Watch for social riders traveling together.",405,16);
-    } else if (page == 3) {
-        centered("NICE OVERTAKE!    CLOSE CALL!    x3",221,25,accent);
-        centered("Safe overtakes and clean crossings build a combo.",316,19);
-        centered("Close passes earn more points.",353,19);
-        centered("A collision breaks your combo.",390,19);
-    } else {
-        constexpr Color tones[]{Color{201,75,103,255},arcadeGold,arcadeMint};
-        constexpr const char* signals[]{"STOP","WAIT","GO"};
-        for (int i=0;i<3;++i) {
-            const int cx=int(x)-108+i*108;
-            DrawCircle(cx,229,19,tones[i]);
-            DrawText(signals[i],cx-MeasureText(signals[i],17)/2,256,17,ink);
-        }
-        centered("Brake before the stripes when you see STOP or WAIT.",324,19);
-        centered("Check both directions and ride through a clear gap.",360,19);
-        centered("Keep the crossing clear while you wait.",396,19);
     }
-    centered(TextFormat("%d / %d",page+1,tutorialCount),462,18);
-    if (page>0) arcadeButton(tutorialButton(0),"Back");
-    arcadeButton(tutorialButton(1),"Main menu");
-    arcadeButton(tutorialButton(2),page+1<tutorialCount ? "Next" : "Done");
+    const bool browse=IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D) ||
+                      IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A);
+    const bool neighbor=arcadeClicked(carouselChoice(4)) ||
+                        (arcadeKeyCommitted && (focus<2 || focus==4));
+    if (browse || arcadeClicked(carouselChoice(0)) || arcadeClicked(carouselChoice(1)) || neighbor) {
+        mission=1-mission;
+        focus=2;
+        age=0;
+        arcadeCancelPress();
+    } else if (arcadeClicked(carouselDot(0)) || arcadeClicked(carouselDot(1))) {
+        mission=arcadeClicked(carouselDot(0)) ? 0 : 1;
+        focus=2;
+        age=0;
+        arcadeCancelPress();
+    } else if (back || arcadeClicked(carouselChoice(3)) || (arcadeKeyCommitted && focus==3)) {
+        return Screen::Title;
+    } else if (enabled && (arcadeClicked(carouselChoice(2)) || (arcadeKeyCommitted && focus==2))) {
+        return Screen::Brief;
+    } else {
+        const bool up=IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W);
+        const bool down=IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_TAB);
+        if (up || down) {
+            const int direction=up ? -1 : 1;
+            do focus=(focus+5+direction)%5;
+            while (!enabled && focus==2);
+            arcadeCancelPress();
+        }
+    }
+    return Screen::Missions;
 }
 
-Rectangle arrivalSkip() { return {GetScreenWidth() - 164.f,GetScreenHeight() - 63.f,142,37}; }
+void drawRideScreen(const Renderer& renderer,const Simulation& simulation,const RidePresentation& ride,
+                    float perspective,bool drawIn3D,int selected) {
+    using namespace Presentation;
+    if (ride.unlocking()) {
+        drawUnlock(renderer,ride.unlock);
+        return;
+    }
+    const bool scene3D=drawIn3D || ride.arrival>=0 || simulation.impact().kind==ImpactKind::MotorVehicle;
+    if (scene3D) renderer.draw3D(simulation,simulation.cameraX(),ride.time,perspective,ride.collision,ride.arrival);
+    else renderer.draw2D(simulation,simulation.cameraX(),ride.time,ride.collision);
+    if (ride.lookingAtPostcard()) {
+        drawPostcard(renderer,simulation.mode(),ride.postcard);
+        return;
+    }
+    renderer.drawHud(simulation,ride.collision,ride.recordUpdate,ride.saveFailed,ride.arrival,
+                     ride.results,ride.showsResults(simulation),selected,ride.pendingUnlock);
+    renderer.drawTrafficCalls(simulation,perspective,!scene3D);
+    if (ride.clock.paused) {
+        drawPause(selected);
+    } else if (simulation.result()==RouteResult::Riding) {
+        arcadeButton(pauseButton(),"",false,UiIcon::Pause);
+        if (ride.clock.countdown>0 || ride.go>0) drawCountdown(ride.clock.countdown,ride.go);
+    }
+}
 
 }
 
-int main(int argc, char** argv) {
+int main(int argc,char** argv) {
+    using namespace Presentation;
     std::ofstream trafficLog;
-    if (argc == 3 && std::string(argv[1]) == "--traffic-log") {
+    if (argc==3 && std::string(argv[1])=="--traffic-log") {
         trafficLog.open(argv[2]);
         trafficLog << "elapsed,event,id,x,z,spawn_z,visible,reason\n";
     }
-    std::array<Rider, 128> observed{};
-    std::array<bool, 128> wasVisible{};
-    float nextTrace = 0;
-    InitWindow(1280, 720, "Tsinghua Bike Rush | V0.7");
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(arcadeWidth,arcadeHeight,"Tsinghua Bike Rush");
+    SetWindowMinSize(640,360);
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);
+
     Simulation simulation;
-    Simulation background;
-    background.startRoute();
     Renderer renderer;
     renderer.prepareCampus();
-    CollisionAnimation collision;
-    RideClock clock;
-    Records records = Records::load(recordPath);
-    Screen screen = Screen::Title;
-    RideMode mode = RideMode::Class;
-    bool drawIn3D = true;
-    bool exit = false;
-    bool recorded = false, personalBest = false, saveFailed = false;
-    int selected = 0;
-    int tutorialPage = 0;
-    float time = 0, backdrop = 0, goBanner = 0, arrival = -1;
-    float perspective = 0.4f;
+    Records records=Records::load(recordPath);
+    Handbook handbook;
+    RidePresentation ride;
+    TrafficTrace trace;
+    Screen screen=Screen::Title;
+    RideMode mode=RideMode::Class;
+    int selected=0,mission=0,carouselFocus=2;
+    float screenAge=0,menuTime=0;
+    float perspective=.4f;
+    bool drawIn3D=true,exit=false,resetFailed=false;
 
-    const auto navigate = [&](Screen next) { screen = next; selected = 0; };
-    const auto start = [&](RideMode ride) {
-        mode = ride;
+    // Reset focus and cancel any press begun on a previous screen.
+    const auto navigate=[&](Screen next) {
+        screen=next;
+        screenAge=0;
+        selected=0;
+        arcadeCancelPress();
+    };
+    const auto start=[&] {
         simulation.startRide(mode);
+        ride={};
+        trace={};
         navigate(Screen::Ride);
-        time = goBanner = 0;
-        arrival = -1;
-        recorded = personalBest = saveFailed = false;
-        collision = {};
-        clock = {};
-        observed = {};
-        wasVisible = {};
-        nextTrace = 0;
     };
 
     while (!exit && !WindowShouldClose()) {
-        const float dt = std::min(GetFrameTime(), 0.25f);
-        const bool back = IsKeyPressed(KEY_ESCAPE);
-        if (screen == Screen::Ride) {
-            if (IsKeyPressed(KEY_F1)) drawIn3D = false;
-            if (IsKeyPressed(KEY_F2)) drawIn3D = true;
-            if (IsKeyPressed(KEY_ONE)) perspective = 0;
-            if (IsKeyPressed(KEY_TWO)) perspective = 0.4f;
-            if (IsKeyPressed(KEY_THREE)) perspective = 1;
-            const bool riding = simulation.result() == RouteResult::Riding;
-            const bool results = !riding && !clock.paused &&
-                !(collision.event.final && !collision.finished()) &&
-                (simulation.result() != RouteResult::Arrived || arrival >= 2.9f);
-            if (riding && (back || (!clock.paused && arcadeClicked(pauseButton())))) { clock.paused = !clock.paused; selected = 0; }
-            else if (IsKeyPressed(KEY_M) || (!riding && back) || (results && arcadeClicked(resultButton(1)))) navigate(Screen::Title);
-            else if (!clock.paused && (IsKeyPressed(KEY_R) || (results && arcadeClicked(resultButton(0))))) start(mode);
-            else if (clock.paused && choose(3, selected)) {
-                if (selected == 0) clock.paused = false;
-                else if (selected == 1) start(mode);
-                else navigate(Screen::Title);
-            }
-            if (screen == Screen::Ride && !clock.paused) {
-                const float previous = clock.countdown;
-                const float activeTime = clock.advance(dt);
-                if (previous > 0 && clock.countdown == 0) goBanner = 0.60f;
-                else goBanner = std::max(0.0f, goBanner - dt);
-                const bool right = IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT);
-                const bool left = IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT);
-                time += simulation.update(activeTime, {right - left, IsKeyDown(KEY_W) || IsKeyDown(KEY_UP),
-                                                       IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN), IsKeyDown(KEY_SPACE)});
-                if (trafficLog && simulation.elapsed() >= nextTrace) {
-                    nextTrace = simulation.elapsed() + 0.05f;
-                    for (int i = 0; i < simulation.trafficCount(); ++i) {
-                        const Rider& rider = simulation.traffic[i];
-                        const Rider& before = observed[i];
-                        const bool visible = renderer.trafficVisible(simulation, rider, perspective);
-                        const auto log = [&](const char* event, const Rider& current, bool onScreen, const char* reason) {
-                            trafficLog << simulation.elapsed() << ',' << event << ',' << current.id << ','
-                                       << current.x << ',' << current.z << ',' << current.spawnZ << ','
-                                       << onScreen << ',' << reason << '\n';
-                        };
-                        if (before.id && before.active && (rider.id != before.id || !rider.active))
-                            log("removed", before, wasVisible[i], rider.id != before.id ? "slot replaced" : rider.removal);
-                        if (rider.id && rider.active && rider.id != before.id) log("spawn", rider, visible, "route placement");
-                        if (rider.id && rider.active && visible != wasVisible[i])
-                            log(visible ? "entered_view" : "left_view", rider, visible, "screen bounds");
-                        observed[i] = rider;
-                        wasVisible[i] = visible;
+        arcadeReadPointer();
+        const float dt=std::clamp(GetFrameTime(),0.f,.25f);
+        const bool back=IsKeyPressed(KEY_ESCAPE);
+        const bool activate=arcadeKeyCommitted;
+        screenAge+=dt;
+        if (screen==Screen::Ride) {
+            if (IsKeyPressed(KEY_F1)) drawIn3D=false;
+            if (IsKeyPressed(KEY_F2)) drawIn3D=true;
+            if (IsKeyPressed(KEY_ONE)) perspective=0;
+            if (IsKeyPressed(KEY_TWO)) perspective=.4f;
+            if (IsKeyPressed(KEY_THREE)) perspective=1;
+
+            if (ride.lookingAtPostcard() && (activate || arcadeClicked(continueChoice()))) {
+                ride.postcardSeen=true;
+                selected=ride.pendingUnlock ? 2 : 0;
+                arcadeCancelPress();
+            } else if (ride.unlocking() && ride.unlock>=unlockContinueTime && (activate || arcadeClicked(continueChoice()))) {
+                mission=1;
+                carouselFocus=2;
+                navigate(Screen::Missions);
+            } else if (ride.showsResults(simulation)) {
+                const bool rescue=simulation.impact().kind==ImpactKind::MotorVehicle;
+                const bool picked=choose(ride.pendingUnlock ? 3 : 2,selected,[&](int index) {
+                    return resultButton(index,rescue,ride.pendingUnlock);
+                });
+                if (IsKeyPressed(KEY_R) || (picked && selected==0)) start();
+                else if (IsKeyPressed(KEY_M) || back || (picked && selected==1)) navigate(Screen::Title);
+                else if (picked && selected==2) {
+                    ride.unlockStarted=true;
+                    arcadeCancelPress();
+                }
+            } else if (simulation.result()==RouteResult::Riding) {
+                if (back || (!ride.clock.paused && arcadeClicked(pauseButton()))) {
+                    ride.clock.paused=!ride.clock.paused;
+                    selected=0;
+                    arcadeCancelPress();
+                } else if (ride.clock.paused) {
+                    const bool picked=choose(3,selected,pauseChoice);
+                    if (IsKeyPressed(KEY_R) || (picked && selected==1)) start();
+                    else if (IsKeyPressed(KEY_M) || (picked && selected==2)) navigate(Screen::Title);
+                    else if (picked && selected==0) {
+                        ride.clock.paused=false;
+                        arcadeCancelPress();
                     }
-                }
-                collision.update(simulation.impact(), dt);
-                if (simulation.result() == RouteResult::Arrived) {
-                    arrival = std::min(3.0f, std::max(0.0f, arrival) + dt);
-                    if (arrival < 2.9f && (IsKeyPressed(KEY_ENTER) || arcadeClicked(arrivalSkip()))) arrival = 3;
-                    time += dt;
-                }
-                if (!recorded && simulation.result() != RouteResult::Riding) {
-                    personalBest = records.update(mode, simulation.result() == RouteResult::Arrived,
-                                                   simulation.elapsed(), simulation.player.z);
-                    saveFailed = personalBest && !records.save(recordPath);
-                    recorded = true;
-                }
+                } else if (IsKeyPressed(KEY_M)) navigate(Screen::Title);
             }
-        } else if (screen == Screen::Title) {
-            if (back) exit = true;
-            else if (choose(4, selected)) {
-                if (selected == 0) navigate(Screen::Missions);
-                else if (selected == 1) { tutorialPage = 0; navigate(Screen::Controls); }
-                else if (selected == 2) navigate(Screen::Records);
-                else exit = true;
+            if (screen==Screen::Ride) {
+                const bool hadPostcard=ride.lookingAtPostcard();
+                const bool hadResults=ride.showsResults(simulation);
+                ride.advance(simulation,records,currentRideInput(),dt);
+                if ((!hadPostcard && ride.lookingAtPostcard()) || (!hadResults && ride.showsResults(simulation)))
+                    arcadeCancelPress();
+                trace.update(trafficLog,simulation,renderer,perspective);
             }
-        } else if (screen == Screen::Missions) {
-            if (back) navigate(Screen::Title);
-            else if (choose(2, selected)) {
-                if (selected == 1) navigate(Screen::Title);
-                else navigate(Screen::Brief);
+        } else if (screen==Screen::Title) {
+            if (back) exit=true;
+            else if (choose(4,selected,titleChoice)) {
+                if (selected==0) {
+                    mission=0;
+                    carouselFocus=2;
+                    navigate(Screen::Missions);
+                } else if (selected==1) {
+                    handbook.open();
+                    navigate(Screen::Controls);
+                } else if (selected==2) navigate(Screen::Records);
+                else exit=true;
             }
-        } else if (screen == Screen::Brief) {
+        } else if (screen==Screen::Missions) {
+            const Screen next=updateMissionSelection(records,mission,carouselFocus,screenAge,back);
+            if (next==Screen::Brief) mode=mission==0 ? RideMode::Class : RideMode::Lunch;
+            if (next!=Screen::Missions) navigate(next);
+        } else if (screen==Screen::Brief) {
             if (back) navigate(Screen::Missions);
-            else if (choose(2, selected)) {
-                if (selected == 0) start(mode);
+            else if (choose(2,selected,briefChoice)) {
+                if (selected==0) start();
                 else navigate(Screen::Missions);
             }
-        } else if (screen == Screen::Controls) {
-            if (back || arcadeClicked(tutorialButton(1))) navigate(Screen::Title);
-            else if (tutorialPage > 0 && (IsKeyPressed(KEY_LEFT) || arcadeClicked(tutorialButton(0)))) --tutorialPage;
-            else if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_ENTER) || arcadeClicked(tutorialButton(2))) {
-                if (tutorialPage + 1 == tutorialCount) navigate(Screen::Title);
-                else ++tutorialPage;
+        } else if (screen==Screen::Controls) {
+            if (handbook.update(dt)) navigate(Screen::Title);
+        } else if (screen==Screen::Records) {
+            if (back) navigate(Screen::Title);
+            else if (choose(2,selected,recordAction))
+                navigate(selected==0 ? Screen::Title : Screen::ResetRecords);
+        } else if (screen==Screen::ResetRecords) {
+            if (back) {
+                navigate(Screen::Records);
+                screenAge=1.2f;
             }
-        } else if (screen == Screen::Records && (back || choose(1,selected))) navigate(Screen::Title);
+            else if (choose(2,selected,resetChoice)) {
+                if (selected==1) {
+                    Records cleared=records;
+                    cleared.clearPlayableMissions();
+                    resetFailed=!cleared.save(recordPath);
+                    if (!resetFailed) records=cleared;
+                }
+                navigate(Screen::Records);
+                screenAge=1.2f;
+            }
+        }
 
-        if (screen != Screen::Ride) {
-            backdrop += dt;
-            background.update(dt, {0, false, false});
-            if (background.result() != RouteResult::Riding || background.player.z > 29) background.startRoute();
-        }
+        // Draw after handling transitions. Trailing presentation effects have their own clocks.
+        if (screen!=Screen::Ride) menuTime+=dt;
         BeginDrawing();
-        if (screen == Screen::Ride) {
-            if (drawIn3D || arrival >= 0) renderer.draw3D(simulation, simulation.cameraX(), time, perspective, collision, arrival);
-            else renderer.draw2D(simulation, simulation.cameraX(), time);
-            renderer.drawHud(simulation,collision,personalBest,saveFailed,arrival,records.missionSeconds[0]);
-            if (!clock.paused && simulation.result() == RouteResult::Riding) arcadeButton(pauseButton(),"II");
-            if (arrival >= 0 && arrival < 2.9f) arcadeButton(arrivalSkip(),"Skip  [Enter]");
-            if (clock.paused) {
-                const char* items[]{"Resume", "Retry", "Main Menu"};
-                menu("Paused", items, 3, selected, "");
-                const float x = GetScreenWidth() * .5f;
-                keycap({x-135,486,56,30},"ESC",14);
-                DrawText("Resume",int(x-68),492,17,ink);
-                keycap({x+32,486,34,30},"M",14);
-                DrawText("Main Menu",int(x+78),492,17,ink);
-            } else if (clock.countdown > 0 || goBanner > 0) {
-                arcadePanel({GetScreenWidth() / 2.0f - 80, 267, 160, 112}, arcadeGold);
-                centered(clock.countdown > 0 ? TextFormat("%d", static_cast<int>(std::ceil(clock.countdown))) : "GO",
-                         288, 60, accent);
-            }
+        beginArcadeCanvas();
+        if (screen==Screen::Ride) {
+            drawRideScreen(renderer,simulation,ride,perspective,drawIn3D,selected);
+        } else if (screen==Screen::Controls) handbook.draw();
+        else if (screen==Screen::Records || screen==Screen::ResetRecords) {
+            drawRecords(renderer,records,screen==Screen::Records ? selected : -1,resetFailed,
+                        screen==Screen::Records ? screenAge : 1.2f);
+            if (screen==Screen::ResetRecords) drawResetConfirmation(selected);
         } else {
-            if (screen == Screen::Brief) {
-                Simulation preview;
-                preview.startRide(mode);
-                preview.player.z = static_cast<float>(preview.definition().metres) - 6;
-                renderer.draw3D(preview, 0, backdrop, perspective);
-            } else renderer.draw3D(background,0,backdrop,perspective,{},-1,nullptr,screen!=Screen::Title);
-            if (screen == Screen::Title) {
-                const char* items[]{"Start Game", "How to Play", "Records", "Exit"};
-                menu("TSINGHUA BIKE RUSH", items, 4, selected, "You're probably late.");
-            } else if (screen == Screen::Missions) {
-                const char* items[]{"Late for Linear Algebra!", "Back"};
-                menu("MISSION SELECT", items, 2, selected, "Zijing Student Dormitory  /  55 seconds");
-            } else if (screen == Screen::Brief) drawBrief(mode, selected);
-            else if (screen == Screen::Controls) drawTutorial(tutorialPage,renderer,backdrop);
-            else if (screen == Screen::Records) {
-                const char* items[]{"Back"};
-                menu("RECORDS",items,1,selected,"");
-                centered("Late for Linear Algebra!",361,23);
-                centered(records.missionSeconds[0]>0 ? TextFormat("Best time  %.2f s",records.missionSeconds[0])
-                                                     : "Finish a ride to set your best time.",410,20);
+            if (screen==Screen::Title) {
+                renderer.drawTitleLandmark(TitleLandmark::Auditorium);
+                drawTitle(selected,screenAge);
+            } else {
+                renderer.drawMenuCampus(menuTime,false);
+                if (screen==Screen::Missions) drawCarousel(renderer,records,mission,carouselFocus,screenAge);
+                else if (screen==Screen::Brief) drawBrief(renderer,mode,selected,menuTime);
             }
         }
+        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) arcadePointerArmed=false;
+        endArcadeCanvas();
         EndDrawing();
     }
-
+    if (arcadeCanvas.id) {
+        UnloadRenderTexture(arcadeCanvas);
+        arcadeCanvas={};
+    }
     renderer.releaseCampus();
     CloseWindow();
     return 0;
