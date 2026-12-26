@@ -15,7 +15,7 @@ private:
     void select(Page next);
     void resetExample();
     void drawControls() const;
-    void drawExample(const Renderer& renderer) const;
+    void drawExample() const;
 
     Page page_ = Controls;
     int focus_ = 2;

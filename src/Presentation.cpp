@@ -21,6 +21,23 @@ void centerText(const char* label, float x, float y, int size, Color color = arc
 
 Color missionTint(int mission) { return mission == 0 ? arcadeLilac : arcadeMint; }
 
+void drawLockNotice(Rectangle card) {
+    constexpr const char* instruction = "Finish Algebra to unlock Lunch Frenzy";
+    constexpr float iconWidth = 22;
+    constexpr float gap = 12;
+    constexpr float padding = 15;
+    constexpr float height = 42;
+    const float textWidth = softTextWidth(instruction, arcadeBodySize);
+    const float width = padding * 2 + iconWidth + gap + textWidth;
+    const Rectangle notice{card.x + (card.width - width) / 2,
+                           card.y + card.height - 118, width, height};
+    arcadePanel(notice);
+    const float iconX = notice.x + padding;
+    arcadeIcon(UiIcon::Lock, {iconX + iconWidth / 2, notice.y + height / 2}, arcadeViolet);
+    arcadeBody(instruction, int(iconX + iconWidth + gap),
+               int(notice.y + (height - arcadeBodySize) / 2));
+}
+
 float settle(float t) {
     t = std::clamp(t,0.f,1.f);
     return 1-(1-t)*(1-t)*(1-t);
@@ -135,7 +152,10 @@ void drawCarousel(const Renderer& renderer,const Records& records,int mission,in
     DrawText("SELECT YOUR MISSION",62,48,22,arcadeInk);
     centerText(route.title,middle,91,45);
     const float drop=16*(1-settle(age/.27f));
-    renderer.drawDestination(mode,{middle-355,150+drop,710,407},locked);
+    const Rectangle card{middle-355,150,710,407};
+    Rectangle movingCard = card;
+    movingCard.y += drop;
+    renderer.drawDestination(mode,movingCard,locked);
     const Rectangle neighbor=carouselChoice(4);
     renderer.drawDestination(other,{neighbor.x-11,neighbor.y,218,138},neighborLocked);
     if (focus==4) DrawLineEx({neighbor.x+15,neighbor.y+157},{neighbor.x+185,neighbor.y+157},2,arcadeViolet);
@@ -144,11 +164,7 @@ void drawCarousel(const Renderer& renderer,const Records& records,int mission,in
         arcadeIcon(UiIcon::Lock,{neighbor.x+69,neighbor.y+163},arcadeInk);
         arcadeBody("Locked",int(neighbor.x+85),int(neighbor.y+152));
     }
-    if (locked) {
-        arcadePanel({middle-232,439,464,42},arcadePaper);
-        arcadeIcon(UiIcon::Lock,{middle-199,460},arcadeViolet);
-        arcadeBodyCentered("Finish Algebra to unlock Lunch Frenzy",middle+13,449);
-    }
+    if (locked) drawLockNotice(card);
     arcadeButton(carouselChoice(0),"",focus==0,UiIcon::Back);
     arcadeButton(carouselChoice(1),"",focus==1,UiIcon::Next);
     const Rectangle facts{middle-314,491,628,56};
