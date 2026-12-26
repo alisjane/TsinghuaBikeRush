@@ -156,19 +156,22 @@ struct Driver {
     float laneChangeCost=.18f, lanePreferenceCost=.035f, preferredLane=0, desiredClearance=1.2f;
 
     void useCleanReviewPolicy(RideMode mode) {
-        // Test inputs only. Keep the live traffic identical and exercise a
-        // deliberately different pace and lateral preference from the everyday replay.
+        // These paces and lane preferences complete the default traffic seed
+        // with no hits. They only affect the supplemental clean-record fixture.
         if (mode==RideMode::Class) {
-            algebraPace=7.2f;
-            normalStopBefore=5.f;
-            normalCheckDistance=7.9f;
-            lanePreferenceCost=.12f;
-            preferredLane=1.65f;
-            desiredClearance=1.09f;
+            algebraPace=7.74f;
+            normalStopBefore=3.4f;
+            normalCheckDistance=14.7f;
+            laneChangeCost=.15f;
+            lanePreferenceCost=.13f;
+            preferredLane=-2.1f;
+            desiredClearance=1.07f;
         } else {
-            lunchPace=7.2f;
-            lanePreferenceCost=.07f;
-            preferredLane=-1.1f;
+            lunchPace=8.80f;
+            laneChangeCost=.23f;
+            lanePreferenceCost=.14f;
+            preferredLane=-1.3f;
+            desiredClearance=.90f;
         }
     }
 
@@ -393,6 +396,7 @@ bool supplementalReview(Renderer& renderer) {
         ride.update(reviewStep,driver.update(ride,frame,4));
     const MissionResult score=ride.missionResult();
     const bool perfect=ride.result()==RouteResult::Arrived && ride.collisions()==0;
+    bool timeOnlyRecord=false;
     if (perfect) {
         Records records;
         auto record=records.update(RideMode::Class,true,ride.elapsed(),ride.player.z,score.total(),score.grade(3));
@@ -401,7 +405,8 @@ bool supplementalReview(Renderer& renderer) {
         priorRide.update(RideMode::Class,true,ride.elapsed()+1.f,275.f,score.total()+250,'A');
         const auto faster=priorRide.update(RideMode::Class,true,ride.elapsed(),ride.player.z,
                                            score.total(),score.grade(3));
-        if (faster.bestTime && !faster.highScore)
+        timeOnlyRecord=faster.bestTime && !faster.highScore;
+        if (timeOnlyRecord)
             reviewFrame(renderer,ride,{},3,true,"screens/S08b-time-only.png",faster);
     }
     std::printf("Algebra clean supplemental ride: %d hits, %.2f s, score %d\n",
@@ -463,7 +468,7 @@ bool supplementalReview(Renderer& renderer) {
         capture(TextFormat("screens/ENV-landmark-%02d.png",block));
         EndDrawing();
     }
-    return perfect && lunchPerfect;
+    return perfect && lunchPerfect && timeOnlyRecord;
 }
 
 void isolate(Simulation& ride) {
