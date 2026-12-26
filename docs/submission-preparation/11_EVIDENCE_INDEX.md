@@ -1,0 +1,44 @@
+# Evidence index
+
+Paths below are relative links into the published repository. The [corrective report](../evidence/final-corrective/REPORT.md) identifies the revision behind each native comparison. Prefer the December 26 `after/` material for current user instructions. Earlier `before/`, milestone and mockup references document the development process.
+
+## Native captures for the manual and reports
+
+| File or register | Date / stage | Description and feature | Use in formal deliverable |
+| --- | --- | --- | --- |
+| [Algebra native ride](../evidence/final-corrective/after/algebra.mp4) | Dec 26 final corrective | 58.08 s native recording, from the title and handbook through the ride, dismount, postcard, result and first unlock | Test cases and recording, summary |
+| [Lunch native ride](../evidence/final-corrective/after/lunch.mp4) | Dec 26 final corrective | 67.92 s native recording, from the title through the ride, canteen arrival, result and Records | Test cases and recording, summary |
+| [Frozen package title](materials/verification/native-stills/UI-01-title.png) | Repository freeze | Native title captured from a clean Release package using the menu runner | User manual opening screen |
+| [Locked Lunch](../evidence/final-corrective/after/lunch-locked.jpg), [scaled 1×](../evidence/final-corrective/after/lunch-locked-800-1x.jpg), [scaled 2×](../evidence/final-corrective/after/lunch-locked-800-2x.jpg) | Dec 26 final corrective | Native mission card and readable lock notice | User manual, resize tests |
+| [Eight handbook pages](../evidence/final-corrective/after/handbook-pages.jpg), [rider examples](../evidence/final-corrective/after/handbook-riders.mp4) | Dec 26 final corrective | Native handbook, animated rider roles | User manual, UX tests |
+| [Pause via mouse](../evidence/final-corrective/after/mouse-verified-pause-from-pointer.jpg), [three camera views](../evidence/final-corrective/after/camera-three.jpg) | Dec 26 final corrective | Native pause and perspective keys | User manual, navigation test |
+| [Algebra result](../evidence/final-corrective/after/algebra-culling-algebra-result.jpg), [Lunch result](../evidence/final-corrective/after/lunch-final-lunch-result.jpg) | Dec 26 final corrective | Normal mission result layouts | User manual and test cases |
+| [Both saved records](../evidence/final-corrective/after/lunch-final-records.jpg), [relock after reset](../evidence/final-corrective/after/reset-relocked.jpg), [failed ride save](../evidence/final-corrective/after/ride-save-error.jpg), [failed reset](../evidence/final-corrective/after/save-failure-after-reset.jpg) | Dec 26 final corrective | Persistence, reset and error states | User manual and test cases |
+| [Perfect Algebra](../evidence/final-corrective/after/S08b-algebra-perfect.jpg), [Perfect Lunch](../evidence/final-corrective/after/UI-10-lunch-perfect.jpg), [time-only award](../evidence/final-corrective/after/S08b-time-only.jpg) | Dec 26 final corrective | Supplemental zero-hit fixtures and independent record indicators | Test cases and scoring explanation |
+| [Timeout](../evidence/final-corrective/after/timeout-verified-timeout.jpg), [third hit](../evidence/final-corrective/after/unattended-algebra-three-hits.jpg), [car rescue](../evidence/final-corrective/after/rescue-car.jpg), [shuttle rescue](../evidence/final-corrective/after/rescue-shuttle.jpg) | Dec 26 final corrective | Native failure and special motor outcomes | Test cases and demo preparation |
+| [Before campus](../evidence/final-corrective/before/campus-overview.jpg), [after campus](../evidence/final-corrective/after/campus-overview.jpg), [East Sports Field](../evidence/final-corrective/after/A05-field-oblique.jpg) | Dec 26 final corrective | Comparative overview, grounding, shadows and sports compound | Summary report and design specification |
+| [Before seated motion](../evidence/final-corrective/before/seated-speeds.mp4), [after seated motion](../evidence/final-corrective/after/seated-speeds.mp4), [pedaling stills](../evidence/final-corrective/after/pedaling-comparison.jpg), [head-position measurements](../evidence/final-corrective/logs/pedal-head-final.csv) | Dec 26 final corrective | Comparable motion recordings and scan rows at three speeds | Tests and summary report |
+| [Milestone 5.2 demo register](../evidence/milestone-5.2/README.md), [Revision 3.4 recorded demo](../../submission/evidence/revision-3.4/Tsinghua-Bike-Rush-Revision-3.4.mp4) | Dec 16–18 earlier versions | Earlier broader software demonstrations and workflow | Summary chronology, demo planning |
+
+Select the locked card, handbook montage, real ride pause, two results and records for the manual. Use the final native replays, both no-hit stills, reset/failed-save cases and benchmarks for the test report. Use the paired campus and pedaling evidence for the summary. Review the assembled submission video against the official complete-demo requirement. Separate route replays cover both rides, while other native captures cover menus, handbook and reset. For the academic submission, use the two final-version route recordings together. They cover both full gameplay flows. A single final-version recording that also covers the handbook and record operations remains a separate demo deliverable if the course requires that complete sequence in one file.
+
+## Tests and reproducibility
+
+| File or register | Date / stage | Description and feature | Use in formal deliverable |
+| --- | --- | --- | --- |
+| [Final graphics Debug](../evidence/final-corrective/logs/final-debug-ctest.log), [Release](../evidence/final-corrective/logs/final-release-ctest.log), [headless Debug](../evidence/final-corrective/logs/headless-debug-ctest.log), [Release](../evidence/final-corrective/logs/headless-release-ctest.log) | Dec 26 corrective | Original CTest logs across configurations | Test cases and results |
+| [Fixed trace outcomes](../evidence/final-corrective/logs/simulation-outcomes.log), [comparisons](../evidence/final-corrective/logs/tick-comparisons.log), [reproduction](../evidence/final-corrective/REPRODUCE.md) | Dec 26 corrective | Ten deterministic scripted scenarios at 120 Hz | Algorithm evidence and tests |
+| [Native comparison log](../evidence/final-corrective/logs/native-regression.log), [clean ride outcomes](../evidence/final-corrective/logs/clean-ride-outcomes.log), [supplemental runner](../evidence/final-corrective/logs/final-supplemental.log) | Dec 26 corrective | Route results, native traffic/save differences, zero-hit fixture and record update | Test cases and results |
+| [Baseline quiet run 1](../evidence/final-corrective/logs/quiet-before-1.log), [run 2](../evidence/final-corrective/logs/quiet-before-2.log), [final run 1](../evidence/final-corrective/logs/quiet-after-1.log), [run 2](../evidence/final-corrective/logs/quiet-after-2.log) | Dec 26 corrective | 1280×720 logical, 2560×1440 framebuffer, uncapped Raylib measurements | Test report and summary, include missed Lunch thresholds |
+| [Clean-package checks](materials/verification/) | Repository freeze | New builds and regressions from fresh package extraction | Test cases and submission source verification |
+
+## Historical and architecture material
+
+| File or register | Date / stage | Description and feature | Use in formal deliverable |
+| --- | --- | --- | --- |
+| [Design lock](../specifications/DESIGN_LOCK.md), [game rules](../specifications/GAME_RULES.md), [visual spec](../specifications/VISUAL_SPEC.md), [progress](../specifications/PROGRESS.md) | Ongoing Dec 10–26 | Approved requirements and dated progress | Proposal comparison, design and summary |
+| [V0.7 audit](../specifications/V07_AUDIT.md), [TBR-DR-01 candidate history](../design/TBR-DR-01_Final/history/), [approved references](../design/TBR-DR-01_Final/approved/) | Early prototype and Dec 13 design integration | Prototype scope, rejected options, user-supplied or generated reference illustrations | Proposal evolution and summary. Label reference art as design material |
+| [Milestone 4 architecture](../evidence/milestone-4/ARCHITECTURE.md), [Milestone 5.2 storage audit](../evidence/milestone-5.2/STORAGE_AND_CODE_AUDIT.md) | Dec 16–18 | Earlier architecture and data-handling evidence | Design and summary with revision context |
+| [Final revision phases](../evidence/final-revision/PHASES.md), [campus photo audit](../evidence/final-revision/CAMPUS_PHOTO_AUDIT.md), [reproduction inputs and patches](../evidence/final-revision/repro/README.md) | Dec 25 review and baseline context | Iterative work, geographic references, input drivers and source deltas | Design and summary |
+
+Course brief and earlier ChatGPT conversations stay in their separately managed locations. The internal chronology records what needs recovery. [Chronology](01_DEVELOPMENT_HISTORY.md)

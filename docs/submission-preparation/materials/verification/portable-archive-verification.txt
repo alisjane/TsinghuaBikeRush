@@ -1,0 +1,2 @@
+Portable archive contains 27 approved regular files. Each file was compared byte for byte against the independently extracted and built source package.
+SHA-256 1d4a3066c1093d312f9160d588d5ccdcd0a8d5ebcc8427cab2925e964fee4750

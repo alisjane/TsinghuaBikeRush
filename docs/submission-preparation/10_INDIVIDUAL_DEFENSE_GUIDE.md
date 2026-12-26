@@ -1,0 +1,36 @@
+# Individual defense guide
+
+Run a rehearsal from the source package with disposable records. Start by explaining what the current program does, then point to the actual source. Each team member should describe their own contribution and the collaborative and AI-assisted work using evidence. [Team responsibilities](08_TEAM_RESPONSIBILITIES.md), [AI assistance](09_AI_ASSISTANCE_AND_DEVELOPMENT_PROCESS.md)
+
+## A program walkthrough
+
+1. `main` creates the native window and `Simulation`, `Renderer`, `Handbook`, `Records` and `RidePresentation` objects. It prepares render caches, loads records and starts at the title screen.
+2. The app reads keyboard and mouse state, uses a `Screen` value to choose which logic runs, then draws the next frame. Choosing a mission passes a `RideMode` into `Simulation::startRide`. `RideClock` deducts countdown time and returns the active fraction of the frame.
+3. `Simulation::update` divides active time into 120 Hz ticks. Each tick updates steering, speed and position, places and moves traffic, tests contact, decides the mission outcome and accumulates score. Front-to-back positions and traffic roles affect following and passes.
+4. `Renderer` reads gameplay state and draws the world and HUD. It uses the last collision event and presentation clocks for impact, arrival, postcard and reveal. `Handbook` runs its own example simulation, so training does not consume a live ride.
+5. The app evaluates each result once. `Records::update` independently tests best time and high score. `Records::save` writes `bike-rush-algebra-v07.txt` via a temporary file. A positive Algebra best time acts as the Lunch unlock. [Application](../../src/main.cpp), [simulation](../../src/Simulation.cpp), [records](../../src/Records.cpp)
+
+## Likely questions
+
+| Question | Answer to work through | Find it |
+| --- | --- | --- |
+| Where is the main loop? | `while (!exit && !WindowShouldClose())` in `main` handles screens and controls, then calls `BeginDrawing` and `EndDrawing`. Drawing is separate from fixed ticks. | [main.cpp](../../src/main.cpp) |
+| Why handle time at 120 Hz if the window targets 60 fps? | A fixed tick advances the same simulation interval regardless of ordinary differences in frame time. The accumulator may run multiple ticks per rendered frame and carries the remainder. At most 250 ms from a long frame is admitted. | `Simulation::update` in [Simulation.cpp](../../src/Simulation.cpp) |
+| How do you compute travel and braking? | Add the mean of old and new speeds times the tick duration to `z`. Ordinary brake reduces speed by 3 m/s². Emergency braking divides the initial speed by 0.4 s and holds zero until release. | `Simulation::step`, `updatePace`, `advance` in [Simulation.cpp](../../src/Simulation.cpp) |
+| How does traffic pass the player? | Eligible riders check a leader's pace and side clearance in a saved snapshot, then store a stable pass target. A leader can be the player. The rider returns home only after clearing the leader and checking the home lane. | `updateTraffic`, `scanTraffic`, `passingLaneClear`, `updateRoadRider` in [Simulation.cpp](../../src/Simulation.cpp) |
+| Why does one sustained overlap only cost one heart? | `overlapping` remembers previous contact. A new ordinary overlap requires protection to have expired. Lunch motor vehicles take a separate fatal path. Rotated motor hitboxes use the vehicle's heading. | `checkTrafficContact` in [Simulation.cpp](../../src/Simulation.cpp) |
+| What earns points and why can two fast completions have different ranks? | Skill points come from passes, the tracked crossing and sustained speed. The combo multiplies some skill rewards. Completion, time and intact hearts add other points. S/A have heart requirements along with score thresholds. | `award`, `updateScore`, `missionResult`, `MissionResult::grade` in [Simulation.cpp](../../src/Simulation.cpp) |
+| Why can a slower run replace a score? | The best time takes the lowest successful time. The high score takes the highest valid successful score, with its own associated grade. These are independent comparisons. | `Records::update` in [Records.cpp](../../src/Records.cpp) |
+| What happens when a file is invalid or a reset cannot write? | Invalid content produces empty defaults. Reset changes a copied record first, saves it, and swaps the copy in only on success. Loading legacy V1 reads time data and still supports unlocking. | `Records::load` and `save` in [Records.cpp](../../src/Records.cpp), reset state in [main.cpp](../../src/main.cpp) |
+| How can two routes reuse scenery? | Both routes use arrays selecting scenery blocks from a common campus map. A local distance selects a 24 m block. The block ID selects scenery independently of the real campus street layout. | `worldBlock`, `zoneAt`, `campusRoutes` in [Campus.h](../../include/Campus.h) |
+| What uses composition? | The simulator owns the player and fixed array of riders. The handbook owns a separate simulator. Ride presentation owns the countdown and collision-animation value. | [Simulation.h](../../include/Simulation.h), [Handbook.h](../../include/Handbook.h), [main.cpp](../../src/main.cpp) |
+| How did you test AI-generated changes? | A baseline and final implementation were driven with the same deterministic inputs. Native scripted routes measured actual window behavior, and live owner testing was separate. The final benchmarks still show the Lunch congestion shortfall. | [Test register](06_TEST_CASES_AND_RESULTS.md), [final comparative report](../evidence/final-corrective/REPORT.md) |
+| What does the project show from first-year C++? | Classes and structs, separate interfaces/implementations, standard streams, enums, loops, conditional statements, fixed arrays and value/reference semantics. Discuss private state and the few public arrays honestly. | [Architecture](03_CODE_ARCHITECTURE.md), [academic audit](07_ACADEMIC_COMPLIANCE.md) |
+
+## Study priorities by role
+
+- **Alis — Project Lead and Game Designer.** Rehearse the early brief and revisions with dated evidence, then demonstrate the menu, a clean pass, emergency stop and the Algebra → Lunch progression. Explain visual compromises and AI review with two examples you personally reviewed.
+- **Peach — Technical Development and Verification.** Rebuild from the package, map CMake targets to five production types, and walk through `Simulation::update` and the I/O functions. Run `ctest` and explain OS findings using your own outputs. Prepare a V1-to-V2 demonstration in a disposable folder.
+- **Ing — User Experience and Quality Assurance.** Lead a title-to-handbook demonstration with keyboard and mouse. Walk through pause, retry, timeout or third-hit, records and reset. Pick two test cases and explain their precondition, expected result and evidence. Confirm an actual usability observation rather than speculating.
+
+Defense preparation includes a working local executable, a fresh launch folder, a separate disposable profile showing unlocked Lunch, screenshots/logs with known provenance, and a fallback replay. Read the relevant implementation and explain behavior before relying on presentation notes. [Build and controls](05_USER_MANUAL_FACTS.md), [test cases](06_TEST_CASES_AND_RESULTS.md)
