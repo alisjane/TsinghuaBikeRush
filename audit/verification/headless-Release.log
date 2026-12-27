@@ -1,0 +1,23 @@
+-- The CXX compiler identification is AppleClang 16.0.0.16000026
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (2.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /private/tmp/tbr-academic.wzmv4CRL/verification/builds/headless-Release
+[ 20%] Building CXX object CMakeFiles/simulation.dir/src/Records.cpp.o
+[ 40%] Building CXX object CMakeFiles/simulation.dir/src/Simulation.cpp.o
+[ 60%] Linking CXX static library libsimulation.a
+[ 60%] Built target simulation
+[ 80%] Building CXX object CMakeFiles/simulation_test.dir/tests/simulation_test.cpp.o
+[100%] Linking CXX executable simulation_test
+[100%] Built target simulation_test
+Test project /private/tmp/tbr-academic.wzmv4CRL/verification/builds/headless-Release
+    Start 1: simulation_test
+1/1 Test #1: simulation_test ..................   Passed    1.79 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   1.80 sec

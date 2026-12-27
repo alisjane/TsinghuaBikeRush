@@ -1,0 +1,8 @@
+src/Renderer.cpp comment-only diff c13aa9a6f165247c53fa692fc7bd708fc0e0e224f1b8e2b539e39239ecabee81
+include/Renderer.h comment-only diff 4beaf60add5211eb1d8a8e961a95bb1fe73677c609d7ecefc842825310015623
+Pinned project files byte-identical: 19 of 23
+Current source discrepancies: include/Campus.h, src/Renderer.cpp
+Raylib upstream files byte-identical: 176 of 1031 release files retained
+ZIP root and bytes:
+199 regular ZIP files 2592364 bytes 7bd72425ee83c80381f7bf08b36ec8bf39a085560bf463798fc372a0a9d5c175
+Original refs, worktree status and diff, and personal save hashes match the initial snapshot.

@@ -1,0 +1,10 @@
+smoke native app exited normally
+candidate-algebra native app exited normally
+Algebra (seconds, Lunch seconds, Algebra score/rank, Lunch score/rank) (39.2083321, 0.0, '6615 B', '0 -')
+candidate-lunch native app exited normally
+Both missions saved (39.2083321, 54.4000015, '6615 B', '6672 B')
+cancel native app exited normally
+reset native app exited normally
+reload native app exited normally
+lenses native app exited normally
+Reset cancellation retained exact bytes. Confirmed reset cleared both slots and remained saved after restart.

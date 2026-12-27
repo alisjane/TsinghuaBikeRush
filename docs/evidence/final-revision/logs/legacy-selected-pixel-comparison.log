@@ -1,8 +1,0 @@
-W-01-second-gate 2560 x 1440, 0 differing pixels, 0 with RGB channel change above 12 of 255
-W-02-A-front 2560 x 1440, 1617 differing pixels, 1373 with RGB channel change above 12 of 255
-W-02-B-front 2560 x 1440, 1617 differing pixels, 1617 with RGB channel change above 12 of 255
-W-02-A-oblique 2560 x 1440, 1086 differing pixels, 1069 with RGB channel change above 12 of 255
-W-02-A-overhead 2560 x 1440, 1598 differing pixels, 1598 with RGB channel change above 12 of 255
-W-02-A-approach 2560 x 1440, 6403 differing pixels, 4246 with RGB channel change above 12 of 255
-W-03-algebra-60-combined 2560 x 1440, 8459 differing pixels, 2580 with RGB channel change above 12 of 255
-G-05-current-close 2560 x 1440, 19616 differing pixels, 5806 with RGB channel change above 12 of 255

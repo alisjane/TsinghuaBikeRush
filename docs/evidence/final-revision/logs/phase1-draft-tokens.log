@@ -1,8 +1,0 @@
-src/Handbook.cpp: 350,131 identical compiler tokens
-src/Presentation.cpp: 346,806 identical compiler tokens
-src/Records.cpp: 569,444 identical compiler tokens
-src/Renderer.cpp: 517,951 identical compiler tokens
-src/Simulation.cpp: 547,403 identical compiler tokens
-src/main.cpp: 590,754 identical compiler tokens
-tests/simulation_test.cpp: 593,078 identical compiler tokens
-tests/visual_review.cpp: 686,858 identical compiler tokens
