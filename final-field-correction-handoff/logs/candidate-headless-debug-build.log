@@ -1,0 +1,3 @@
+cmake --build <workspace>/build/final-field-orientation/candidate-headless-debug --parallel 2
+[ 60%] Built target simulation
+[100%] Built target simulation_test

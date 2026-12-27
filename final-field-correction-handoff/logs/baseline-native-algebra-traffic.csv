@@ -1,0 +1,850 @@
+elapsed,event,id,x,z,spawn_z,visible,reason
+0,player,0,0,0,0,1,Late for Linear Algebra!
+0,spawn,1,0,13,13,1,route placement
+0,entered_view,1,0,13,13,1,screen bounds
+0,spawn,2,2.2,16.76,16.76,1,route placement
+0,entered_view,2,2.2,16.76,16.76,1,screen bounds
+0,spawn,3,-2.2,28.06,28.06,0,route placement
+0,spawn,4,2.2,35.94,35.94,0,route placement
+0,spawn,5,0,43.94,43.94,0,route placement
+0,spawn,6,-2.2,62.24,62.24,0,route placement
+0,spawn,7,0,64.94,64.94,0,route placement
+0,spawn,8,2.2,66.18,66.18,0,route placement
+0,spawn,9,0,10.54,10.54,1,route placement
+0,entered_view,9,0,10.54,10.54,1,screen bounds
+0,spawn,10,-2.2,94.18,94.18,0,route placement
+0,spawn,11,0,101.82,101.82,0,route placement
+0,spawn,12,2.2,116.06,116.06,0,route placement
+0,spawn,13,-2.2,119.94,119.94,0,route placement
+0,spawn,14,2.2,125.82,125.82,0,route placement
+0,spawn,15,2.2,161.62,161.62,0,route placement
+0,spawn,16,0,164.46,164.46,0,route placement
+0,spawn,17,-2.2,171.38,171.38,0,route placement
+0,spawn,18,0,181.8,181.8,0,route placement
+0,spawn,19,2.2,186.65,186.65,0,route placement
+0,spawn,20,0,188.72,188.72,0,route placement
+0,spawn,21,-2.2,200.14,200.14,0,route placement
+0,spawn,22,2.2,212.15,212.15,0,route placement
+0,spawn,23,0,215.05,215.05,0,route placement
+0,spawn,24,2.2,218.36,218.36,0,route placement
+0,spawn,25,0,228.42,228.42,0,route placement
+0,spawn,26,-2.2,235.28,235.28,0,route placement
+0,spawn,27,0,246.64,246.64,0,route placement
+0,spawn,28,2.2,251.08,251.08,0,route placement
+0,spawn,29,0,253.92,253.92,0,route placement
+0,spawn,30,-2.2,262.56,262.56,0,route placement
+0,spawn,31,0,268.18,268.18,0,route placement
+0.0583333,player,0,0,0.391951,0,1,Late for Linear Algebra!
+0.108333,player,0,0,0.732785,0,1,Late for Linear Algebra!
+0.158333,player,0,0,1.07812,0,1,Late for Linear Algebra!
+0.208333,player,0,0,1.42795,0,1,Late for Linear Algebra!
+0.258333,player,0,0,1.78228,0,1,Late for Linear Algebra!
+0.308333,player,0,0,2.14112,0,1,Late for Linear Algebra!
+0.375,player,0,0,2.62373,0,1,Late for Linear Algebra!
+0.425,player,0,0,2.98598,0,1,Late for Linear Algebra!
+0.491667,player,0,0,3.46937,0,1,Late for Linear Algebra!
+0.541667,player,0,0,3.83125,0,1,Late for Linear Algebra!
+0.608333,player,0,0,4.31353,0,1,Late for Linear Algebra!
+0.658333,player,0,0,4.67553,0,1,Late for Linear Algebra!
+0.725,player,0,0,5.15859,0,1,Late for Linear Algebra!
+0.791667,player,0,0,5.64209,0,1,Late for Linear Algebra!
+0.858333,player,0,0,6.12414,0,1,Late for Linear Algebra!
+0.908333,player,0,0,6.48597,0,1,Late for Linear Algebra!
+0.975,player,0,0,6.96881,0,1,Late for Linear Algebra!
+1.025,player,0,0,7.33122,0,1,Late for Linear Algebra!
+1.075,player,0,0,7.69389,0,1,Late for Linear Algebra!
+1.125,player,0,0,8.05539,0,1,Late for Linear Algebra!
+1.175,player,0,0,8.41714,0,1,Late for Linear Algebra!
+1.225,player,0,0,8.77914,0,1,Late for Linear Algebra!
+1.275,player,0,0,9.14139,0,1,Late for Linear Algebra!
+1.325,player,0,0,9.50389,0,1,Late for Linear Algebra!
+1.375,player,0,0,9.86616,0,1,Late for Linear Algebra!
+1.425,player,0,0,10.2277,0,1,Late for Linear Algebra!
+1.475,player,0,0,10.5896,0,1,Late for Linear Algebra!
+1.525,player,0,0,10.9517,0,1,Late for Linear Algebra!
+1.575,player,0,0,11.314,0,1,Late for Linear Algebra!
+1.625,player,0,0,11.6766,0,1,Late for Linear Algebra!
+1.675,player,0,0,12.0385,0,1,Late for Linear Algebra!
+1.725,player,0,0.0126698,12.4001,0,1,Late for Linear Algebra!
+1.775,player,0,0.126685,12.762,0,1,Late for Linear Algebra!
+1.825,player,0,0.313335,13.1242,0,1,Late for Linear Algebra!
+1.875,player,0,0.539847,13.4866,0,1,Late for Linear Algebra!
+1.925,player,0,0.788236,13.8493,0,1,Late for Linear Algebra!
+1.975,player,0,1.03596,14.2108,0,1,Late for Linear Algebra!
+2.025,player,0,1.18893,14.5725,0,1,Late for Linear Algebra!
+2.075,player,0,1.27288,14.9345,0,1,Late for Linear Algebra!
+2.125,player,0,1.31896,15.2968,0,1,Late for Linear Algebra!
+2.175,player,0,1.34424,15.6593,0,1,Late for Linear Algebra!
+2.225,player,0,1.35812,16.0216,0,1,Late for Linear Algebra!
+2.275,player,0,1.36574,16.3832,0,1,Late for Linear Algebra!
+2.325,player,0,1.36992,16.745,0,1,Late for Linear Algebra!
+2.375,player,0,1.37221,17.1071,0,1,Late for Linear Algebra!
+2.425,player,0,1.37347,17.4694,0,1,Late for Linear Algebra!
+2.475,player,0,1.37416,17.832,0,1,Late for Linear Algebra!
+2.525,player,0,1.37454,18.1939,0,1,Late for Linear Algebra!
+2.575,player,0,1.37475,18.5555,0,1,Late for Linear Algebra!
+2.625,player,0,1.37486,18.9175,0,1,Late for Linear Algebra!
+2.675,player,0,1.37492,19.2796,0,1,Late for Linear Algebra!
+2.725,player,0,1.37496,19.642,0,1,Late for Linear Algebra!
+2.775,player,0,1.37498,20.0047,0,1,Late for Linear Algebra!
+2.825,player,0,1.37499,20.3662,0,1,Late for Linear Algebra!
+2.875,player,0,1.37499,20.7279,0,1,Late for Linear Algebra!
+2.925,player,0,1.375,21.0899,0,1,Late for Linear Algebra!
+2.975,player,0,1.375,21.4522,0,1,Late for Linear Algebra!
+3.025,player,0,1.375,21.8147,0,1,Late for Linear Algebra!
+3.075,player,0,1.375,22.177,0,1,Late for Linear Algebra!
+3.125,player,0,1.375,22.5385,0,1,Late for Linear Algebra!
+3.175,player,0,1.375,22.9004,0,1,Late for Linear Algebra!
+3.225,player,0,1.375,23.2625,0,1,Late for Linear Algebra!
+3.275,player,0,1.375,23.6248,0,1,Late for Linear Algebra!
+3.325,player,0,1.375,23.9874,0,1,Late for Linear Algebra!
+3.375,player,0,1.375,24.3493,0,1,Late for Linear Algebra!
+3.425,player,0,1.375,24.7109,0,1,Late for Linear Algebra!
+3.475,player,0,1.375,25.0728,0,1,Late for Linear Algebra!
+3.525,player,0,1.375,25.435,0,1,Late for Linear Algebra!
+3.575,player,0,1.375,25.7974,0,1,Late for Linear Algebra!
+3.625,player,0,1.375,26.1601,0,1,Late for Linear Algebra!
+3.675,player,0,1.375,26.5216,0,1,Late for Linear Algebra!
+3.725,player,0,1.375,26.8833,0,1,Late for Linear Algebra!
+3.775,player,0,1.375,27.2453,0,1,Late for Linear Algebra!
+3.825,player,0,1.375,27.6076,0,1,Late for Linear Algebra!
+3.875,player,0,1.375,27.9701,0,1,Late for Linear Algebra!
+3.925,player,0,1.375,28.3324,0,1,Late for Linear Algebra!
+3.975,player,0,1.375,28.6939,0,1,Late for Linear Algebra!
+4.025,player,0,1.375,29.0558,0,1,Late for Linear Algebra!
+4.09167,player,0,1.375,29.5386,0,1,Late for Linear Algebra!
+4.14167,player,0,1.375,29.901,0,1,Late for Linear Algebra!
+4.20833,player,0,1.375,30.3842,0,1,Late for Linear Algebra!
+4.275,player,0,1.375,30.8663,0,1,Late for Linear Algebra!
+4.34167,player,0,1.375,31.3489,0,1,Late for Linear Algebra!
+4.39167,player,0,1.375,31.7112,0,1,Late for Linear Algebra!
+4.45833,player,0,1.375,32.1946,0,1,Late for Linear Algebra!
+4.525,player,0,1.375,32.677,0,1,Late for Linear Algebra!
+4.59167,player,0,1.375,33.1594,0,1,Late for Linear Algebra!
+4.64167,player,0,1.375,33.5215,0,1,Late for Linear Algebra!
+4.70833,player,0,1.375,34.0046,0,1,Late for Linear Algebra!
+4.775,player,0,1.375,34.4877,0,1,Late for Linear Algebra!
+4.775,entered_view,3,0.0923681,51.457,28.06,1,screen bounds
+4.84167,player,0,1.375,34.9699,0,1,Late for Linear Algebra!
+4.89167,player,0,1.375,35.3318,0,1,Late for Linear Algebra!
+4.95833,player,0,1.375,35.8148,0,1,Late for Linear Algebra!
+5.025,player,0,1.375,36.2982,0,1,Late for Linear Algebra!
+5.09167,player,0,1.375,36.7806,0,1,Late for Linear Algebra!
+5.14167,player,0,1.375,37.1423,0,1,Late for Linear Algebra!
+5.20833,player,0,1.375,37.625,0,1,Late for Linear Algebra!
+5.275,player,0,1.375,38.1082,0,1,Late for Linear Algebra!
+5.34167,player,0,1.375,38.5913,0,1,Late for Linear Algebra!
+5.39167,player,0,1.375,38.9529,0,1,Late for Linear Algebra!
+5.45833,player,0,1.375,39.4354,0,1,Late for Linear Algebra!
+5.525,player,0,1.375,39.9184,0,1,Late for Linear Algebra!
+5.59167,player,0,1.375,40.4017,0,1,Late for Linear Algebra!
+5.64167,player,0,1.375,40.7636,0,1,Late for Linear Algebra!
+5.70833,player,0,1.375,41.2459,0,1,Late for Linear Algebra!
+5.775,player,0,1.375,41.7286,0,1,Late for Linear Algebra!
+5.84167,player,0,1.375,42.2118,0,1,Late for Linear Algebra!
+5.89167,player,0,1.375,42.5744,0,1,Late for Linear Algebra!
+5.89167,left_view,9,0,36.524,10.54,0,screen bounds
+5.95833,player,0,1.375,43.0565,0,1,Late for Linear Algebra!
+6.025,player,0,1.375,43.539,0,1,Late for Linear Algebra!
+6.09167,player,0,1.375,44.0219,0,1,Late for Linear Algebra!
+6.14167,player,0,1.375,44.3844,0,1,Late for Linear Algebra!
+6.20833,player,0,1.375,44.8672,0,1,Late for Linear Algebra!
+6.275,player,0,1.375,45.3495,0,1,Late for Linear Algebra!
+6.34167,player,0,1.375,45.8322,0,1,Late for Linear Algebra!
+6.39167,player,0,1.375,46.1945,0,1,Late for Linear Algebra!
+6.45833,player,0,1.375,46.678,0,1,Late for Linear Algebra!
+6.525,player,0,1.375,47.1601,0,1,Late for Linear Algebra!
+6.59167,player,0,1.375,47.6426,0,1,Late for Linear Algebra!
+6.64167,player,0,1.375,48.0047,0,1,Late for Linear Algebra!
+6.70833,player,0,1.375,48.488,0,1,Late for Linear Algebra!
+6.775,player,0,1.375,48.9708,0,1,Late for Linear Algebra!
+6.84167,player,0,1.375,49.4531,0,1,Late for Linear Algebra!
+6.89167,player,0,1.375,49.8151,0,1,Late for Linear Algebra!
+6.95833,player,0,1.375,50.2981,0,1,Late for Linear Algebra!
+6.95833,entered_view,4,2.2,67.2512,35.94,1,screen bounds
+7.025,player,0,1.375,50.7816,0,1,Late for Linear Algebra!
+7.025,left_view,1,0.0983175,44.6122,13,0,screen bounds
+7.09167,player,0,1.375,51.2637,0,1,Late for Linear Algebra!
+7.14167,player,0,1.375,51.6255,0,1,Late for Linear Algebra!
+7.20833,player,0,1.33534,52.1083,0,1,Late for Linear Algebra!
+7.275,player,0,1.12954,52.5916,0,1,Late for Linear Algebra!
+7.34167,player,0,0.835153,53.0744,0,1,Late for Linear Algebra!
+7.39167,player,0,0.586764,53.436,0,1,Late for Linear Algebra!
+7.45833,player,0,0.250591,53.9186,0,1,Late for Linear Algebra!
+7.525,player,0,0.0621196,54.4017,0,1,Late for Linear Algebra!
+7.59167,player,0,-0.022566,54.8852,0,1,Late for Linear Algebra!
+7.64167,player,0,-0.0537434,55.2467,0,1,Late for Linear Algebra!
+7.70833,player,0,-0.0746267,55.7291,0,1,Late for Linear Algebra!
+7.775,player,0,-0.0840101,56.2119,0,1,Late for Linear Algebra!
+7.84167,player,0,-0.0882264,56.6952,0,1,Late for Linear Algebra!
+7.89167,player,0,-0.0897786,57.0575,0,1,Late for Linear Algebra!
+7.95833,player,0,-0.0908183,57.5396,0,1,Late for Linear Algebra!
+8.00833,player,0,-0.0912011,57.9015,0,1,Late for Linear Algebra!
+8.05833,player,0,-0.0914112,58.2637,0,1,Late for Linear Algebra!
+8.10833,player,0,-0.0915265,58.6261,0,1,Late for Linear Algebra!
+8.15833,player,0,-0.0915897,58.9888,0,1,Late for Linear Algebra!
+8.225,player,0,-0.0916321,59.4708,0,1,Late for Linear Algebra!
+8.29167,player,0,-0.0916512,59.9533,0,1,Late for Linear Algebra!
+8.35833,player,0,-0.0916597,60.4363,0,1,Late for Linear Algebra!
+8.40833,player,0,-0.0916629,60.7988,0,1,Late for Linear Algebra!
+8.475,player,0,-0.091665,61.2815,0,1,Late for Linear Algebra!
+8.54167,player,0,-0.0916659,61.7638,0,1,Late for Linear Algebra!
+8.60833,player,0,-0.0916663,62.2465,0,1,Late for Linear Algebra!
+8.65833,player,0,-0.0916665,62.6089,0,1,Late for Linear Algebra!
+8.725,player,0,-0.0916666,63.0924,0,1,Late for Linear Algebra!
+8.79167,player,0,-0.0916667,63.5744,0,1,Late for Linear Algebra!
+8.85833,player,0,-0.0916667,64.0569,0,1,Late for Linear Algebra!
+8.90833,player,0,-0.0916667,64.4191,0,1,Late for Linear Algebra!
+8.975,player,0,-0.0916667,64.9023,0,1,Late for Linear Algebra!
+8.975,entered_view,10,-2.2,81.3,94.18,1,screen bounds
+9.04167,player,0,-0.0916667,65.3851,0,1,Late for Linear Algebra!
+9.10833,player,0,-0.0916667,65.8674,0,1,Late for Linear Algebra!
+9.15833,player,0,-0.0916667,66.2294,0,1,Late for Linear Algebra!
+9.225,player,0,-0.0916667,66.7124,0,1,Late for Linear Algebra!
+9.29167,player,0,-0.0916667,67.1959,0,1,Late for Linear Algebra!
+9.35833,player,0,-0.0916667,67.678,0,1,Late for Linear Algebra!
+9.40833,player,0,-0.0916667,68.0398,0,1,Late for Linear Algebra!
+9.475,player,0,-0.0916667,68.5226,0,1,Late for Linear Algebra!
+9.54167,player,0,-0.0916667,69.0059,0,1,Late for Linear Algebra!
+9.60833,player,0,-0.0916667,69.4887,0,1,Late for Linear Algebra!
+9.65833,player,0,-0.0916667,69.8503,0,1,Late for Linear Algebra!
+9.725,player,0,-0.0916667,70.3329,0,1,Late for Linear Algebra!
+9.79167,player,0,-0.0916667,70.816,0,1,Late for Linear Algebra!
+9.85833,player,0,-0.0916667,71.2995,0,1,Late for Linear Algebra!
+9.90833,player,0,-0.0916667,71.661,0,1,Late for Linear Algebra!
+9.975,player,0,-0.0916667,72.1433,0,1,Late for Linear Algebra!
+10.0417,player,0,0.0350183,72.6262,0,1,Late for Linear Algebra!
+10.1083,player,0,0.293854,73.1094,0,1,Late for Linear Algebra!
+10.1583,player,0,0.529156,73.4717,0,1,Late for Linear Algebra!
+10.225,player,0,0.869232,73.9539,0,1,Late for Linear Algebra!
+10.2917,player,0,1.22395,74.4365,0,1,Late for Linear Algebra!
+10.3583,player,0,1.58525,74.9195,0,1,Late for Linear Algebra!
+10.4083,player,0,1.85827,75.2821,0,1,Late for Linear Algebra!
+10.475,player,0,2.22362,75.7645,0,1,Late for Linear Algebra!
+10.5417,player,0,2.50125,76.2469,0,1,Late for Linear Algebra!
+10.6083,player,0,2.62721,76.7297,0,1,Late for Linear Algebra!
+10.6583,player,0,2.67359,77.0921,0,1,Late for Linear Algebra!
+10.725,player,0,2.70465,77.5753,0,1,Late for Linear Algebra!
+10.7917,player,0,2.71861,78.0574,0,1,Late for Linear Algebra!
+10.8583,player,0,2.72488,78.54,0,1,Late for Linear Algebra!
+10.9083,player,0,2.72719,78.9023,0,1,Late for Linear Algebra!
+10.975,player,0,2.72874,79.3856,0,1,Late for Linear Algebra!
+10.975,left_view,10,-2.2,73.1005,94.18,0,screen bounds
+11.0417,player,0,2.72943,79.8681,0,1,Late for Linear Algebra!
+11.1083,player,0,2.72974,80.3504,0,1,Late for Linear Algebra!
+11.1583,player,0,2.72986,80.7125,0,1,Late for Linear Algebra!
+11.225,player,0,2.65156,81.1957,0,1,Late for Linear Algebra!
+11.2917,player,0,2.41664,81.6788,0,1,Late for Linear Algebra!
+11.3583,player,0,2.10916,82.161,0,1,Late for Linear Algebra!
+11.4083,player,0,1.85596,82.5229,0,1,Late for Linear Algebra!
+11.475,player,0,1.50389,83.0058,0,1,Late for Linear Algebra!
+11.5417,player,0,1.14378,83.4892,0,1,Late for Linear Algebra!
+11.6083,player,0,0.819719,83.9581,0,1,Late for Linear Algebra!
+11.6583,player,0,0.760913,84.2118,0,1,Late for Linear Algebra!
+11.725,player,0,0.87672,84.557,0,1,Late for Linear Algebra!
+11.7917,player,0,1.17789,84.9103,0,1,Late for Linear Algebra!
+11.8583,player,0,1.49614,85.2715,0,1,Late for Linear Algebra!
+11.9083,player,0,1.67782,85.5477,0,1,Late for Linear Algebra!
+11.975,player,0,1.83199,85.923,0,1,Late for Linear Algebra!
+12.0417,player,0,2.04936,86.3062,0,1,Late for Linear Algebra!
+12.1083,player,0,2.34894,86.6975,0,1,Late for Linear Algebra!
+12.1583,player,0,2.52087,86.9962,0,1,Late for Linear Algebra!
+12.225,player,0,2.63603,87.4014,0,1,Late for Linear Algebra!
+12.2917,player,0,2.6094,87.8147,0,1,Late for Linear Algebra!
+12.3583,player,0,2.39769,88.2359,0,1,Late for Linear Algebra!
+12.4083,player,0,2.17974,88.5571,0,1,Late for Linear Algebra!
+12.475,player,0,1.85129,88.9924,0,1,Late for Linear Algebra!
+12.5417,player,0,1.50179,89.4356,0,1,Late for Linear Algebra!
+12.6083,player,0,1.14284,89.8869,0,1,Late for Linear Algebra!
+12.6583,player,0,0.870677,90.2306,0,1,Late for Linear Algebra!
+12.725,player,0,0.505912,90.6958,0,1,Late for Linear Algebra!
+12.7917,player,0,0.17976,91.1691,0,1,Late for Linear Algebra!
+12.8583,player,0,0.0192791,91.6489,0,1,Late for Linear Algebra!
+12.9083,player,0,-0.0398025,92.0095,0,1,Late for Linear Algebra!
+12.975,player,0,-0.0793765,92.4905,0,1,Late for Linear Algebra!
+13.0417,player,0,-0.0971582,92.9721,0,1,Late for Linear Algebra!
+13.0417,left_view,2,2.2,87.1828,16.76,0,screen bounds
+13.1083,player,0,-0.105148,93.4521,0,1,Late for Linear Algebra!
+13.1583,player,0,-0.10809,93.8125,0,1,Late for Linear Algebra!
+13.225,player,0,-0.11006,94.2934,0,1,Late for Linear Algebra!
+13.2917,player,0,-0.110945,94.7747,0,1,Late for Linear Algebra!
+13.3583,player,0,-0.111343,95.2555,0,1,Late for Linear Algebra!
+13.4083,player,0,-0.111489,95.6157,0,1,Late for Linear Algebra!
+13.4083,removed,10,-2.2,63.3294,94.18,0,32 m behind camera
+13.475,player,0,-0.111587,96.0963,0,1,Late for Linear Algebra!
+13.5417,player,0,-0.111632,96.5774,0,1,Late for Linear Algebra!
+13.6083,player,0,-0.111651,97.0589,0,1,Late for Linear Algebra!
+13.6583,player,0,-0.111659,97.419,0,1,Late for Linear Algebra!
+13.725,player,0,-0.111664,97.8994,0,1,Late for Linear Algebra!
+13.7917,player,0,-0.111666,98.3802,0,1,Late for Linear Algebra!
+13.8583,player,0,-0.111667,98.8615,0,1,Late for Linear Algebra!
+13.8583,entered_view,6,-2.13245,115.706,62.24,1,screen bounds
+13.9083,player,0,-0.111667,99.2223,0,1,Late for Linear Algebra!
+13.975,player,0,-0.111667,99.7025,0,1,Late for Linear Algebra!
+14.0417,player,0,-0.111667,100.183,0,1,Late for Linear Algebra!
+14.1083,player,0,-0.111667,100.664,0,1,Late for Linear Algebra!
+14.1583,player,0,-0.111667,101.025,0,1,Late for Linear Algebra!
+14.225,player,0,-0.111667,101.506,0,1,Late for Linear Algebra!
+14.2917,player,0,-0.111667,101.986,0,1,Late for Linear Algebra!
+14.2917,entered_view,5,-0.108449,118.969,43.94,1,screen bounds
+14.3583,player,0,-0.111667,102.467,0,1,Late for Linear Algebra!
+14.3583,spawn,32,4.25,156,0,0,route placement
+14.3583,spawn,33,-4.51,151.75,151.75,0,route placement
+14.3583,spawn,34,4.51,160.2,160.2,0,route placement
+14.3583,spawn,35,-4.51,160.8,160.8,0,route placement
+14.4083,player,0,-0.111667,102.828,0,1,Late for Linear Algebra!
+14.4083,left_view,3,-2.24883,96.6741,28.06,0,screen bounds
+14.475,player,0,-0.111667,103.309,0,1,Late for Linear Algebra!
+14.5417,player,0,-0.111667,103.789,0,1,Late for Linear Algebra!
+14.6083,player,0,-0.111667,104.27,0,1,Late for Linear Algebra!
+14.6583,player,0,-0.111667,104.631,0,1,Late for Linear Algebra!
+14.725,player,0,-0.111667,105.112,0,1,Late for Linear Algebra!
+14.7917,player,0,-0.111667,105.593,0,1,Late for Linear Algebra!
+14.8583,player,0,-0.111667,106.073,0,1,Late for Linear Algebra!
+14.9083,player,0,-0.111667,106.434,0,1,Late for Linear Algebra!
+14.975,player,0,-0.111667,106.915,0,1,Late for Linear Algebra!
+15.0417,player,0,-0.111667,107.396,0,1,Late for Linear Algebra!
+15.1083,player,0,-0.111667,107.876,0,1,Late for Linear Algebra!
+15.1583,player,0,-0.111667,108.237,0,1,Late for Linear Algebra!
+15.225,player,0,-0.111667,108.718,0,1,Late for Linear Algebra!
+15.2917,player,0,-0.111667,109.199,0,1,Late for Linear Algebra!
+15.3583,player,0,-0.111667,109.68,0,1,Late for Linear Algebra!
+15.4083,player,0,-0.111667,110.04,0,1,Late for Linear Algebra!
+15.475,player,0,-0.111667,110.521,0,1,Late for Linear Algebra!
+15.475,entered_view,7,0.448315,127.46,64.94,1,screen bounds
+15.5417,player,0,-0.111667,111.002,0,1,Late for Linear Algebra!
+15.5417,spawn,30016,-24,155.07,156,0,route placement
+15.5417,spawn,30017,24,156.93,156,0,route placement
+15.6083,player,0,-0.111667,111.483,0,1,Late for Linear Algebra!
+15.6583,player,0,-0.111667,111.843,0,1,Late for Linear Algebra!
+15.725,player,0,-0.111667,112.324,0,1,Late for Linear Algebra!
+15.7917,player,0,-0.111667,112.805,0,1,Late for Linear Algebra!
+15.7917,left_view,4,2.2,107,35.94,0,screen bounds
+15.8583,player,0,-0.111667,113.286,0,1,Late for Linear Algebra!
+15.9083,player,0,-0.111667,113.646,0,1,Late for Linear Algebra!
+15.9083,entered_view,8,2.01894,130.693,66.18,1,screen bounds
+15.975,player,0,-0.111667,114.127,0,1,Late for Linear Algebra!
+16.025,player,0,-0.111667,114.487,0,1,Late for Linear Algebra!
+16.075,player,0,-0.111667,114.848,0,1,Late for Linear Algebra!
+16.125,player,0,-0.111667,115.209,0,1,Late for Linear Algebra!
+16.175,player,0,-0.111667,115.57,0,1,Late for Linear Algebra!
+16.225,player,0,-0.111667,115.93,0,1,Late for Linear Algebra!
+16.275,player,0,-0.111667,116.29,0,1,Late for Linear Algebra!
+16.325,player,0,-0.111667,116.651,0,1,Late for Linear Algebra!
+16.375,player,0,-0.111667,117.012,0,1,Late for Linear Algebra!
+16.425,player,0,-0.111667,117.373,0,1,Late for Linear Algebra!
+16.475,player,0,-0.111667,117.733,0,1,Late for Linear Algebra!
+16.525,player,0,-0.111667,118.093,0,1,Late for Linear Algebra!
+16.575,player,0,-0.111667,118.454,0,1,Late for Linear Algebra!
+16.625,player,0,-0.111667,118.815,0,1,Late for Linear Algebra!
+16.675,player,0,-0.111667,119.176,0,1,Late for Linear Algebra!
+16.725,player,0,-0.111667,119.537,0,1,Late for Linear Algebra!
+16.775,player,0,-0.111667,119.897,0,1,Late for Linear Algebra!
+16.825,player,0,-0.111667,120.257,0,1,Late for Linear Algebra!
+16.875,player,0,-0.111667,120.618,0,1,Late for Linear Algebra!
+16.925,player,0,-0.111667,120.978,0,1,Late for Linear Algebra!
+16.975,player,0,-0.111667,121.339,0,1,Late for Linear Algebra!
+17.025,player,0,-0.111667,121.7,0,1,Late for Linear Algebra!
+17.025,removed,1,0.0407266,89.3854,13,0,32 m behind camera
+17.075,player,0,-0.111667,122.06,0,1,Late for Linear Algebra!
+17.125,player,0,-0.111667,122.421,0,1,Late for Linear Algebra!
+17.175,player,0,-0.111667,122.781,0,1,Late for Linear Algebra!
+17.225,player,0,-0.111667,123.142,0,1,Late for Linear Algebra!
+17.275,player,0,-0.111667,123.503,0,1,Late for Linear Algebra!
+17.325,player,0,-0.111667,123.864,0,1,Late for Linear Algebra!
+17.375,player,0,-0.111667,124.224,0,1,Late for Linear Algebra!
+17.425,player,0,-0.111667,124.584,0,1,Late for Linear Algebra!
+17.475,player,0,-0.111667,124.945,0,1,Late for Linear Algebra!
+17.525,player,0,-0.111667,125.306,0,1,Late for Linear Algebra!
+17.575,player,0,-0.111667,125.667,0,1,Late for Linear Algebra!
+17.625,player,0,-0.111667,126.027,0,1,Late for Linear Algebra!
+17.675,player,0,-0.111667,126.387,0,1,Late for Linear Algebra!
+17.725,player,0,-0.111667,126.748,0,1,Late for Linear Algebra!
+17.775,player,0,-0.111667,127.109,0,1,Late for Linear Algebra!
+17.825,player,0,-0.111667,127.47,0,1,Late for Linear Algebra!
+17.875,player,0,-0.111667,127.83,0,1,Late for Linear Algebra!
+17.925,player,0,-0.111667,128.191,0,1,Late for Linear Algebra!
+17.975,player,0,-0.111667,128.551,0,1,Late for Linear Algebra!
+18.025,player,0,-0.111667,128.911,0,1,Late for Linear Algebra!
+18.075,player,0,-0.111667,129.272,0,1,Late for Linear Algebra!
+18.075,removed,30017,24,156.93,156,0,crossing exit
+18.125,player,0,-0.111667,129.633,0,1,Late for Linear Algebra!
+18.175,player,0,-0.111667,129.994,0,1,Late for Linear Algebra!
+18.225,player,0,-0.111667,130.354,0,1,Late for Linear Algebra!
+18.275,player,0,-0.111667,130.714,0,1,Late for Linear Algebra!
+18.325,player,0,-0.111667,131.075,0,1,Late for Linear Algebra!
+18.375,player,0,-0.111667,131.436,0,1,Late for Linear Algebra!
+18.375,spawn,30017,23.4943,156.93,156,0,route placement
+18.425,player,0,-0.111667,131.797,0,1,Late for Linear Algebra!
+18.475,player,0,-0.111667,132.157,0,1,Late for Linear Algebra!
+18.525,player,0,-0.111667,132.518,0,1,Late for Linear Algebra!
+18.575,player,0,-0.111667,132.878,0,1,Late for Linear Algebra!
+18.575,spawn,30018,-23.7314,155.07,156,0,route placement
+18.625,player,0,-0.111667,133.239,0,1,Late for Linear Algebra!
+18.675,player,0,-0.0720082,133.6,0,1,Late for Linear Algebra!
+18.675,spawn,30019,23.4943,156.93,156,0,route placement
+18.725,player,0,0.0711886,133.961,0,1,Late for Linear Algebra!
+18.775,player,0,0.273854,134.321,0,1,Late for Linear Algebra!
+18.825,player,0,0.509155,134.681,0,1,Late for Linear Algebra!
+18.875,player,0,0.762368,135.042,0,1,Late for Linear Algebra!
+18.875,entered_view,33,-3.11095,151.75,151.75,1,screen bounds
+18.925,player,0,1.01274,135.403,0,1,Late for Linear Algebra!
+18.975,player,0,1.16716,135.764,0,1,Late for Linear Algebra!
+19.025,player,0,1.25191,136.124,0,1,Late for Linear Algebra!
+19.075,player,0,1.29842,136.484,0,1,Late for Linear Algebra!
+19.125,player,0,1.32395,136.845,0,1,Late for Linear Algebra!
+19.125,entered_view,12,2.09261,154.382,116.06,1,screen bounds
+19.175,player,0,1.33796,137.205,0,1,Late for Linear Algebra!
+19.225,player,0,1.26727,137.566,0,1,Late for Linear Algebra!
+19.275,player,0,1.10441,137.928,0,1,Late for Linear Algebra!
+19.325,player,0,0.890944,138.288,0,1,Late for Linear Algebra!
+19.325,entered_view,32,4.25,156,0,1,screen bounds
+19.325,entered_view,30016,-8.67951,155.07,156,1,screen bounds
+19.325,entered_view,30017,12.2351,156.93,156,1,screen bounds
+19.325,entered_view,30019,15.7906,156.937,156,1,screen bounds
+19.375,player,0,0.649717,138.648,0,1,Late for Linear Algebra!
+19.375,entered_view,30018,-14.2499,155.06,156,1,screen bounds
+19.425,player,0,0.393252,139.008,0,1,Late for Linear Algebra!
+19.475,player,0,0.128425,139.369,0,1,Late for Linear Algebra!
+19.525,player,0,-0.140993,139.73,0,1,Late for Linear Algebra!
+19.575,player,0,-0.412929,140.091,0,1,Late for Linear Algebra!
+19.625,player,0,-0.686248,140.451,0,1,Late for Linear Algebra!
+19.675,player,0,-0.960325,140.811,0,1,Late for Linear Algebra!
+19.725,player,0,-1.15645,141.172,0,1,Late for Linear Algebra!
+19.775,player,0,-1.26408,141.533,0,1,Late for Linear Algebra!
+19.825,player,0,-1.32315,141.894,0,1,Late for Linear Algebra!
+19.875,player,0,-1.35557,142.253,0,1,Late for Linear Algebra!
+19.875,entered_view,34,1.35262,160.2,160.2,1,screen bounds
+19.925,player,0,-1.37336,142.605,0,1,Late for Linear Algebra!
+19.975,player,0,-1.38312,142.949,0,1,Late for Linear Algebra!
+19.975,entered_view,35,-1.64948,160.8,160.8,1,screen bounds
+20.025,player,0,-1.38848,143.269,0,1,Late for Linear Algebra!
+20.075,player,0,-1.39142,143.545,0,1,Late for Linear Algebra!
+20.125,player,0,-1.39304,143.781,0,1,Late for Linear Algebra!
+20.175,player,0,-1.39392,144.007,0,1,Late for Linear Algebra!
+20.225,player,0,-1.39441,144.233,0,1,Late for Linear Algebra!
+20.275,player,0,-1.39468,144.459,0,1,Late for Linear Algebra!
+20.325,player,0,-1.39482,144.685,0,1,Late for Linear Algebra!
+20.375,player,0,-1.3949,144.911,0,1,Late for Linear Algebra!
+20.425,player,0,-1.39495,145.14,0,1,Late for Linear Algebra!
+20.475,player,0,-1.39497,145.374,0,1,Late for Linear Algebra!
+20.525,player,0,-1.39498,145.612,0,1,Late for Linear Algebra!
+20.575,player,0,-1.39499,145.855,0,1,Late for Linear Algebra!
+20.625,player,0,-1.395,146.102,0,1,Late for Linear Algebra!
+20.675,player,0,-1.395,146.354,0,1,Late for Linear Algebra!
+20.725,player,0,-1.395,146.61,0,1,Late for Linear Algebra!
+20.775,player,0,-1.395,146.871,0,1,Late for Linear Algebra!
+20.825,player,0,-1.395,147.136,0,1,Late for Linear Algebra!
+20.875,player,0,-1.395,147.406,0,1,Late for Linear Algebra!
+20.925,player,0,-1.395,147.681,0,1,Late for Linear Algebra!
+20.975,player,0,-1.395,147.959,0,1,Late for Linear Algebra!
+21.025,player,0,-1.395,148.243,0,1,Late for Linear Algebra!
+21.075,player,0,-1.395,148.53,0,1,Late for Linear Algebra!
+21.125,player,0,-1.395,148.823,0,1,Late for Linear Algebra!
+21.175,player,0,-1.395,149.12,0,1,Late for Linear Algebra!
+21.225,player,0,-1.395,149.421,0,1,Late for Linear Algebra!
+21.275,player,0,-1.395,149.727,0,1,Late for Linear Algebra!
+21.325,player,0,-1.395,150.037,0,1,Late for Linear Algebra!
+21.375,player,0,-1.395,150.352,0,1,Late for Linear Algebra!
+21.425,player,0,-1.395,150.671,0,1,Late for Linear Algebra!
+21.475,player,0,-1.395,150.995,0,1,Late for Linear Algebra!
+21.475,left_view,30016,16.802,155.07,156,0,screen bounds
+21.525,player,0,-1.395,151.323,0,1,Late for Linear Algebra!
+21.575,player,0,-1.395,151.656,0,1,Late for Linear Algebra!
+21.625,player,0,-1.395,151.993,0,1,Late for Linear Algebra!
+21.675,player,0,-1.395,152.335,0,1,Late for Linear Algebra!
+21.725,player,0,-1.395,152.682,0,1,Late for Linear Algebra!
+21.775,player,0,-1.395,153.032,0,1,Late for Linear Algebra!
+21.825,player,0,-1.395,153.388,0,1,Late for Linear Algebra!
+21.875,player,0,-1.395,153.748,0,1,Late for Linear Algebra!
+21.875,left_view,30018,15.3797,154.902,156,0,screen bounds
+21.925,player,0,-1.395,154.109,0,1,Late for Linear Algebra!
+21.975,player,0,-1.395,154.471,0,1,Late for Linear Algebra!
+21.975,left_view,30017,-19.1724,156.93,156,0,screen bounds
+22.025,player,0,-1.395,154.833,0,1,Late for Linear Algebra!
+22.025,left_view,5,0.0662097,148.21,43.94,0,screen bounds
+22.075,player,0,-1.395,155.195,0,1,Late for Linear Algebra!
+22.125,player,0,-1.395,155.556,0,1,Late for Linear Algebra!
+22.125,removed,30016,23.9131,155.07,156,0,crossing exit
+22.175,player,0,-1.395,155.917,0,1,Late for Linear Algebra!
+22.175,left_view,30019,-17.9871,157.121,156,0,screen bounds
+22.225,player,0,-1.395,156.278,0,1,Late for Linear Algebra!
+22.275,player,0,-1.395,156.64,0,1,Late for Linear Algebra!
+22.325,player,0,-1.395,157.002,0,1,Late for Linear Algebra!
+22.325,left_view,8,1.57167,150.579,66.18,0,screen bounds
+22.375,player,0,-1.395,157.364,0,1,Late for Linear Algebra!
+22.425,player,0,-1.395,157.725,0,1,Late for Linear Algebra!
+22.425,removed,30017,-23.9131,156.93,156,0,crossing exit
+22.475,player,0,-1.395,158.086,0,1,Late for Linear Algebra!
+22.475,left_view,33,4.51,151.75,151.75,0,screen bounds
+22.525,player,0,-1.395,158.448,0,1,Late for Linear Algebra!
+22.525,left_view,7,-0.275782,151.787,64.94,0,screen bounds
+22.575,player,0,-1.395,158.81,0,1,Late for Linear Algebra!
+22.625,player,0,-1.395,159.172,0,1,Late for Linear Algebra!
+22.625,left_view,6,-2.28433,152.506,62.24,0,screen bounds
+22.625,removed,30018,23.676,154.823,156,0,crossing exit
+22.675,player,0,-1.395,159.533,0,1,Late for Linear Algebra!
+22.725,player,0,-1.395,159.894,0,1,Late for Linear Algebra!
+22.725,entered_view,11,0.0139682,177.617,101.82,1,screen bounds
+22.725,removed,30019,-23.9131,157.179,156,0,crossing exit
+22.775,player,0,-1.395,160.256,0,1,Late for Linear Algebra!
+22.825,player,0,-1.395,160.617,0,1,Late for Linear Algebra!
+22.825,left_view,12,2.27647,154.397,116.06,0,screen bounds
+22.875,player,0,-1.395,160.979,0,1,Late for Linear Algebra!
+22.925,player,0,-1.395,161.341,0,1,Late for Linear Algebra!
+22.975,player,0,-1.395,161.702,0,1,Late for Linear Algebra!
+23.025,player,0,-1.395,162.064,0,1,Late for Linear Algebra!
+23.025,left_view,32,4.25,156,0,0,screen bounds
+23.075,player,0,-1.395,162.425,0,1,Late for Linear Algebra!
+23.125,player,0,-1.395,162.787,0,1,Late for Linear Algebra!
+23.175,player,0,-1.395,163.149,0,1,Late for Linear Algebra!
+23.225,player,0,-1.395,163.51,0,1,Late for Linear Algebra!
+23.275,player,0,-1.395,163.872,0,1,Late for Linear Algebra!
+23.325,player,0,-1.395,164.233,0,1,Late for Linear Algebra!
+23.375,player,0,-1.395,164.595,0,1,Late for Linear Algebra!
+23.425,player,0,-1.395,164.956,0,1,Late for Linear Algebra!
+23.475,player,0,-1.395,165.319,0,1,Late for Linear Algebra!
+23.525,player,0,-1.395,165.68,0,1,Late for Linear Algebra!
+23.575,player,0,-1.395,166.041,0,1,Late for Linear Algebra!
+23.625,player,0,-1.395,166.402,0,1,Late for Linear Algebra!
+23.625,left_view,35,4.51,160.8,160.8,0,screen bounds
+23.675,player,0,-1.395,166.764,0,1,Late for Linear Algebra!
+23.675,left_view,34,-4.51,160.2,160.2,0,screen bounds
+23.725,player,0,-1.38233,167.126,0,1,Late for Linear Algebra!
+23.775,player,0,-1.26832,167.488,0,1,Late for Linear Algebra!
+23.825,player,0,-1.08167,167.849,0,1,Late for Linear Algebra!
+23.875,player,0,-0.855154,168.21,0,1,Late for Linear Algebra!
+23.925,player,0,-0.606765,168.572,0,1,Late for Linear Algebra!
+23.975,player,0,-0.346369,168.934,0,1,Late for Linear Algebra!
+24.025,player,0,-0.119043,169.296,0,1,Late for Linear Algebra!
+24.075,player,0,0.00836162,169.657,0,1,Late for Linear Algebra!
+24.125,player,0,0.0782827,170.018,0,1,Late for Linear Algebra!
+24.125,entered_view,14,2.10008,187.09,125.82,1,screen bounds
+24.125,entered_view,21,-2.2,186.705,200.14,1,screen bounds
+24.175,player,0,0.116656,170.38,0,1,Late for Linear Algebra!
+24.225,player,0,0.137716,170.741,0,1,Late for Linear Algebra!
+24.275,player,0,0.149274,171.103,0,1,Late for Linear Algebra!
+24.325,player,0,0.155617,171.465,0,1,Late for Linear Algebra!
+24.375,player,0,0.159098,171.826,0,1,Late for Linear Algebra!
+24.425,player,0,0.161009,172.187,0,1,Late for Linear Algebra!
+24.475,player,0,0.162057,172.549,0,1,Late for Linear Algebra!
+24.525,player,0,0.162633,172.911,0,1,Late for Linear Algebra!
+24.575,player,0,0.162948,173.273,0,1,Late for Linear Algebra!
+24.625,player,0,0.163122,173.634,0,1,Late for Linear Algebra!
+24.675,player,0,0.163217,173.995,0,1,Late for Linear Algebra!
+24.725,player,0,0.163269,174.357,0,1,Late for Linear Algebra!
+24.775,player,0,0.163298,174.718,0,1,Late for Linear Algebra!
+24.825,player,0,0.163313,175.08,0,1,Late for Linear Algebra!
+24.875,player,0,0.163322,175.442,0,1,Late for Linear Algebra!
+24.925,player,0,0.163327,175.804,0,1,Late for Linear Algebra!
+24.975,player,0,0.163329,176.165,0,1,Late for Linear Algebra!
+25.025,player,0,0.163331,176.526,0,1,Late for Linear Algebra!
+25.075,player,0,0.163332,176.888,0,1,Late for Linear Algebra!
+25.125,player,0,0.163332,177.25,0,1,Late for Linear Algebra!
+25.175,player,0,0.163332,177.612,0,1,Late for Linear Algebra!
+25.225,player,0,0.163332,177.973,0,1,Late for Linear Algebra!
+25.275,player,0,0.163332,178.334,0,1,Late for Linear Algebra!
+25.325,player,0,0.163332,178.696,0,1,Late for Linear Algebra!
+25.375,player,0,0.163332,179.057,0,1,Late for Linear Algebra!
+25.425,player,0,0.163332,179.419,0,1,Late for Linear Algebra!
+25.425,removed,2,2.2,147.125,16.76,0,32 m behind camera
+25.475,player,0,0.163332,179.781,0,1,Late for Linear Algebra!
+25.525,player,0,0.163332,180.142,0,1,Late for Linear Algebra!
+25.575,player,0,0.163332,180.503,0,1,Late for Linear Algebra!
+25.625,player,0,0.163332,180.865,0,1,Late for Linear Algebra!
+25.675,player,0,0.163332,181.227,0,1,Late for Linear Algebra!
+25.725,player,0,0.163332,181.589,0,1,Late for Linear Algebra!
+25.775,player,0,0.163332,181.95,0,1,Late for Linear Algebra!
+25.825,player,0,0.163332,182.311,0,1,Late for Linear Algebra!
+25.875,player,0,0.163332,182.673,0,1,Late for Linear Algebra!
+25.925,player,0,0.163332,183.034,0,1,Late for Linear Algebra!
+25.975,player,0,0.163332,183.396,0,1,Late for Linear Algebra!
+26.025,player,0,0.163332,183.758,0,1,Late for Linear Algebra!
+26.075,player,0,0.163332,184.119,0,1,Late for Linear Algebra!
+26.075,entered_view,15,2.09866,201.309,161.62,1,screen bounds
+26.125,player,0,0.163332,184.481,0,1,Late for Linear Algebra!
+26.125,left_view,21,-2.2,178.106,200.14,0,screen bounds
+26.175,player,0,0.163332,184.842,0,1,Late for Linear Algebra!
+26.225,player,0,0.163332,185.204,0,1,Late for Linear Algebra!
+26.275,player,0,0.163332,185.566,0,1,Late for Linear Algebra!
+26.325,player,0,0.163332,185.928,0,1,Late for Linear Algebra!
+26.375,player,0,0.163332,186.289,0,1,Late for Linear Algebra!
+26.425,player,0,0.163332,186.65,0,1,Late for Linear Algebra!
+26.475,player,0,0.163332,187.012,0,1,Late for Linear Algebra!
+26.525,player,0,0.163332,187.373,0,1,Late for Linear Algebra!
+26.525,removed,4,2.2,155.078,35.94,0,32 m behind camera
+26.575,player,0,0.163332,187.735,0,1,Late for Linear Algebra!
+26.625,player,0,0.163332,188.097,0,1,Late for Linear Algebra!
+26.675,player,0,0.163332,188.458,0,1,Late for Linear Algebra!
+26.675,removed,3,0.165341,156.171,28.06,0,32 m behind camera
+26.725,player,0,0.163332,188.819,0,1,Late for Linear Algebra!
+26.775,player,0,0.163332,189.181,0,1,Late for Linear Algebra!
+26.825,player,0,0.163332,189.543,0,1,Late for Linear Algebra!
+26.875,player,0,0.163332,189.905,0,1,Late for Linear Algebra!
+26.925,player,0,0.163332,190.266,0,1,Late for Linear Algebra!
+26.975,player,0,0.163332,190.627,0,1,Late for Linear Algebra!
+27.025,player,0,0.163332,190.989,0,1,Late for Linear Algebra!
+27.075,player,0,0.163332,191.351,0,1,Late for Linear Algebra!
+27.125,player,0,0.163332,191.712,0,1,Late for Linear Algebra!
+27.175,player,0,0.163332,192.074,0,1,Late for Linear Algebra!
+27.225,player,0,0.163332,192.435,0,1,Late for Linear Algebra!
+27.275,player,0,0.163332,192.797,0,1,Late for Linear Algebra!
+27.325,player,0,0.163332,193.158,0,1,Late for Linear Algebra!
+27.375,player,0,0.163332,193.52,0,1,Late for Linear Algebra!
+27.425,player,0,0.163332,193.882,0,1,Late for Linear Algebra!
+27.475,player,0,0.163332,194.243,0,1,Late for Linear Algebra!
+27.525,player,0,0.163332,194.605,0,1,Late for Linear Algebra!
+27.575,player,0,0.163332,194.966,0,1,Late for Linear Algebra!
+27.625,player,0,0.163332,195.328,0,1,Late for Linear Algebra!
+27.675,player,0,0.163332,195.69,0,1,Late for Linear Algebra!
+27.675,removed,9,3.40682e-17,163.368,10.54,0,32 m behind camera
+27.725,player,0,0.176002,196.052,0,1,Late for Linear Algebra!
+27.775,player,0,0.290018,196.413,0,1,Late for Linear Algebra!
+27.825,player,0,0.476667,196.774,0,1,Late for Linear Algebra!
+27.875,player,0,0.70318,197.135,0,1,Late for Linear Algebra!
+27.925,player,0,0.951569,197.497,0,1,Late for Linear Algebra!
+27.975,player,0,1.13359,197.859,0,1,Late for Linear Algebra!
+28.025,player,0,1.23349,198.221,0,1,Late for Linear Algebra!
+28.075,player,0,1.28831,198.582,0,1,Late for Linear Algebra!
+28.125,player,0,1.3184,198.943,0,1,Late for Linear Algebra!
+28.175,player,0,1.33491,199.305,0,1,Late for Linear Algebra!
+28.225,player,0,1.34398,199.667,0,1,Late for Linear Algebra!
+28.275,player,0,1.34895,200.029,0,1,Late for Linear Algebra!
+28.325,player,0,1.35168,200.39,0,1,Late for Linear Algebra!
+28.375,player,0,1.35318,200.751,0,1,Late for Linear Algebra!
+28.375,removed,21,-2.2,168.648,200.14,0,32 m behind camera
+28.425,player,0,1.354,201.113,0,1,Late for Linear Algebra!
+28.475,player,0,1.35445,201.474,0,1,Late for Linear Algebra!
+28.525,player,0,1.3547,201.836,0,1,Late for Linear Algebra!
+28.575,player,0,1.35483,202.198,0,1,Late for Linear Algebra!
+28.575,spawn,30024,-24,155.07,156,0,route placement
+28.575,spawn,30025,24,156.93,156,0,route placement
+28.625,player,0,1.35491,202.559,0,1,Late for Linear Algebra!
+28.625,removed,5,0.108447,170.385,43.94,0,32 m behind camera
+28.675,player,0,1.35495,202.921,0,1,Late for Linear Algebra!
+28.725,player,0,1.35497,203.282,0,1,Late for Linear Algebra!
+28.775,player,0,1.35498,203.644,0,1,Late for Linear Algebra!
+28.825,player,0,1.27662,204.006,0,1,Late for Linear Algebra!
+28.875,player,0,1.10953,204.368,0,1,Late for Linear Algebra!
+28.925,player,0,0.893758,204.729,0,1,Late for Linear Algebra!
+28.975,player,0,0.651262,205.09,0,1,Late for Linear Algebra!
+29.025,player,0,0.3941,205.451,0,1,Late for Linear Algebra!
+29.075,player,0,0.12889,205.813,0,1,Late for Linear Algebra!
+29.125,player,0,-0.140738,206.175,0,1,Late for Linear Algebra!
+29.175,player,0,-0.412789,206.537,0,1,Late for Linear Algebra!
+29.175,removed,8,1.74715,174.239,66.18,0,32 m behind camera
+29.225,player,0,-0.686171,206.898,0,1,Late for Linear Algebra!
+29.275,player,0,-0.960283,207.259,0,1,Late for Linear Algebra!
+29.325,player,0,-1.15642,207.621,0,1,Late for Linear Algebra!
+29.375,player,0,-1.26407,207.983,0,1,Late for Linear Algebra!
+29.425,player,0,-1.32314,208.345,0,1,Late for Linear Algebra!
+29.475,player,0,-1.35556,208.706,0,1,Late for Linear Algebra!
+29.525,player,0,-1.37336,209.067,0,1,Late for Linear Algebra!
+29.575,player,0,-1.38312,209.429,0,1,Late for Linear Algebra!
+29.625,player,0,-1.38848,209.79,0,1,Late for Linear Algebra!
+29.625,removed,7,-0.0178072,177.547,64.94,0,32 m behind camera
+29.675,player,0,-1.39142,210.152,0,1,Late for Linear Algebra!
+29.725,player,0,-1.39304,210.514,0,1,Late for Linear Algebra!
+29.775,player,0,-1.39392,210.875,0,1,Late for Linear Algebra!
+29.825,player,0,-1.39441,211.237,0,1,Late for Linear Algebra!
+29.875,player,0,-1.39468,211.598,0,1,Late for Linear Algebra!
+29.875,entered_view,13,-2.2,228.456,119.94,1,screen bounds
+29.925,player,0,-1.39482,211.96,0,1,Late for Linear Algebra!
+29.975,player,0,-1.3949,212.322,0,1,Late for Linear Algebra!
+30.025,player,0,-1.39495,212.683,0,1,Late for Linear Algebra!
+30.075,player,0,-1.39497,213.044,0,1,Late for Linear Algebra!
+30.075,removed,12,2.11823,180.845,116.06,0,32 m behind camera
+30.125,player,0,-1.39498,213.406,0,1,Late for Linear Algebra!
+30.175,player,0,-1.39499,213.768,0,1,Late for Linear Algebra!
+30.225,player,0,-1.395,214.129,0,1,Late for Linear Algebra!
+30.275,player,0,-1.395,214.492,0,1,Late for Linear Algebra!
+30.325,player,0,-1.395,214.853,0,1,Late for Linear Algebra!
+30.375,player,0,-1.395,215.214,0,1,Late for Linear Algebra!
+30.425,player,0,-1.395,215.575,0,1,Late for Linear Algebra!
+30.475,player,0,-1.395,215.937,0,1,Late for Linear Algebra!
+30.525,player,0,-1.395,216.299,0,1,Late for Linear Algebra!
+30.575,player,0,-1.395,216.661,0,1,Late for Linear Algebra!
+30.625,player,0,-1.395,217.022,0,1,Late for Linear Algebra!
+30.675,player,0,-1.395,217.383,0,1,Late for Linear Algebra!
+30.725,player,0,-1.395,217.745,0,1,Late for Linear Algebra!
+30.775,player,0,-1.395,218.107,0,1,Late for Linear Algebra!
+30.825,player,0,-1.395,218.469,0,1,Late for Linear Algebra!
+30.825,removed,6,-2.1547,186.153,62.24,0,32 m behind camera
+30.875,player,0,-1.395,218.83,0,1,Late for Linear Algebra!
+30.925,player,0,-1.395,219.191,0,1,Late for Linear Algebra!
+30.975,player,0,-1.395,219.552,0,1,Late for Linear Algebra!
+31.025,player,0,-1.395,219.914,0,1,Late for Linear Algebra!
+31.075,player,0,-1.395,220.276,0,1,Late for Linear Algebra!
+31.125,player,0,-1.395,220.638,0,1,Late for Linear Algebra!
+31.175,player,0,-1.395,220.999,0,1,Late for Linear Algebra!
+31.225,player,0,-1.395,221.36,0,1,Late for Linear Algebra!
+31.225,entered_view,16,-0.663412,238.312,164.46,1,screen bounds
+31.275,player,0,-1.395,221.722,0,1,Late for Linear Algebra!
+31.325,player,0,-1.395,222.084,0,1,Late for Linear Algebra!
+31.375,player,0,-1.395,222.446,0,1,Late for Linear Algebra!
+31.425,player,0,-1.395,222.807,0,1,Late for Linear Algebra!
+31.475,player,0,-1.395,223.168,0,1,Late for Linear Algebra!
+31.525,player,0,-1.395,223.53,0,1,Late for Linear Algebra!
+31.575,player,0,-1.395,223.891,0,1,Late for Linear Algebra!
+31.625,player,0,-1.395,224.253,0,1,Late for Linear Algebra!
+31.675,player,0,-1.395,224.615,0,1,Late for Linear Algebra!
+31.675,left_view,14,2.20561,218.952,125.82,0,screen bounds
+31.725,player,0,-1.395,224.977,0,1,Late for Linear Algebra!
+31.775,player,0,-1.395,225.338,0,1,Late for Linear Algebra!
+31.825,player,0,-1.395,225.699,0,1,Late for Linear Algebra!
+31.875,player,0,-1.395,226.061,0,1,Late for Linear Algebra!
+31.925,player,0,-1.395,226.423,0,1,Late for Linear Algebra!
+31.975,player,0,-1.395,226.785,0,1,Late for Linear Algebra!
+32.025,player,0,-1.395,227.146,0,1,Late for Linear Algebra!
+32.025,entered_view,18,0.0831858,244.251,181.8,1,screen bounds
+32.075,player,0,-1.395,227.507,0,1,Late for Linear Algebra!
+32.125,player,0,-1.395,227.869,0,1,Late for Linear Algebra!
+32.175,player,0,-1.395,228.23,0,1,Late for Linear Algebra!
+32.225,player,0,-1.395,228.592,0,1,Late for Linear Algebra!
+32.275,player,0,-1.395,228.954,0,1,Late for Linear Algebra!
+32.325,player,0,-1.395,229.315,0,1,Late for Linear Algebra!
+32.375,player,0,-1.395,229.676,0,1,Late for Linear Algebra!
+32.425,player,0,-1.395,230.038,0,1,Late for Linear Algebra!
+32.425,left_view,11,-0.106361,224.17,101.82,0,screen bounds
+32.475,player,0,-1.395,230.4,0,1,Late for Linear Algebra!
+32.525,player,0,-1.395,230.762,0,1,Late for Linear Algebra!
+32.525,entered_view,19,2.26641,247.951,186.65,1,screen bounds
+32.575,player,0,-1.395,231.123,0,1,Late for Linear Algebra!
+32.575,left_view,15,2.16383,225.362,161.62,0,screen bounds
+32.625,player,0,-1.395,231.484,0,1,Late for Linear Algebra!
+32.675,player,0,-1.395,231.846,0,1,Late for Linear Algebra!
+32.725,player,0,-1.395,232.207,0,1,Late for Linear Algebra!
+32.775,player,0,-1.395,232.569,0,1,Late for Linear Algebra!
+32.825,player,0,-1.395,232.931,0,1,Late for Linear Algebra!
+32.875,player,0,-1.395,233.292,0,1,Late for Linear Algebra!
+32.925,player,0,-1.395,233.654,0,1,Late for Linear Algebra!
+32.975,player,0,-1.395,234.015,0,1,Late for Linear Algebra!
+33.025,player,0,-1.395,234.377,0,1,Late for Linear Algebra!
+33.075,player,0,-1.395,234.739,0,1,Late for Linear Algebra!
+33.125,player,0,-1.395,235.101,0,1,Late for Linear Algebra!
+33.125,entered_view,20,0.137162,252.201,188.72,1,screen bounds
+33.175,player,0,-1.395,235.462,0,1,Late for Linear Algebra!
+33.225,player,0,-1.395,235.823,0,1,Late for Linear Algebra!
+33.275,player,0,-1.395,236.185,0,1,Late for Linear Algebra!
+33.325,player,0,-1.395,236.546,0,1,Late for Linear Algebra!
+33.375,player,0,-1.395,236.908,0,1,Late for Linear Algebra!
+33.425,player,0,-1.395,237.27,0,1,Late for Linear Algebra!
+33.475,player,0,-1.395,237.631,0,1,Late for Linear Algebra!
+33.525,player,0,-1.395,237.992,0,1,Late for Linear Algebra!
+33.575,player,0,-1.395,238.354,0,1,Late for Linear Algebra!
+33.625,player,0,-1.395,238.716,0,1,Late for Linear Algebra!
+33.675,player,0,-1.395,239.078,0,1,Late for Linear Algebra!
+33.725,player,0,-1.395,239.439,0,1,Late for Linear Algebra!
+33.775,player,0,-1.395,239.8,0,1,Late for Linear Algebra!
+33.825,player,0,-1.395,240.162,0,1,Late for Linear Algebra!
+33.875,player,0,-1.395,240.523,0,1,Late for Linear Algebra!
+33.875,entered_view,22,2.2241,257.726,212.15,1,screen bounds
+33.925,player,0,-1.395,240.885,0,1,Late for Linear Algebra!
+33.975,player,0,-1.395,241.247,0,1,Late for Linear Algebra!
+34.025,player,0,-1.395,241.608,0,1,Late for Linear Algebra!
+34.075,player,0,-1.395,241.97,0,1,Late for Linear Algebra!
+34.125,player,0,-1.395,242.331,0,1,Late for Linear Algebra!
+34.175,player,0,-1.395,242.693,0,1,Late for Linear Algebra!
+34.225,player,0,-1.395,243.055,0,1,Late for Linear Algebra!
+34.275,player,0,-1.395,243.416,0,1,Late for Linear Algebra!
+34.325,player,0,-1.395,243.778,0,1,Late for Linear Algebra!
+34.375,player,0,-1.395,244.139,0,1,Late for Linear Algebra!
+34.425,player,0,-1.395,244.501,0,1,Late for Linear Algebra!
+34.475,player,0,-1.395,244.863,0,1,Late for Linear Algebra!
+34.525,player,0,-1.395,245.225,0,1,Late for Linear Algebra!
+34.575,player,0,-1.395,245.586,0,1,Late for Linear Algebra!
+34.625,player,0,-1.395,245.947,0,1,Late for Linear Algebra!
+34.675,player,0,-1.395,246.308,0,1,Late for Linear Algebra!
+34.725,player,0,-1.395,246.67,0,1,Late for Linear Algebra!
+34.775,player,0,-1.395,247.032,0,1,Late for Linear Algebra!
+34.825,player,0,-1.395,247.394,0,1,Late for Linear Algebra!
+34.875,player,0,-1.395,247.755,0,1,Late for Linear Algebra!
+34.925,player,0,-1.395,248.116,0,1,Late for Linear Algebra!
+34.975,player,0,-1.395,248.478,0,1,Late for Linear Algebra!
+35.025,player,0,-1.395,248.84,0,1,Late for Linear Algebra!
+35.075,player,0,-1.395,249.202,0,1,Late for Linear Algebra!
+35.125,player,0,-1.395,249.563,0,1,Late for Linear Algebra!
+35.175,player,0,-1.395,249.924,0,1,Late for Linear Algebra!
+35.225,player,0,-1.395,250.286,0,1,Late for Linear Algebra!
+35.275,player,0,-1.395,250.647,0,1,Late for Linear Algebra!
+35.325,player,0,-1.395,251.009,0,1,Late for Linear Algebra!
+35.375,player,0,-1.395,251.371,0,1,Late for Linear Algebra!
+35.425,player,0,-1.395,251.732,0,1,Late for Linear Algebra!
+35.475,player,0,-1.395,252.094,0,1,Late for Linear Algebra!
+35.525,player,0,-1.395,252.455,0,1,Late for Linear Algebra!
+35.575,player,0,-1.395,252.817,0,1,Late for Linear Algebra!
+35.625,player,0,-1.31663,253.179,0,1,Late for Linear Algebra!
+35.675,player,0,-1.14954,253.54,0,1,Late for Linear Algebra!
+35.725,player,0,-0.933763,253.902,0,1,Late for Linear Algebra!
+35.775,player,0,-0.691265,254.263,0,1,Late for Linear Algebra!
+35.825,player,0,-0.434102,254.624,0,1,Late for Linear Algebra!
+35.875,player,0,-0.168892,254.986,0,1,Late for Linear Algebra!
+35.925,player,0,0.100736,255.348,0,1,Late for Linear Algebra!
+35.925,entered_view,24,2.2,272.51,218.36,1,screen bounds
+35.975,player,0,0.372787,255.71,0,1,Late for Linear Algebra!
+36.025,player,0,0.646169,256.071,0,1,Late for Linear Algebra!
+36.075,player,0,0.920281,256.432,0,1,Late for Linear Algebra!
+36.125,player,0,1.11642,256.794,0,1,Late for Linear Algebra!
+36.175,player,0,1.22406,257.156,0,1,Late for Linear Algebra!
+36.225,player,0,1.28314,257.518,0,1,Late for Linear Algebra!
+36.275,player,0,1.31556,257.879,0,1,Late for Linear Algebra!
+36.275,entered_view,23,0,274.75,215.05,1,screen bounds
+36.325,player,0,1.33336,258.24,0,1,Late for Linear Algebra!
+36.375,player,0,1.34312,258.602,0,1,Late for Linear Algebra!
+36.425,player,0,1.34848,258.963,0,1,Late for Linear Algebra!
+36.475,player,0,1.35142,259.325,0,1,Late for Linear Algebra!
+36.525,player,0,1.35304,259.687,0,1,Late for Linear Algebra!
+36.575,player,0,1.35392,260.048,0,1,Late for Linear Algebra!
+36.625,player,0,1.35441,260.409,0,1,Late for Linear Algebra!
+36.675,player,0,1.35467,260.771,0,1,Late for Linear Algebra!
+36.725,player,0,1.35482,261.133,0,1,Late for Linear Algebra!
+36.775,player,0,1.3549,261.495,0,1,Late for Linear Algebra!
+36.825,player,0,1.35495,261.856,0,1,Late for Linear Algebra!
+36.875,player,0,1.35497,262.217,0,1,Late for Linear Algebra!
+36.925,player,0,1.35498,262.578,0,1,Late for Linear Algebra!
+36.975,player,0,1.35499,262.933,0,1,Late for Linear Algebra!
+37.025,player,0,1.35499,263.28,0,1,Late for Linear Algebra!
+37.075,player,0,1.355,263.622,0,1,Late for Linear Algebra!
+37.125,player,0,1.355,263.968,0,1,Late for Linear Algebra!
+37.175,player,0,1.355,264.318,0,1,Late for Linear Algebra!
+37.225,player,0,1.27663,264.667,0,1,Late for Linear Algebra!
+37.225,entered_view,25,0.107438,281.599,228.42,1,screen bounds
+37.275,player,0,1.10954,265.009,0,1,Late for Linear Algebra!
+37.325,player,0,0.893761,265.343,0,1,Late for Linear Algebra!
+37.375,player,0,0.651263,265.68,0,1,Late for Linear Algebra!
+37.425,player,0,0.394101,266.021,0,1,Late for Linear Algebra!
+37.475,player,0,0.12889,266.366,0,1,Late for Linear Algebra!
+37.525,player,0,-0.140737,266.716,0,1,Late for Linear Algebra!
+37.575,player,0,-0.412789,267.071,0,1,Late for Linear Algebra!
+37.625,player,0,-0.529425,267.43,0,1,Late for Linear Algebra!
+37.675,player,0,-0.46936,267.793,0,1,Late for Linear Algebra!
+37.725,player,0,-0.312318,268.16,0,1,Late for Linear Algebra!
+37.775,player,0,-0.102055,268.523,0,1,Late for Linear Algebra!
+37.825,player,0,0.137416,268.878,0,1,Late for Linear Algebra!
+37.875,player,0,0.313599,269.228,0,1,Late for Linear Algebra!
+37.925,player,0,0.328288,269.488,0,1,Late for Linear Algebra!
+37.975,player,0,0.317289,269.734,0,1,Late for Linear Algebra!
+38.025,player,0,0.268097,269.966,0,1,Late for Linear Algebra!
+38.075,player,0,0.156209,270.168,0,1,Late for Linear Algebra!
+38.125,player,0,-0.0391646,270.34,0,1,Late for Linear Algebra!
+38.175,player,0,-0.327579,270.509,0,1,Late for Linear Algebra!
+38.225,player,0,-0.690908,270.683,0,1,Late for Linear Algebra!
+38.275,player,0,-0.999276,270.861,0,1,Late for Linear Algebra!
+38.325,player,0,-1.17782,271.043,0,1,Late for Linear Algebra!
+38.375,player,0,-1.27581,271.23,0,1,Late for Linear Algebra!
+38.425,player,0,-1.32959,271.422,0,1,Late for Linear Algebra!
+38.475,player,0,-1.3591,271.618,0,1,Late for Linear Algebra!
+38.525,player,0,-1.3753,271.818,0,1,Late for Linear Algebra!
+38.575,player,0,-1.38419,272.023,0,1,Late for Linear Algebra!
+38.625,player,0,-1.38907,272.233,0,1,Late for Linear Algebra!
+38.675,player,0,-1.39174,272.447,0,1,Late for Linear Algebra!
+38.725,player,0,-1.39321,272.665,0,1,Late for Linear Algebra!
+38.775,player,0,-1.39402,272.889,0,1,Late for Linear Algebra!
+38.825,player,0,-1.39446,273.116,0,1,Late for Linear Algebra!
+38.875,player,0,-1.39471,273.348,0,1,Late for Linear Algebra!
+38.925,player,0,-1.39484,273.585,0,1,Late for Linear Algebra!
+38.975,player,0,-1.39491,273.826,0,1,Late for Linear Algebra!
+39.025,player,0,-1.39495,274.071,0,1,Late for Linear Algebra!
+39.075,player,0,-1.39497,274.321,0,1,Late for Linear Algebra!
+39.125,player,0,-1.39499,274.577,0,1,Late for Linear Algebra!
+39.175,player,0,-1.39499,274.841,0,1,Late for Linear Algebra!

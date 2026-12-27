@@ -1,0 +1,11 @@
+cmake --build <workspace>/build/final-field-orientation/candidate-graphics-debug --parallel 2
+[  6%] Built target simulation
+[ 11%] Built target simulation_test
+[ 60%] Built target glfw
+[ 79%] Built target raylib
+[ 81%] Building CXX object CMakeFiles/visual_review.dir/tests/visual_review.cpp.o
+[ 83%] Building CXX object CMakeFiles/TsinghuaBikeRush.dir/src/Renderer.cpp.o
+[ 86%] Linking CXX executable TsinghuaBikeRush
+[ 97%] Built target TsinghuaBikeRush
+[100%] Linking CXX executable visual_review
+[100%] Built target visual_review

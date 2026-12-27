@@ -1,0 +1,14 @@
+ProductName:		macOS
+ProductVersion:		14.8.9
+BuildVersion:		23J631
+x86_64
+Apple clang version 16.0.0 (clang-1600.0.26.6)
+cmake version 4.5.1
+5532e441da8e247c4575fa1aea124ba6b825b068
+5532e441da8e247c4575fa1aea124ba6b825b068
+ddf007351141fa54a82f242ddb91494ca7c60b5f
+b8e099ba2a2abd7732301243d7110310faa323c7 5532e441da8e247c4575fa1aea124ba6b825b068 Align East Sports Field with the campus road
+Original save hashes match the before snapshot.
+Changed renderer file matches the committed candidate.
+ride save error capture matches byte for byte.
+reset save error capture matches byte for byte.

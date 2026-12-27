@@ -1,0 +1,10 @@
+cmake -S <workspace> -B <workspace>/build/final-field-orientation/baseline-headless-release -DCMAKE_BUILD_TYPE=Release -DBUILD_GRAPHICS=OFF
+-- The CXX compiler identification is AppleClang 16.0.0.16000026
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (3.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: <workspace>/build/final-field-orientation/baseline-headless-release

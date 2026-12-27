@@ -1,0 +1,4 @@
+cmake -S <workspace>/build/final-field-orientation/work -B <workspace>/build/final-field-orientation/candidate-headless-release -DCMAKE_BUILD_TYPE=Release -DBUILD_GRAPHICS=OFF
+-- Configuring done (0.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: <workspace>/build/final-field-orientation/candidate-headless-release

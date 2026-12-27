@@ -1,0 +1,98 @@
+elapsed,event,id,x,z,spawn_z,visible,reason
+0,player,0,0,0,0,1,Late for Linear Algebra!
+0,spawn,1,0,13,13,1,route placement
+0,entered_view,1,0,13,13,1,screen bounds
+0,spawn,2,2.2,16.76,16.76,1,route placement
+0,entered_view,2,2.2,16.76,16.76,1,screen bounds
+0,spawn,3,-2.2,28.06,28.06,0,route placement
+0,spawn,4,2.2,35.94,35.94,0,route placement
+0,spawn,5,0,43.94,43.94,0,route placement
+0,spawn,6,-2.2,62.24,62.24,0,route placement
+0,spawn,7,0,64.94,64.94,0,route placement
+0,spawn,8,2.2,66.18,66.18,0,route placement
+0,spawn,9,0,10.54,10.54,1,route placement
+0,entered_view,9,0,10.54,10.54,1,screen bounds
+0,spawn,10,-2.2,94.18,94.18,0,route placement
+0,spawn,11,0,101.82,101.82,0,route placement
+0,spawn,12,2.2,116.06,116.06,0,route placement
+0,spawn,13,-2.2,119.94,119.94,0,route placement
+0,spawn,14,2.2,125.82,125.82,0,route placement
+0,spawn,15,2.2,161.62,161.62,0,route placement
+0,spawn,16,0,164.46,164.46,0,route placement
+0,spawn,17,-2.2,171.38,171.38,0,route placement
+0,spawn,18,0,181.8,181.8,0,route placement
+0,spawn,19,2.2,186.65,186.65,0,route placement
+0,spawn,20,0,188.72,188.72,0,route placement
+0,spawn,21,-2.2,200.14,200.14,0,route placement
+0,spawn,22,2.2,212.15,212.15,0,route placement
+0,spawn,23,0,215.05,215.05,0,route placement
+0,spawn,24,2.2,218.36,218.36,0,route placement
+0,spawn,25,0,228.42,228.42,0,route placement
+0,spawn,26,-2.2,235.28,235.28,0,route placement
+0,spawn,27,0,246.64,246.64,0,route placement
+0,spawn,28,2.2,251.08,251.08,0,route placement
+0,spawn,29,0,253.92,253.92,0,route placement
+0,spawn,30,-2.2,262.56,262.56,0,route placement
+0,spawn,31,0,268.18,268.18,0,route placement
+0.0583333,player,0,0,0.388889,0,1,Late for Linear Algebra!
+0.108333,player,0,0,0.722222,0,1,Late for Linear Algebra!
+0.158333,player,0,0,1.05556,0,1,Late for Linear Algebra!
+0.208333,player,0,0,1.38889,0,1,Late for Linear Algebra!
+0.258333,player,0,0,1.72222,0,1,Late for Linear Algebra!
+0.308333,player,0,0,2.05556,0,1,Late for Linear Algebra!
+0.375,player,0,0,2.5,0,1,Late for Linear Algebra!
+0.425,player,0,0,2.83333,0,1,Late for Linear Algebra!
+0.491667,player,0,0,3.27778,0,1,Late for Linear Algebra!
+0.541667,player,0,0,3.61111,0,1,Late for Linear Algebra!
+0.608333,player,0,0,4.05556,0,1,Late for Linear Algebra!
+0.658333,player,0,0,4.38889,0,1,Late for Linear Algebra!
+0.725,player,0,0,4.83333,0,1,Late for Linear Algebra!
+0.791667,player,0,0,5.27777,0,1,Late for Linear Algebra!
+0.858333,player,0,0,5.72222,0,1,Late for Linear Algebra!
+0.908333,player,0,0,6.05555,0,1,Late for Linear Algebra!
+0.975,player,0,0,6.49999,0,1,Late for Linear Algebra!
+1.025,player,0,0,6.83332,0,1,Late for Linear Algebra!
+1.075,player,0,0,7.16666,0,1,Late for Linear Algebra!
+1.125,player,0,0,7.49999,0,1,Late for Linear Algebra!
+1.175,player,0,0,7.83332,0,1,Late for Linear Algebra!
+1.225,player,0,0,8.16665,0,1,Late for Linear Algebra!
+1.275,player,0,0,8.49998,0,1,Late for Linear Algebra!
+1.325,player,0,0,8.83332,0,1,Late for Linear Algebra!
+1.375,player,0,0,9.16665,0,1,Late for Linear Algebra!
+1.425,player,0,0,9.49998,0,1,Late for Linear Algebra!
+1.475,player,0,0,9.83331,0,1,Late for Linear Algebra!
+0,player,0,0,0,0,1,Late for Linear Algebra!
+0,spawn,1,0,13,13,1,route placement
+0,entered_view,1,0,13,13,1,screen bounds
+0,spawn,2,2.2,16.76,16.76,1,route placement
+0,entered_view,2,2.2,16.76,16.76,1,screen bounds
+0,spawn,3,-2.2,28.06,28.06,0,route placement
+0,spawn,4,2.2,35.94,35.94,0,route placement
+0,spawn,5,0,43.94,43.94,0,route placement
+0,spawn,6,-2.2,62.24,62.24,0,route placement
+0,spawn,7,0,64.94,64.94,0,route placement
+0,spawn,8,2.2,66.18,66.18,0,route placement
+0,spawn,9,0,10.54,10.54,1,route placement
+0,entered_view,9,0,10.54,10.54,1,screen bounds
+0,spawn,10,-2.2,94.18,94.18,0,route placement
+0,spawn,11,0,101.82,101.82,0,route placement
+0,spawn,12,2.2,116.06,116.06,0,route placement
+0,spawn,13,-2.2,119.94,119.94,0,route placement
+0,spawn,14,2.2,125.82,125.82,0,route placement
+0,spawn,15,2.2,161.62,161.62,0,route placement
+0,spawn,16,0,164.46,164.46,0,route placement
+0,spawn,17,-2.2,171.38,171.38,0,route placement
+0,spawn,18,0,181.8,181.8,0,route placement
+0,spawn,19,2.2,186.65,186.65,0,route placement
+0,spawn,20,0,188.72,188.72,0,route placement
+0,spawn,21,-2.2,200.14,200.14,0,route placement
+0,spawn,22,2.2,212.15,212.15,0,route placement
+0,spawn,23,0,215.05,215.05,0,route placement
+0,spawn,24,2.2,218.36,218.36,0,route placement
+0,spawn,25,0,228.42,228.42,0,route placement
+0,spawn,26,-2.2,235.28,235.28,0,route placement
+0,spawn,27,0,246.64,246.64,0,route placement
+0,spawn,28,2.2,251.08,251.08,0,route placement
+0,spawn,29,0,253.92,253.92,0,route placement
+0,spawn,30,-2.2,262.56,262.56,0,route placement
+0,spawn,31,0,268.18,268.18,0,route placement

@@ -1,0 +1,11 @@
+# Reproducing the regression
+
+Build baseline `5532e44` and candidate `b8e099b` separately. Configure Debug and Release with `-DBUILD_GRAPHICS=ON -DBUILD_VISUAL_REVIEW=ON` or `-DBUILD_GRAPHICS=OFF`. For an offline graphics build, extract the distributed Raylib source and supply `-DFETCHCONTENT_SOURCE_DIR_RAYLIB=/absolute/path/to/raylib-5.5`. Run `cmake --build` and `ctest --test-dir` on each fresh build directory. The logs include the corresponding tool invocations.
+
+- **Simulation.** Compile `replay_trace.cpp` as C++17 with the game’s `include/` and each build’s `libsimulation.a`. Use the shared absolute path to the supplied `inputs/` as its argument. Run in fresh scratch folders. Capture stdout as `state.csv` and stderr as `outcomes.log`. Compare both files and `trace-records-v2.txt` with `cmp`.
+- **Native replays.** Compile `native/native_replay_stable.m` with Apple Clang as a dynamic library, ARC enabled, the Raylib 5.5 `src/` include path, and Cocoa, OpenGL, ImageIO and CoreGraphics frameworks. Run the app from an empty scratch folder with `DYLD_INSERT_LIBRARIES` pointing at that library, `TBR_REPLAY_PRESERVE_FOCUS=1` and `TBR_REPLAY_SCRIPT` set to the absolute path of the matching script. Pass `--traffic-log traffic.csv`. Create a `video/` subfolder first if the script records. Only seed Lunch with the generated test Algebra save. Seed Reset with the generated Lunch save. Keep launch folders separate.
+- **Field views.** Compile `field_probe.cpp` alongside the Release objects for `Renderer.cpp`, `RendererProjected.cpp` and `RendererHud.cpp`. Link the same simulation and Raylib libraries and Cocoa, IOKit, OpenGL, CoreVideo and CoreFoundation. Run from a fresh directory. It exports paired views for both routes and can be invoked with `--benchmark` for the field sweep.
+- **General timing.** Run each Release build’s `visual_review --benchmark --hidpi` from a scratch directory. Use the same desktop resolution and sample sequence for both builds.
+- **Recording.** Candidate scripts capture one frame in five at a fixed 60 updates/s. `encode_demo.m` encodes the numbered framebuffer JPGs at 12 fps and 960 × 540 using AVFoundation. The clips have no audio tracks.
+
+Useful evidence is in the same bundle under `logs/`, `visuals/` and `demo/`. The replays exercise software and are separate from student playtesting.

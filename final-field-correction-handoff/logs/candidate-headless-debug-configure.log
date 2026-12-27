@@ -1,0 +1,4 @@
+cmake -S <workspace>/build/final-field-orientation/work -B <workspace>/build/final-field-orientation/candidate-headless-debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_GRAPHICS=OFF
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: <workspace>/build/final-field-orientation/candidate-headless-debug

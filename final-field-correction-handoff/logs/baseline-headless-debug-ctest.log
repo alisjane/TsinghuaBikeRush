@@ -1,0 +1,8 @@
+ctest --test-dir <workspace>/build/final-field-orientation/baseline-headless-debug --output-on-failure
+Test project <workspace>/build/final-field-orientation/baseline-headless-debug
+    Start 1: simulation_test
+1/1 Test #1: simulation_test ..................   Passed    2.36 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   2.37 sec

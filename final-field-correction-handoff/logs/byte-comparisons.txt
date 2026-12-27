@@ -1,0 +1,54 @@
+debug state.csv | identical | 5810388 / 5810388 bytes | bddf3034e0d79f93f47f6d452544b036fae448dba435584cf96a9679d0bc41be
+debug trace-records-v2.txt | identical | 81 / 81 bytes | 2bad016627cb10c4649e6e562333d81e8a6552a45dd76191619b071a0dd75dba
+debug outcomes.log | identical | 897 / 897 bytes | bf81ab50c51d0afbf6ca937e083ae010ea6ecfc1883ca3e5017760c19f7e1078
+release state.csv | identical | 5810388 / 5810388 bytes | bddf3034e0d79f93f47f6d452544b036fae448dba435584cf96a9679d0bc41be
+release trace-records-v2.txt | identical | 81 / 81 bytes | 2bad016627cb10c4649e6e562333d81e8a6552a45dd76191619b071a0dd75dba
+release outcomes.log | identical | 897 / 897 bytes | bf81ab50c51d0afbf6ca937e083ae010ea6ecfc1883ca3e5017760c19f7e1078
+algebra bike-rush-algebra-v07.txt | identical | 51 / 51 bytes | 053873d0fda931284a8b1240a818894a0c55532c481d0b5546e1a2c892656aab
+algebra traffic.csv | identical | 51079 / 51079 bytes | 092be1556ddb54646abd2b864b0ed6943e4126a328eefa4f18e7c985c19623ec
+lunch bike-rush-algebra-v07.txt | identical | 63 / 63 bytes | f865614c7f8f5edd9ea1f23563831b4857b077ce717c68d63dee183353bf840c
+lunch traffic.csv | identical | 62228 / 62228 bytes | 958d65e3f78d6e3d36e1569781cb1b7ae59d808dc9f072ce49091005666e32a4
+fallback bike-rush-algebra-v07.txt | exists in baseline=False candidate=False
+fallback traffic.csv | identical | 4706 / 4706 bytes | ebeacca9247b4219951e3f8aff74b8e0ae1d56063b89a9ece67d556fc7c7f08d
+lenses bike-rush-algebra-v07.txt | exists in baseline=False candidate=False
+lenses traffic.csv | identical | 4706 / 4706 bytes | ebeacca9247b4219951e3f8aff74b8e0ae1d56063b89a9ece67d556fc7c7f08d
+reset bike-rush-algebra-v07.txt | identical | 39 / 39 bytes | ae2dec361923f53f8a133a09e6ae9ce82732a5eae06b7ba8f4fcc58cb32b3a7e
+reset traffic.csv | identical | 44 / 44 bytes | 97fb98324cd23dd1a2d477061a3916d4978589d2641ad7730566fe26d916fcdf
+Disposable save files
+
+algebra BIKERUSH 2
+39.2083321
+0
+0
+0
+0
+0
+6615 B
+0 -
+0 -
+0 -
+
+lunch BIKERUSH 2
+39.2083321
+54.4000015
+0
+0
+0
+0
+6615 B
+6672 B
+0 -
+0 -
+
+reset BIKERUSH 2
+0
+0
+0
+0
+0
+0
+0 -
+0 -
+0 -
+0 -
+

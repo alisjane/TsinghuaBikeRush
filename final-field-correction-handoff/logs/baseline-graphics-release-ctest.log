@@ -1,0 +1,8 @@
+ctest --test-dir <workspace>/build/final-field-orientation/baseline-graphics-release --output-on-failure
+Test project <workspace>/build/final-field-orientation/baseline-graphics-release
+    Start 1: simulation_test
+1/1 Test #1: simulation_test ..................   Passed    0.56 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.57 sec
