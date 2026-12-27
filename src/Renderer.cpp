@@ -1406,6 +1406,12 @@ void teachingSix(float roadsideZ,float time,bool pedestrians=true) {
 }
 
 constexpr int trackPoints = 36;
+constexpr float eastFieldX = -20.65f;
+constexpr float eastFieldOffset = 7.f;
+constexpr float eastFieldLongSide = 35.f;
+constexpr float eastFieldShortSide = 27.6f;
+constexpr float eastFieldPathX = -6.18f;
+constexpr float eastFieldPathHalfWidth = 1.05f;
 
 Vector2 trackPoint(float width, float length, float radius, int index, bool historical) {
     if (!historical) {
@@ -1446,15 +1452,13 @@ void trackRing(float x,float z,float width,float length,float radius,float strip
     }
 }
 
-void eastSportsField(float z,float time) {
-    constexpr float x=-23.0f;
+void drawFieldInterior(float x,float z,float time,bool historical) {
     constexpr float trackWidth = 16.5f;
     constexpr float trackLength = 12.8f;
     constexpr float trackSurface = 2.9f;
     constexpr Color turf{110,162,104,255};
-    const bool historical = worldPreview.baselineScenery;
     const float radius = historical ? 3.3f : 5.0f;
-    DrawCube({x,.005f,z},35,.045f,27.6f,paving);
+    DrawCube({x,.005f,z},eastFieldLongSide,.045f,eastFieldShortSide,paving);
     if (historical) {
         DrawCube({x,.03f,z},32,.012f,24.6f,turf);
     } else {
@@ -1473,7 +1477,7 @@ void eastSportsField(float z,float time) {
     trackRing(x,z,trackWidth,trackLength,radius,trackSurface,.044f,{185,99,94,255},historical);
     for (int boundary = 0; boundary <= laneCount; ++boundary) {
         const float inset = .08f + laneWidth * boundary;
-        const float stripeWidth = historical ? .04f : .065f;
+        const float stripeWidth = historical ? .04f : .10f;
         trackRing(x,z,trackWidth-inset,trackLength-inset,radius-inset,stripeWidth,.051f,cream,historical);
     }
     for(int strip=0;strip<6;++strip)
@@ -1484,17 +1488,23 @@ void eastSportsField(float z,float time) {
             DrawCube({x-17.3f-row*.35f,.12f+row*.16f,z},.44f,.25f+row*.30f,15,tint(paving,-.15f));
     } else {
         // The real East Sports Field has stands along both straight sides.
-        // These fit inside the site's compressed footprint beside the outer lanes.
-        for (float side : {-1.f,1.f})
-            for (int row=0;row<3;++row) {
-                const float height=.18f*(row+1);
-                DrawCube({x,height/2,z+side*(13.0f+row*.32f)},19.f,height,.35f,tint(paving,-.15f));
-            }
+        // Split the roadside stand so the entrance can reach the track.
+        for (int row=0;row<3;++row) {
+            const float height=.18f*(row+1);
+            const float offset=13.f+row*.32f;
+            const Color seat=tint(paving,-.15f);
+            DrawCube({x,height/2,z-offset},19.f,height,.35f,seat);
+            for (float end : {-1.f,1.f})
+                DrawCube({x+end*5.5f,height/2,z+offset},8.f,height,.35f,seat);
+        }
     }
+    // A full pixel of coverage keeps the rotated pitch lines visible in the overview.
+    const float boundaryWidth = historical ? .07f : .10f;
+    const float pitchLineWidth = historical ? .055f : .10f;
     for(float side : {-1.f,1.f}) {
-        DrawCube({x+side*11.97f,.044f,z},.07f,.005f,18.35f,cream);
-        DrawCube({x,.044f,z+side*9.16f},24,.005f,.07f,cream);
-        DrawCube({x+side*8.1f,.044f,z},.055f,.005f,18.3f,cream);
+        DrawCube({x+side*11.97f,.044f,z},boundaryWidth,.005f,18.35f,cream);
+        DrawCube({x,.044f,z+side*9.16f},24,.005f,boundaryWidth,cream);
+        DrawCube({x+side*8.1f,.044f,z},pitchLineWidth,.005f,18.3f,cream);
         // Retain the old entrance slabs for the historical comparison.
         if (historical)
             DrawCube({x+side*15.0f,.054f,z+side*11.8f},2.0f,.06f,1.5f,paving);
@@ -1502,18 +1512,7 @@ void eastSportsField(float z,float time) {
         for(float edge : {-1.f,1.f})
             tube({x+side*10.9f,.04f,z+edge*1.5f},{x+side*10.9f,1.58f,z+edge*1.5f},.04f,cream);
     }
-    DrawCube({x,.044f,z},.055f,.005f,18.3f,cream);
-    // One paved entrance connects the roadside sidewalk to the field fence gap.
-    DrawCube({-5.42f,.027f,z},2.10f,.054f,2.3f,paving);
-    for (float side : {-1.f,1.f}) {
-        const float open = z + side * 1.40f;
-        const float end = z + side * 11.6f;
-        for (int i=0;i<4;++i) {
-            const float pz = open + (end-open) * i / 3;
-            tube({-6.16f,.05f,pz},{-6.16f,.83f,pz},.048f,jade);
-        }
-        for (float y : {.40f,.79f}) DrawLine3D({-6.16f,y,open},{-6.16f,y,end},jade);
-    }
+    DrawCube({x,.044f,z},pitchLineWidth,.005f,18.3f,cream);
     for(int i=0;i<3;++i) {
         const float travel=std::fmod(time*.60f+i*11.5f,36.f);
         const float runnerInset = .08f + laneWidth * (1.5f + 2 * i);
@@ -1530,6 +1529,42 @@ void eastSportsField(float z,float time) {
         runner.wheel=time*5;
         actor(runner,0,time,false,0,1,false,.044f);
     }
+}
+
+void drawFieldEntrance(float z,bool historical) {
+    // This path crosses the sidewalk and the fence in world X.
+    const float pathX = historical ? -5.42f : eastFieldPathX;
+    const float fenceX = historical ? -6.16f : -6.98f;
+    const float fenceReach = historical ? 11.6f : 15.5f;
+    const float fenceBase = historical ? .05f : .0275f;
+    DrawCube({pathX,.027f,z},2*eastFieldPathHalfWidth,.054f,2.3f,paving);
+    for (float side : {-1.f,1.f}) {
+        const float open = z + side * 1.40f;
+        const float end = z + side * fenceReach;
+        for (int i=0;i<4;++i) {
+            const float postZ = open + (end-open) * i / 3;
+            tube({fenceX,fenceBase,postZ},{fenceX,.83f,postZ},.048f,jade);
+        }
+        for (float y : {.40f,.79f}) DrawLine3D({fenceX,y,open},{fenceX,y,end},jade);
+    }
+}
+
+void eastSportsField(float blockStart,float time) {
+    if (worldPreview.baselineScenery) {
+        const float z = blockStart + 11.f;
+        drawFieldInterior(-23.f,z,time,true);
+        drawFieldEntrance(z,true);
+        return;
+    }
+
+    const float z = blockStart + eastFieldOffset;
+    // Rotate the whole model so the track and runner headings share the road's Z axis.
+    rlPushMatrix();
+    rlTranslatef(eastFieldX,0,z);
+    rlRotatef(90.f,0,1,0);
+    drawFieldInterior(0,0,time,false);
+    rlPopMatrix();
+    drawFieldEntrance(z,false);
 }
 
 void basketballComplex(float z,float time) {
@@ -2100,7 +2135,9 @@ void roadSection(float z,int block,Zone zone,float time,bool algebra=false,bool 
             !(lunch && (block==1 || (block==6 && side==lunchFirstArm) ||
                         (block==2 && side==lunchSecondArm))) &&
             (zone==Zone::Residence || zone==Zone::Teaching || (zone==Zone::Avenue && block%2==0)))
-            rearCampusBlock(side,buildingZ+2.4f,block+(side>0 ? 2 : 0),zone==Zone::Teaching);
+            // Move the rear building at Lunch's crossing clear of the longer field.
+            rearCampusBlock(side,buildingZ+2.4f-(lunch && block==6 && side<0 ? 8.f : 0.f),
+                            block+(side>0 ? 2 : 0),zone==Zone::Teaching);
         if ((side == (lunch ? -1 : 1) && courts) || (field && (lunch || side < 0)) || (lunch && (block == 14 || block == 1 || (block == 6 && side == lunchFirstArm) ||
             (block == 2 && side == lunchSecondArm) || (courts && side > 0))) ||
             (side == teachingSide && teaching)) continue;
@@ -2190,7 +2227,7 @@ void roadSection(float z,int block,Zone zone,float time,bool algebra=false,bool 
         rlPopMatrix();
     }
     if (field) {
-        eastSportsField(z+11,time);
+        if (worldPreview.baselineScenery) eastSportsField(z,time);
         if (lunch) studentCenter(z+7);
     }
     if (lunch && block == 1) {
@@ -2961,11 +2998,21 @@ void drawRideScenery(const Simulation& s, float time, bool comparison, int curre
     const bool lunch = s.mode() == RideMode::Lunch;
     const bool algebra = s.mode() == RideMode::Class;
     const int firstBlock = current - (comparison ? 2 : 1);
-    for (int block = firstBlock; block <= current + (comparison ? 4 : 1); ++block) {
+    const int lastRoadBlock = current + (comparison ? 4 : 1);
+    for (int block = firstBlock; block <= lastRoadBlock + 1; ++block) {
         if (lunch && block >= static_cast<int>(lunchBlocks.size())) break;
         const float start = block * float(campusBlockMetres) - s.player.z;
-        if (start > (comparison ? 96 : 21) || start + campusBlockMetres < (comparison ? -36 : -11)) continue;
         const int id = worldBlock(s.mode(), block);
+        if (!worldPreview.baselineScenery && landmarkAt(LandmarkId::EastSportsField,id)) {
+            // The rotated field extends past its road block. Cull its full footprint and gate.
+            const float center = start + eastFieldOffset;
+            const float halfLength = eastFieldLongSide / 2;
+            if (projection.seesBox({eastFieldX-eastFieldShortSide/2,-.02f,center-halfLength},
+                                   {eastFieldPathX+eastFieldPathHalfWidth,2.f,center+halfLength}))
+                eastSportsField(start,time);
+        }
+        if (block > lastRoadBlock || start > (comparison ? 96 : 21) ||
+            start + campusBlockMetres < (comparison ? -36 : -11)) continue;
         const Junction* junction = sceneryJunction(id,lunch);
         int singleArm=0;
         if (lunch && id==6) singleArm=lunchFirstArm;
